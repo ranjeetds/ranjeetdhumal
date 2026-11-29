@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { type CollectionEntry, getCollection } from 'astro:content';
 import { guideFields } from '@/data/guides';
 import { liveVisualizationIds } from '@/data/studio';
@@ -109,4 +110,24 @@ const dateFormat = new Intl.DateTimeFormat('en', {
 /** "Nov 18, 2026". Frontmatter dates are date-only, so they are formatted in UTC. */
 export function formatDate(date: Date): string {
   return dateFormat.format(date);
+}
+
+function rawBody(entry: { body?: unknown; filePath?: unknown }): string {
+  if (typeof entry.body === 'string' && entry.body.length > 0) return entry.body;
+  if (typeof entry.filePath === 'string') {
+    const file = readFileSync(entry.filePath, 'utf8');
+    const fence = file.indexOf('\n---', 3);
+    return fence === -1 ? file : file.slice(fence + 4);
+  }
+  return '';
+}
+
+/** Reading time at 200 words a minute. At least one minute. */
+export function readingMinutes(entry: { body?: unknown; filePath?: unknown }): number {
+  const text = rawBody(entry)
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[#>*_[\]()`]/g, ' ');
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
 }

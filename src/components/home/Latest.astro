@@ -1,0 +1,61 @@
+---
+/**
+ * The six newest notes. On a phone the first three are enough; the rest appear
+ * from the small breakpoint up.
+ */
+import SectionHead from '@/components/home/SectionHead.astro';
+import { getTopic } from '@/data/topics';
+import { formatDate, getPublishedNotes, noteHref, readingMinutes } from '@/lib/content';
+import { getShellData } from '@/lib/shell';
+
+const notes = (await getPublishedNotes()).slice(0, 6);
+const total = (await getShellData()).counts.knowledge;
+---
+
+{
+  notes.length > 0 && (
+    <section aria-labelledby="latest" class="border-t border-line">
+      <div class="mx-auto max-w-page px-gutter py-14 lg:py-20">
+        <SectionHead
+          id="latest"
+          eyebrow="Knowledge Hub"
+          title="Latest notes."
+          action={{ label: `All ${total} notes`, href: '/knowledge' }}
+        />
+        <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {notes.map((note, index) => {
+            const topic = note.data.topic ? getTopic(note.data.topic) : undefined;
+            const meta = [formatDate(note.data.publishedAt), topic?.title, `${readingMinutes(note)} min`].filter(
+              (item): item is string => typeof item === 'string' && item.length > 0,
+            );
+            return (
+              <li class:list={[index > 2 && 'hidden sm:block']}>
+                <a
+                  href={noteHref(note)}
+                  class="group flex h-full flex-col rounded-lg border border-line bg-surface p-5 hover:-translate-y-0.5 hover:border-line-strong motion-reduce:hover:translate-y-0"
+                >
+                  <span class="mono-label flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-faint">
+                    {meta.map((item, metaIndex) => (
+                      <span class="flex items-center gap-2">
+                        {metaIndex > 0 && (
+                          <span aria-hidden="true" class="text-line-strong">
+                            ·
+                          </span>
+                        )}
+                        {item}
+                      </span>
+                    ))}
+                  </span>
+                  <span class="mt-3 block font-serif text-[1.375rem] leading-tight text-ink group-hover:text-accent">
+                    {note.data.title}
+                  </span>
+                  <span class="mt-2 line-clamp-3 block text-sm leading-relaxed text-ink-muted">{note.data.description}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )
+}

@@ -1,7 +1,24 @@
 ---
+/**
+ * Opening of the homepage: portrait, the two calls to action, the live figure,
+ * and a strip of collection counts. The portrait is generated at the size it
+ * is shown, not the full 768px source.
+ */
+import { Image } from 'astro:assets';
 import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
 import Viz from '@/components/visualizations/Viz.astro';
-import { site } from '@/config/site';
+import { getSection, site } from '@/config/site';
+import { getShellData } from '@/lib/shell';
+import portrait from '../../../public/portrait.jpg';
+
+const shell = await getShellData();
+const stats = [
+  { n: shell.counts.knowledge, label: 'notes', section: getSection('knowledge') },
+  { n: shell.counts.studio, label: 'live figures', section: getSection('studio') },
+  { n: shell.counts.guides, label: 'guides', section: getSection('guides') },
+  { n: shell.counts['learning-paths'], label: 'learning paths', section: getSection('learning-paths') },
+];
 ---
 
 <section aria-labelledby="hero-title" class="relative isolate overflow-hidden">
@@ -11,40 +28,48 @@ import { site } from '@/config/site';
   >
   </div>
 
-  <div class="mx-auto grid max-w-page items-end gap-x-10 gap-y-12 px-gutter pt-16 pb-16 sm:pt-24 lg:grid-cols-12 lg:pt-28 lg:pb-20">
+  <div class="mx-auto grid max-w-page items-center gap-x-12 gap-y-10 px-gutter pt-10 pb-12 sm:pt-16 lg:grid-cols-12 lg:pt-16 lg:pb-14">
     <div class="lg:col-span-5">
-      <img
-        src="/portrait.jpg"
-        alt="Ranjeet Dhumal"
-        width="768"
-        height="1024"
-        class="rise mb-6 aspect-[4/5] w-24 border border-line object-cover object-[center_18%] sm:w-28"
-        style="--i:0"
-      />
-      <p class="rise mono-label text-ink-faint" style="--i:0">
-        {site.role}
-        <span class="mx-2" aria-hidden="true">/</span>
-        {site.location}
-      </p>
-      <h1 id="hero-title" class="rise mt-5 font-serif text-display text-ink" style="--i:1">
+      <div class="rise flex items-center gap-4" style="--i:0">
+        <Image
+          src={portrait}
+          alt={site.name}
+          widths={[56, 112, 168]}
+          sizes="56px"
+          class="aspect-square w-14 rounded-full border border-line object-cover object-[center_18%]"
+        />
+        <p class="mono-label text-ink-faint">
+          {site.role}
+          <span class="mx-2" aria-hidden="true">/</span>
+          {site.location}
+        </p>
+      </div>
+      <h1 id="hero-title" class="rise mt-6 font-serif text-[clamp(2.75rem,1.6rem+4.2vw,4.75rem)] leading-[0.98] tracking-[-0.035em] text-ink" style="--i:1">
         {site.name}
       </h1>
       <p class="rise mt-4 font-serif text-title text-ink" style="--i:2">AI. Intelligence. Systems. Research.</p>
-      <p class="rise mt-4 max-w-md text-ink-muted" style="--i:3">
+      <p class="rise mt-4 max-w-md text-[1.0625rem] leading-relaxed text-ink-muted" style="--i:3">
         Senior Data Scientist exploring the foundations and frontiers of artificial intelligence — from machine learning and deep learning to generative and agentic systems.
       </p>
-      <div class="rise mt-8 flex flex-wrap gap-3" style="--i:4">
-        <Button href="/studio/gradient-descent" arrow>Explore Learning Studio</Button>
+      <div class="rise mt-7 flex flex-wrap gap-3" style="--i:4">
+        <Button href="/studio" arrow>Explore Learning Studio</Button>
         <Button href="/projects" variant="secondary">Explore my work</Button>
       </div>
       <ul class="rise mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm" style="--i:5">
-        <li><a href="/research" class="link-underline text-ink-muted hover:text-ink">Research</a></li>
-        <li><a href="/resume" class="link-underline text-ink-muted hover:text-ink">Résumé</a></li>
+        <li><a href="/research" class="text-ink-muted underline decoration-line-strong underline-offset-4 hover:text-ink">Research</a></li>
+        <li><a href="/resume" class="text-ink-muted underline decoration-line-strong underline-offset-4 hover:text-ink">Résumé</a></li>
         {
           site.socials.map((social) => (
             <li>
-              <a href={social.href} class="link-underline text-ink-muted hover:text-ink" rel="noopener noreferrer" target="_blank">
+              <a
+                href={social.href}
+                class="inline-flex items-center gap-0.5 text-ink-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
                 {social.label}
+                <Icon name="arrow-up-right" class="size-3" />
+                <span class="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
           ))
@@ -54,5 +79,28 @@ import { site } from '@/config/site';
     <div class="rise lg:col-span-7" style="--i:4">
       <Viz id="gradient-descent" number="01" />
     </div>
+  </div>
+
+  <div class="border-y border-line bg-surface/50">
+    <ul
+      class="mx-auto grid max-w-page grid-cols-2 px-gutter lg:grid-cols-4 [&>li]:border-line [&>li:nth-child(even)]:border-l [&>li:nth-child(n+3)]:border-t lg:[&>li:nth-child(n+2)]:border-l lg:[&>li:nth-child(n+3)]:border-t-0"
+    >
+      {
+        stats.map((stat) => (
+          <li>
+            <a href={stat.section.href} class="group flex h-full flex-col gap-1 px-4 py-5 sm:px-6">
+              <span class="flex items-baseline gap-2">
+                <span class="num font-serif text-3xl text-ink">{stat.n}</span>
+                <span class="text-sm text-ink-muted">{stat.label}</span>
+              </span>
+              <span class="inline-flex items-center gap-1 text-[0.8125rem] text-ink-faint group-hover:text-accent">
+                {stat.section.title}
+                <Icon name="arrow-right" class="size-3" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>

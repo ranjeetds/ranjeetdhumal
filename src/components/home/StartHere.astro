@@ -1,0 +1,58 @@
+---
+/**
+ * The primary learning path, module by module. Later modules stay one tap away
+ * on a phone; the full list is on the paths page.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import SectionHead from '@/components/home/SectionHead.astro';
+import { getShellData } from '@/lib/shell';
+
+const primary = (await getShellData()).primary;
+const hiddenFrom = 4;
+---
+
+{
+  primary && (
+    <section aria-labelledby="start" class="mx-auto max-w-page px-gutter py-14 lg:py-20">
+      <SectionHead
+        id="start"
+        eyebrow="Start here"
+        title={primary.data.title}
+        action={{ label: 'All learning paths', href: '/learning-paths' }}
+      />
+      <p class="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-muted">{primary.data.description}</p>
+      <ol class="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        {primary.data.modules.map((module, index) => (
+          <li class:list={[index >= hiddenFrom && 'hidden sm:block', 'bg-canvas']}>
+            <a
+              href={module.article ?? `/learning-paths#${primary.id}`}
+              class="group flex h-full gap-4 p-4 hover:bg-surface sm:p-5"
+            >
+              <span
+                class:list={[
+                  'num grid size-8 shrink-0 place-items-center rounded-full border text-xs',
+                  index === 0 ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong text-ink-muted',
+                ]}
+              >
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span class="min-w-0">
+                <span class="block font-serif text-lg leading-snug text-ink group-hover:text-accent">{module.title}</span>
+                <span class="mt-1 line-clamp-2 block text-[0.8125rem] leading-snug text-ink-muted">{module.outcome}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      {primary.data.modules.length > hiddenFrom && (
+        <a
+          href={`/learning-paths#${primary.id}`}
+          class="mt-3 flex h-11 items-center justify-center gap-1 rounded-md border border-line text-sm text-ink-muted sm:hidden"
+        >
+          <Icon name="arrow-right" class="size-3.5" />
+          {primary.data.modules.length - hiddenFrom} more modules
+        </a>
+      )}
+    </section>
+  )
+}

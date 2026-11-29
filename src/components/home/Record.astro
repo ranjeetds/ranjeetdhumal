@@ -1,13 +1,16 @@
 ---
 /**
- * A short record of experiments, repositories, and posted research.
- * The full catalogues stay on their own pages.
+ * Studio figures, selected projects, and posted research. A project title opens
+ * the project entry; GitHub is a second link when a repository exists.
  */
-import Section from '@/components/ui/Section.astro';
+import Icon from '@/components/ui/Icon.astro';
+import SectionHead from '@/components/home/SectionHead.astro';
 import { liveStudioModules } from '@/data/studio';
 import { getPublishedProjects, getPublishedResearch } from '@/lib/content';
+import { getShellData } from '@/lib/shell';
 
 const experiments = liveStudioModules().slice(0, 4);
+const studioCount = (await getShellData()).counts.studio;
 const projects = [...(await getPublishedProjects())]
   .sort((a, b) => {
     const rank = (status: string) => (status === 'active' ? 0 : 1);
@@ -16,72 +19,119 @@ const projects = [...(await getPublishedProjects())]
   .slice(0, 3);
 const posted = (await getPublishedResearch()).filter((entry) => entry.data.stage === 'posted');
 const patent = posted.find((entry) => entry.data.kind === 'patent');
-const research = [
-  ...posted.filter((entry) => entry !== patent).slice(0, 2),
-  ...(patent ? [patent] : []),
-];
+const research = [...posted.filter((entry) => entry !== patent).slice(0, 2), ...(patent ? [patent] : [])];
 ---
 
-<Section id="studio" label="Studio" title="Experiments you can change.">
-  <ul class="divide-y divide-line border-y border-line">
-    {
-      experiments.map((experiment) => (
-        <li>
-          <a href={`/studio/${experiment.id}`} class="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:items-baseline">
-            <span class="font-serif text-title text-ink">{experiment.title}</span>
-            <span class="text-sm text-ink-muted">{experiment.subtitle}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
-</Section>
-
-<Section id="work" label="Work" title="Selected work.">
-  <ul class="divide-y divide-line border-y border-line">
-    {
-      projects.map((project) => {
-        const href = project.data.repository ?? project.data.url ?? `/projects#${project.id}`;
-        const external = href.startsWith('http');
-        return (
-        <li>
-          <a href={href} class="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:items-baseline" rel={external ? 'noopener noreferrer' : undefined} target={external ? '_blank' : undefined}>
-            <span class="mono-label text-ink-faint">{project.data.year}</span>
-            <span>
-              <span class="font-serif text-title text-ink">{project.data.title}</span>
-              <span class="mt-1 block text-sm text-ink-muted">{project.data.description}</span>
-            </span>
-          </a>
-        </li>
-        );
-      })
-    }
-  </ul>
-  <p class="mt-6 text-sm">
-    <a href="/projects" class="link-underline text-ink hover:text-accent">All projects</a>
-    <span class="mx-3 text-ink-faint" aria-hidden="true">/</span>
-    <a href="/resume" class="link-underline text-ink hover:text-accent">Résumé</a>
-  </p>
-</Section>
-
-{
-  research.length > 0 && (
-    <Section id="research" label="Research" title="Posted.">
-      <ul class="divide-y divide-line border-y border-line">
-        {research.map((entry) => (
-          <li>
+<section aria-labelledby="studio" class="border-t border-line">
+  <div class="mx-auto max-w-page px-gutter py-14 lg:py-20">
+    <SectionHead
+      id="studio"
+      eyebrow="Studio"
+      title="Experiments you can change."
+      action={{ label: `All ${studioCount} live figures`, href: '/studio' }}
+    />
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        experiments.map((experiment, index) => (
+          <li class:list={[index > 1 && 'hidden sm:block']}>
             <a
-              href={entry.data.source ?? `/research#${entry.id}`}
-              class="block py-4"
-              rel={entry.data.source ? 'noopener noreferrer' : undefined}
-              target={entry.data.source ? '_blank' : undefined}
+              href={`/studio/${experiment.id}`}
+              class="group flex h-full flex-col rounded-lg border border-line p-5 hover:border-accent/60 hover:bg-accent/5"
             >
-              <span class="font-serif text-title text-ink">{entry.data.title}</span>
-              <span class="mt-1 block text-sm text-ink-muted">{entry.data.description}</span>
+              <span class="mono-label flex items-center gap-1.5 text-accent">
+                <Icon name="activity" class="size-3.5" />
+                Live figure
+              </span>
+              <span class="mt-3 block font-serif text-[1.375rem] leading-tight text-ink">{experiment.title}</span>
+              <span class="mt-2 block text-sm leading-relaxed text-ink-muted">{experiment.subtitle}</span>
+              <span class="mt-auto inline-flex items-center gap-1 pt-4 text-sm text-ink-muted group-hover:text-accent">
+                Open
+                <Icon name="arrow-right" class="size-3.5" />
+              </span>
             </a>
           </li>
-        ))}
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="border-t border-line">
+  <div class="mx-auto grid max-w-page gap-14 px-gutter py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
+    <div>
+      <SectionHead eyebrow="Work" title="Selected work." />
+      <ul class="mt-6 divide-y divide-line border-y border-line">
+        {
+          projects.map((project) => (
+            <li class="grid grid-cols-[4rem_1fr] gap-3 py-4">
+              <span class="mono-label pt-1.5 text-ink-faint">{project.data.year}</span>
+              <span>
+                <a href={`/projects#${project.id}`} class="block font-serif text-title text-ink hover:text-accent">
+                  {project.data.title}
+                </a>
+                <span class="mt-1 block text-sm text-ink-muted">{project.data.description}</span>
+                {project.data.repository && (
+                  <a
+                    href={project.data.repository}
+                    class="mt-2 inline-flex items-center gap-1 text-sm text-ink-faint hover:text-ink"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    GitHub
+                    <Icon name="arrow-up-right" class="size-3" />
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                )}
+              </span>
+            </li>
+          ))
+        }
       </ul>
-    </Section>
-  )
-}
+      <p class="mt-5 flex gap-5 text-sm">
+        <a href="/projects" class="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink">
+          All projects
+          <Icon name="arrow-right" class="size-3.5" />
+        </a>
+        <a href="/resume" class="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink">
+          Résumé
+          <Icon name="arrow-right" class="size-3.5" />
+        </a>
+      </p>
+    </div>
+
+    {
+      research.length > 0 && (
+        <div>
+          <SectionHead eyebrow="Research" title="Posted." />
+          <ul class="mt-6 divide-y divide-line border-y border-line">
+            {research.map((entry) => (
+              <li>
+                <a
+                  href={entry.data.source ?? `/research#${entry.id}`}
+                  class="group block py-4"
+                  rel={entry.data.source ? 'noopener noreferrer' : undefined}
+                  target={entry.data.source ? '_blank' : undefined}
+                >
+                  <span class="flex items-start justify-between gap-3">
+                    <span class="font-serif text-title text-ink group-hover:text-accent">{entry.data.title}</span>
+                    {entry.data.source && (
+                      <Icon name="arrow-up-right" class="mt-1.5 size-4 shrink-0 text-ink-faint" />
+                    )}
+                  </span>
+                  {entry.data.source && <span class="sr-only"> (opens in a new tab)</span>}
+                  <span class="mt-1 line-clamp-2 block text-sm text-ink-muted">{entry.data.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-5">
+            <a href="/research" class="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
+              The research log
+              <Icon name="arrow-right" class="size-3.5" />
+            </a>
+          </p>
+        </div>
+      )
+    }
+  </div>
+</section>
