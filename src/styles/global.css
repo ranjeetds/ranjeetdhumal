@@ -349,6 +349,17 @@
   line-height: 1.75;
 }
 
+/* Notes: the body is the ink, and a step larger than interface text. */
+.prose.prose-reading {
+  --tw-prose-body: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.prose.prose-reading :where(h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
+  scroll-margin-top: 7.5rem;
+}
+
 .prose :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
   font-family: var(--font-serif);
   font-weight: 500;
