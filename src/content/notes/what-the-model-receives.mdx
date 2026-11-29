@@ -1,0 +1,59 @@
+---
+title: What the model receives
+description: A language model receives a sequence of token ids, not the paragraph you typed. The context is a budget of positions, and the output is a distribution over the next id.
+topic: generative-ai
+maturity: budding
+publishedAt: 2026-11-28
+tags: [tokenization, language-models]
+prerequisites:
+  - Read one attention head as a weighted average of values.
+objectives:
+  - Turn a short string into a sequence of pieces and ids.
+  - Explain one behaviour that changes when the tokenization changes and the letters do not.
+  - Read a next-token bar chart as the whole output of the model.
+furtherReading:
+  - title: A token is a piece from a vocabulary
+    href: /knowledge/a-token-is-a-piece-from-a-vocabulary
+  - title: Context is the only input
+    href: /knowledge/context-is-the-only-input
+---
+
+Debugging a language model at the level of the paragraph you typed misses the object the model used. The model sees a list of integers. Each integer is an id in a fixed vocabulary. The text is recovered only by a table that maps those ids back to pieces of strings. Two strings that look identical to you can be different lists, and two lists that differ by one cut can produce different next-token distributions.
+
+## Pieces, then ids
+
+A vocabulary is a finite set of strings: some are whole words, some are parts of words, some are spaces, digits, or punctuation. A tokenizer walks the input and emits the longest piece it is allowed to emit, then repeats. The result is a sequence
+
+<Equation tex="t_1, t_2, \ldots, t_n" />
+
+each <Equation tex="t_i" display={false} /> an integer. <Equation tex="n" display={false} /> is the length the model actually pays for. A word that sits in the vocabulary costs one position. A rare word that does not sit in the vocabulary falls apart into several positions. The letters did not change. The budget did.
+
+A trailing space is a character. It can be its own piece or glue to the next word, depending on the vocabulary. “hello” and “hello ” are different strings and can be different id sequences. If a behaviour appears only when you paste from one editor, look at the pieces before you look at the wording.
+
+<Viz id="tokenization" />
+
+Type a sentence, include a trailing space, and include a rare word. Switch between a cut that keeps runs of letters together and a cut that takes the longest match from a small vocabulary. The number under a piece is its id in that vocabulary. This is a designed pair of cuts, not a production tokenizer. The lesson transfers: a different vocabulary is a different sequence, and the model never sees the other one.
+
+## The budget
+
+The model has a maximum <Equation tex="n" display={false} />. Call it the context length. Everything you want the model to use — instructions, the question, the documents, the earlier turns — has to fit in that list. A line that matters and sits at position 2,000 of a long prompt is one position among thousands. Attention can in principle read it. Whether the trained weights do read it is a property of the model, not a promise of the architecture. When a fact is dropped, the cheap check is to count the pieces and find where the fact landed.
+
+There is no side channel in the basic setup. The weights are fixed at sampling time. The list of ids is the input. [Context is the only input](/knowledge/context-is-the-only-input) is that claim in one page. If a system also retrieves documents, the retrieval happens outside the model, and the fetched text is written into the list. Until it is written in, it is not an input.
+
+## The output is a distribution
+
+Given <Equation tex="t_1, \ldots, t_n" display={false} />, the model produces one score per vocabulary id, then a softmax:
+
+<Equation tex="p(t_{n+1} = v \mid t_1,\ldots,t_n) = \frac{\exp(s_v)}{\sum_{u} \exp(s_u)}" />
+
+<Equation tex="s_v" display={false} /> is the score of vocabulary id <Equation tex="v" display={false} />. The probabilities are positive and add to 1. That distribution is the entire output. A “reply” is a procedure that picks an id from it, appends that id, and runs the model again. Greedy decoding always picks the tallest bar. Sampling picks at random according to the heights. Temperature divides the scores before the softmax. Lower than 1 makes the tall bar taller. Higher than 1 flattens the bars. Temperature does not add knowledge. It changes how peaked the draw is.
+
+<Viz id="next-token" />
+
+Six words, a designed distribution, not a trained model. Change the context and the bars change, because the conditional distribution changed. Move the temperature and the same scores become flatter or sharper. The tallest bar is the greedy choice. Selecting a word is one sample. Run the choice again at a high temperature and you can get a different word from the same bars. That is the behaviour. There is no second, hidden answer behind the chart.
+
+## One change that is only a cut
+
+Suppose an instruction says the answer must be the single word yes or no, and the tokenizer splits “yes” into two pieces in one vocabulary and keeps it whole in another. The first model is being asked for two draws that happen to spell yes. The second is being asked for one id. A test that compares strings can pass for both, and a test that constrains the next id will not. When a format worked yesterday and fails today, after a model swap, diff the pieces.
+
+[A token is a piece from a vocabulary](/knowledge/a-token-is-a-piece-from-a-vocabulary) is the short note. The next chapter treats the prompt as a contract: a specification of the input you will send and of the shape of a valid output, tested the way you would test a function.

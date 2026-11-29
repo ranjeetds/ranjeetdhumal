@@ -1,0 +1,73 @@
+---
+title: What a learning problem is
+description: A learning problem is inputs, targets, a family of functions, and a loss. Each of those is a choice, and the spreadsheet does not make it for you.
+topic: machine-learning
+maturity: budding
+publishedAt: 2026-11-28
+tags: [learning, loss]
+prerequisites:
+  - Comfort adding a short list of numbers.
+objectives:
+  - Write a task as inputs, targets, a family of functions, and a loss.
+  - Compute squared error for one prediction.
+  - Say which part of the setup you chose.
+furtherReading:
+  - title: The loss chooses what is expensive
+    href: /knowledge/the-loss-chooses-what-is-expensive
+  - title: Supervised learning starts with pairs
+    href: /knowledge/supervised-learning-starts-with-pairs
+---
+
+Suppose you have a table of houses. Each row has a size in square metres and a price. You want a rule that, given a new size, offers a price. Before any algorithm runs, you have already made four decisions. Name them and the rest of machine learning is a variation. Skip them and “train a model” is a button whose meaning you cannot check.
+
+## The four pieces
+
+The **input** is what the rule is allowed to see. Here it is one number, the size. Call it <Equation tex="x" display={false} />. If you also hand the rule the street name, the year, or the colour of the door, you have a different problem, because the rule can now use facts it could not use before.
+
+The **target** is what you asked the rule to produce. Here it is the price, <Equation tex="y" display={false} />. A target is not hiding inside the input. You attach it. A table of sizes with no prices is not this problem. That would be a different task, one with no answer column to compare against.
+
+The **family of functions** is the set of rules you are willing to consider. The smallest useful family here is a straight line: a slope and an intercept.
+
+<Equation tex="\hat{y} = wx + b" />
+
+<Equation tex="w" display={false} /> is the slope. It says how many units of price you add when the size grows by one, with nothing else changing. <Equation tex="b" display={false} /> is the intercept, the price the line gives at size zero. <Equation tex="\hat{y}" display={false} /> is the prediction, the number the rule offers. It is not the target. The hat is there so you can keep the two apart.
+
+You could have chosen a different family: a curve, a tree, a network. That choice is yours. The rows do not vote for a family.
+
+The **loss** is one number that says how wrong a prediction was. For a price, a common loss is the squared error.
+
+<Equation tex="L = (y - \hat{y})^{2}" />
+
+Square the gap so that a price which is too high and a price which is too low both count as error, and so that a gap of 20 hurts more than twice a gap of 10. The square is a choice. Absolute error, <Equation tex="|y - \hat{y}|" display={false} />, is another choice. It treats a gap of 20 as exactly twice a gap of 10. The table looks the same under both losses. The problem does not.
+
+## A row, by hand
+
+Take one house. Size <Equation tex="x = 50" display={false} />. Price <Equation tex="y = 200" display={false} />. Try the line <Equation tex="w = 3" display={false} />, <Equation tex="b = 40" display={false} />.
+
+<Equation tex="\hat{y} = 3 \times 50 + 40 = 190" />
+
+The gap is <Equation tex="200 - 190 = 10" display={false} />. The squared error is <Equation tex="10^{2} = 100" display={false} />. A second guess, <Equation tex="w = 4" display={false} /> and <Equation tex="b = 0" display={false} />, predicts 200 and has loss 0 on this row. Loss 0 on one row is not a good model. It is a line that happened to pass through one point. The next house can still be far away.
+
+When there are many rows, add the losses, or take their mean. The mean is easier to compare across tables of different lengths, because a table with twice the rows does not look twice as bad just for being longer. Either way, training is the search for <Equation tex="w" display={false} /> and <Equation tex="b" display={false} /> that make that total small. The search is a later chapter. The problem is already defined before the search starts.
+
+## Two losses on one prediction
+
+The figure below is one prediction and one target. It is a designed picture, not a fit to a real price list.
+
+<Viz id="loss-functions" />
+
+Switch to squared error and move the prediction onto the target. The curve bottoms there. Move away and the penalty grows faster the further you go. Switch to cross-entropy. That loss expects a label of 0 or 1 and a prediction between 0 and 1, the kind of number you would use for “will this house sell,” not for a price in thousands. The curve climbs as the prediction leaves the label. Same slider. Different question. If you put a price into a cross-entropy, you have changed the problem without changing the spreadsheet.
+
+## What you chose, written down
+
+A useful habit is to write the four pieces in one sentence before you fit anything:
+
+> Predict price from size, using a straight line, penalising the squared gap.
+
+Change any clause and you should expect a different rule. “Predict price from size and street” lets the rule use the street. “Using a tree” lets the rule bend. “Penalising a missed sale more than a false alarm” is a different loss, and it will prefer different mistakes. The short note [the loss chooses what is expensive](/knowledge/the-loss-chooses-what-is-expensive) stays on that last clause. [Supervised learning starts with pairs](/knowledge/supervised-learning-starts-with-pairs) stays on the fact that each row needs both an input and a target.
+
+## What this does not settle
+
+A small loss on the rows you fitted is a fact about those rows. It does not say what the line will do on a house it has not seen. It does not say the slope is a cause. A larger house may sell for more because it is larger, or because larger houses sit on streets you did not record. The line cannot tell those stories apart. It can only report the weighted sum you allowed.
+
+The next chapter takes this family, the straight line, and shows the shapes of boundary it cannot draw.

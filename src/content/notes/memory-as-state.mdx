@@ -1,0 +1,55 @@
+---
+title: Memory as state
+description: The context window is an observation, rebuilt every cycle. Memory is state your code writes, from events that happened, with a rule for who may write each fact.
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-11-28
+tags: [memory, agents]
+prerequisites:
+  - Separate the model’s proposal from the code that acts.
+objectives:
+  - Distinguish the window from stored state.
+  - Say who is allowed to write a fact the agent will later rely on.
+  - Point at the record that justifies a remembered fact.
+furtherReading:
+  - title: Memory is a store the loop can read
+    href: /knowledge/memory-is-a-store-the-loop-can-read
+  - title: The observation is not the state
+    href: /knowledge/the-observation-is-not-the-state
+---
+
+Calling the transcript “memory” creates two bugs that look like forgetfulness. A fact disappears when it scrolls out of the window. A fact can be rewritten by the next user message, because that message is also text in the window, and the model cannot tell which text your code stands behind. State that your code writes, from tool results, stays tied to something that happened.
+
+## Two stores
+
+The **window** is the observation <Equation tex="o_t" display={false} /> from the loop chapter. You assemble it every cycle. It has a budget in tokens. You choose what to copy in: the request, the last result, a handful of stored facts. What you do not copy is invisible for that cycle. The window is not a place where facts accumulate by themselves. If you append every past turn forever, you will hit the budget and start dropping the earliest turns, which is a policy you should write down rather than discover when a fact vanishes.
+
+The **store** is data your program owns. A row, a file, a record with a key. It survives the cycle. The model does not write it by mentioning it. A tool writes it, or your code writes it because a tool returned something worth keeping. On a later cycle the view function reads the store and copies the relevant rows into <Equation tex="o_t" display={false} />. If you can point at the row, the agent remembers. If you can only point at a sentence in an old transcript, the agent described a memory.
+
+## Who may write
+
+Give each kind of fact a writer.
+
+A **tool result** may be written by the function that ran, at the moment it returns. “Account 14’s plan is standard” belongs in the store if the lookup returned it. It does not belong there because the model said it did. If the lookup failed, write the failure, not a guessed plan.
+
+A **user-supplied fact** may be written when the user asserts it and you have decided that assertions of this kind are allowed to enter the store. “Call me Sam” can be such a fact. “My balance is 10,000” should not be, if the balance is something a tool can read. The second sentence is a claim. The tool result is the record. Storing the claim beside the record gives the next cycle two values and no rule for which one wins.
+
+A **model summary** is the dangerous writer. Summaries are useful when the transcript is long and you want a shorter observation. They are a new document, produced by a distribution, and they can drop a negation or invent a detail. If you store a summary, store it as a summary, and keep the source you could re-summarise. A later cycle that relies on the summary alone is relying on a lossy copy. That can be the right trade. It should be a trade you made, with the source still addressable.
+
+## A small record
+
+A fact worth keeping can fit in one row:
+
+| field | example |
+| --- | --- |
+| key | account:14:plan |
+| value | standard |
+| writer | tool:lookup_account |
+| source | result id of that call |
+| time | when the call returned |
+
+The view copies value into the window and can copy writer too, so the model sees that this came from a tool. When the user says the plan is premium, the store does not change unless a tool says so. The next observation can include both the user’s sentence and the stored row. They are allowed to disagree. The row is the one your later tools should trust.
+
+[Memory is a store the loop can read](/knowledge/memory-is-a-store-the-loop-can-read) and [the observation is not the state](/knowledge/the-observation-is-not-the-state) split this the same way. The window is a view. The store is the state you are willing to defend.
+
+The next chapter is when a plan should be one of those stored rows, and when a plan is extra state to get wrong.

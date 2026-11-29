@@ -17,6 +17,7 @@ outcome: Read a modern architecture as a sequence of operations, and trace a gra
 order: 2
 modules:
   - title: A unit, a layer, a graph
+    article: /knowledge/a-unit-a-layer-a-graph
     outcome: >
       You can draw a small network as operations on tensors, name every axis, and
       compute the forward pass by hand for a two-layer example.
@@ -33,6 +34,7 @@ modules:
       The forward pass produces a loss. The next module carries that loss back to
       the weights.
   - title: Backpropagation on a network you can draw
+    article: /knowledge/backpropagation-on-a-small-graph
     outcome: >
       You can compute one weight's gradient with the chain rule on a tiny graph,
       and check it against a finite difference.
@@ -49,6 +51,7 @@ modules:
       With the chain rule in hand, convolution is the first architecture that
       encodes a belief about the data instead of connecting everything to everything.
   - title: Convolution
+    article: /knowledge/convolution
     outcome: >
       You can explain weight sharing, say what a filter detects, and name a task
       for which throwing away position would be the wrong bet.
@@ -66,6 +69,7 @@ modules:
       Convolution looks at a neighbourhood. The next module looks at a whole
       sequence, and replaces the fixed neighbourhood with a computed one.
   - title: Attention and one block
+    article: /knowledge/attention-and-one-block
     outcome: >
       You can describe a single head as a weighted average of values, and place
       attention and the feed-forward layer on the residual stream of one block.
@@ -83,6 +87,7 @@ modules:
       The graph is now complete enough to fail in a specific way. Deep stacks
       lose their gradients unless the scale is looked after.
   - title: Keeping a deep stack trainable
+    article: /knowledge/keeping-a-deep-stack-trainable
     outcome: >
       You can recognise a vanishing or exploding gradient from the scale of
       activations, and say what residual connections and normalization change.

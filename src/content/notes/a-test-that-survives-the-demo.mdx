@@ -1,0 +1,61 @@
+---
+title: A test that survives the demo
+description: A demo is one input that worked while you watched. A test is a frozen set of inputs you rerun after every change, scored on the structured result, and split by which stage failed.
+topic: generative-ai
+maturity: budding
+publishedAt: 2026-11-28
+tags: [evaluation]
+prerequisites:
+  - Sort a failure into missing knowledge, format, or context.
+objectives:
+  - Attach a small regression set to a language-model feature.
+  - Score the parsed object, not the impression of a paragraph.
+  - Say which failures belong to the model, the retrieval, and the parser.
+furtherReading:
+  - title: The result state is what to check
+    href: /knowledge/the-result-state-is-what-to-check
+  - title: A baseline is the comparison
+    href: /knowledge/a-baseline-is-the-comparison
+---
+
+A demo is one context that produced a paragraph you liked. Change the prompt, swap the model, rechunk the documents, and you no longer know whether that paragraph would still appear. A test is a list of contexts you can run again, with a check that does not depend on you rereading them.
+
+## What one case stores
+
+Each frozen case needs four fields.
+
+The **input** is the question or the document the caller would send, stored verbatim, not paraphrased later. If you fix a typo in the input after a failure, you have a new case. Keep the old one.
+
+The **context the system built**, if you can store it: the chunks that were fetched and the prompt that was sent. This is what makes a later failure diagnosable. Without it you know the output changed and you do not know which stage changed it.
+
+The **check** is a function of the parsed output. For a label, it is equality with the expected label. For a quote, it is “this substring is present” or “this substring is absent.” For a number, it is a range. The check returns pass or fail. A score that is your impression of the prose cannot be rerun by a script, so it will not be rerun.
+
+The **stage** you expect to own a failure, filled in when you first see one: retrieval, model, or parser. You will be wrong sometimes. The field still stops every failure from being called a model failure by default.
+
+Five to twenty cases is enough to start, if they include the cases that already broke. A hundred easy cases that all pass will not notice the break you care about. Add the break when it happens, and do not delete it when the current prompt happens to survive it.
+
+## Separate the stages on purpose
+
+Run the check in layers.
+
+First, parse. If the output is not the object the contract named, the parser fails and the later checks do not run. Count these apart. A model that emits the right label inside a sentence you cannot parse has failed the system, even if a person can see the label.
+
+Second, compare against retrieval. Store the gold passage id when you know it. If that id was not fetched, mark a retrieval fail and skip the debate about the generator. If it was fetched and the parsed answer is wrong, the generator had the text and missed it. If the answer is right and the passage was not fetched, the model produced the answer from its weights. That can be acceptable for a general fact and unacceptable for a policy you needed quoted. The check should say which.
+
+Third, compare against a baseline that is allowed to look dumb. The baseline can be “always return `unk`,” or “return the first sentence of the top chunk,” or the previous prompt. A new system that ties the baseline has not earned a more complicated prompt. [A baseline is the comparison](/knowledge/a-baseline-is-the-comparison) is this habit beyond language models.
+
+A small numeric summary is the count of passes over the count of cases, plus the same fraction inside each slice: the retrieval failures, the parse failures, the long inputs, the inputs with a date. An overall pass rate can rise while the date slice falls. The slice is the number you add to the report.
+
+## A confusion matrix, when the output is a label
+
+When the contract really is a yes-or-no label, the four counts from the machine-learning path apply without change.
+
+<Viz id="confusion" />
+
+True positives, false positives, false negatives, true negatives. Precision and recall answer different questions, and a single accuracy will hide a miss on a rare label. Move the counts until precision and recall tell different stories. The figure is the arithmetic. Your regression set is where the counts come from. Do not tune the prompt on the same cases you will quote. If you must try three prompts, hold out a few cases that pick the winner, and keep a last few that neither the tuning nor the selection has seen. Otherwise the pass rate is the best of several looks, not a measurement of the next input.
+
+## What the transcript hides
+
+The model can describe an action it did not take, or describe a passage it was not shown. The check that catches this looks at the structured result and the log, not at the fluency of the description. [The result state is what to check](/knowledge/the-result-state-is-what-to-check) says the same thing for tools: the row, the file, the unsent draft. A language-model feature that only returns text still has a result state. It is the parsed object, plus the chunks that were actually inserted.
+
+The path ends at a small retrievable system with a test. Making that system an agent is a different path. It starts from a loop that can act, which is a stronger result state than a parsed label.

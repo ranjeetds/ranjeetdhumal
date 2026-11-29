@@ -19,6 +19,7 @@ outcome: Build a small retrieval-backed system, measure it, and separate the mod
 order: 5
 modules:
   - title: What the model receives
+    article: /knowledge/what-the-model-receives
     outcome: >
       You can take a prompt, show its tokens, and explain one behaviour that
       changes when the tokenization changes and the string does not.
@@ -36,6 +37,7 @@ modules:
       Once the input is a sequence you can inspect, changing that sequence on
       purpose is an interface. The next module treats the prompt as a contract.
   - title: The prompt as a contract
+    article: /knowledge/the-prompt-as-a-contract
     outcome: >
       You can write a prompt as a specification of inputs and of the shape of
       a valid output, and you can test it the way you would test a function.
@@ -53,6 +55,7 @@ modules:
       Some facts should not live in the prompt or the weights. The next module
       puts them in a store and fetches them at the moment of use.
   - title: Retrieval
+    article: /knowledge/retrieval
     outcome: >
       You can describe a retrieval step as embed, fetch, and place into the
       context, and you can name a failure that belongs to each of those three.
@@ -70,6 +73,7 @@ modules:
       When retrieval and prompting are not enough, training is one option. The
       next module is about when it is the wrong one.
   - title: When not to train
+    article: /knowledge/when-not-to-train
     outcome: >
       You can separate a failure of missing knowledge from a failure of format
       or context, and you can say what fine-tuning can and cannot add.
@@ -87,6 +91,7 @@ modules:
     next: >
       Whatever you chose will drift. The last module is the test that notices.
   - title: A test that survives the demo
+    article: /knowledge/a-test-that-survives-the-demo
     outcome: >
       You can attach a small regression set to a language-model feature and
       say which failures belong to the model, the retrieval, and the parsing

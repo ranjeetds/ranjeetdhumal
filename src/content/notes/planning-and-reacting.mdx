@@ -1,0 +1,49 @@
+---
+title: Planning and reacting
+description: A plan is provisional state. It helps when actions interfere and a wrong order is costly. It is a liability when the world changes and the loop keeps executing expired steps.
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-11-28
+tags: [planning, agents]
+prerequisites:
+  - Tell a stored fact from a sentence in the window.
+objectives:
+  - Decide whether a task needs a stored plan or one careful action.
+  - Treat a plan as state that can go stale.
+  - Replan when a step’s premise has expired.
+furtherReading:
+  - title: Search spends look-ahead
+    href: /knowledge/search-spends-look-ahead
+  - title: Multi-step plans compound errors
+    href: /knowledge/multi-step-plans-compound-errors
+---
+
+A plan is a list of intended steps, written down so the next cycle can see it. It is state. It is not a personality, and it is not required for every task. The choice is whether the actions interfere with each other enough to justify another record that can be wrong.
+
+## When a list earns its keep
+
+Actions interfere when doing A changes whether B is possible or wise. Booking a room and booking a flight interfere if the flight determines the city. Sending a draft and deleting the draft interfere because the second undoes the first. Looking up an account and then reading that account’s plan interfere in a milder way: the second call needs an id the first call returns. In that last case the “plan” can be two lines, and the loop already carries the dependency in the tool result. You may not need a separate planning step. You need the result of the lookup in the next observation.
+
+A plan earns a stored row when the order matters, the steps are more than the loop will rediscover cheaply, and a wrong order is costly. Write it as data:
+
+<Equation tex="\pi = (s_1, s_2, \ldots, s_m), \qquad i = \text{the step you believe is next}" />
+
+Each <Equation tex="s_k" display={false} /> is a description of an action you have not taken, plus the premise that made it seem right. <Equation tex="i" display={false} /> is a pointer. The observation includes the current step and the premise, not necessarily the whole history of how you wrote it. After the action, your code advances <Equation tex="i" display={false} />, or refuses to, based on the result.
+
+## When the list goes stale
+
+The premise is part of the step. “Book the flight, because the meeting is in Lisbon” becomes false when the meeting moves. If the loop only stores “book the flight” and keeps executing, it will book the wrong city with confidence. The fix is to re-check the premise before the action, or to treat a changed premise as a reason to throw the remaining steps away and decide again.
+
+Replanning is another model call, or a rule you wrote, that replaces <Equation tex="\pi" display={false} /> given the new state. It costs a call and it can thrash: a noisy observation rewrites the plan every cycle, and no step ever runs. A practical guard is to replan when a premise fails or a tool returns an error, and otherwise to execute the current step. Reacting without a plan is the same loop with <Equation tex="m = 1" display={false} />. For a single tool call with an obvious check, that is the better design. A plan would be extra state, and extra state is another thing a test has to catch.
+
+## Errors compound along the list
+
+Suppose each step is correct with probability <Equation tex="p" display={false} /> when the previous step was correct, and a wrong step makes the later ones untrustworthy. The chance that all <Equation tex="m" display={false} /> steps are correct is <Equation tex="p^{m}" display={false} /> if the steps fail independently given their premises. You do not need a measured <Equation tex="p" display={false} /> to use the shape. Lengthening the plan multiplies the chances. A six-step plan with no check between steps is a bet that every premise holds. Insert a check that reads state, not the model’s summary of state, and a failed check stops the product early.
+
+[Multi-step plans compound errors](/knowledge/multi-step-plans-compound-errors) stays on that product. [Search spends look-ahead](/knowledge/search-spends-look-ahead) is the related idea from the other side: looking ahead is a cost you pay before acting, and it only helps if the look-ahead includes the actions you cannot take back.
+
+## A default you can apply
+
+One careful action, then read the result, then decide: that is the default. Write a plan when you can name the interference between steps and the check that would retire a step. Store the plan as rows with premises. Advance the pointer only after the action’s result matches the premise. If it does not, stop or replace the list. A loop that cannot stop will spend the remaining steps after the reason for them has expired. Stopping is part of the policy, which the last chapter turns into a test.
+
+[Stopping is part of the policy](/knowledge/stopping-is-part-of-the-policy) is the short note for that refusal to continue.

@@ -118,6 +118,7 @@ modules:
     next: >
       The path ends when the symbols in a methods section refer to pictures.
       The machine-learning path uses those pictures on data.
+    article: /knowledge/walking-downhill-with-constraints
     figure: gradient-descent
     experiment: >
       Run Across the ridge, then Deeper valley. The update is the same kind of

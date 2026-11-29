@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
+import Equation from '@/components/studio/Equation.astro';
 import Viz from '@/components/visualizations/Viz.astro';
 import NoteLayout from '@/layouts/NoteLayout.astro';
 import { getPublishedNotes } from '@/lib/content';
@@ -14,7 +15,7 @@ const { note } = Astro.props;
 const { Content, headings } = await render(note);
 
 // Components available in every note without an import statement.
-const components = { Viz };
+const components = { Equation, Viz };
 ---
 
 <NoteLayout note={note} headings={headings}>

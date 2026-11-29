@@ -1,0 +1,70 @@
+---
+title: Trees and ensembles
+description: A tree cuts the input space into boxes with axis-aligned questions. Depth is capacity. Averaging and boosting answer the instability of one deep tree in different ways.
+topic: machine-learning
+maturity: budding
+publishedAt: 2026-11-28
+tags: [trees, ensembles]
+prerequisites:
+  - Tell a too-rigid model from a too-flexible one.
+objectives:
+  - Read one split as a threshold on one feature.
+  - Explain why a deep tree can memorise the training rows.
+  - Separate averaging, which calms unstable errors, from boosting, which fits what the previous trees missed.
+furtherReading:
+  - title: A tree cuts the space into boxes
+    href: /knowledge/a-tree-cuts-the-space-into-boxes
+  - title: An ensemble averages several cuts
+    href: /knowledge/an-ensemble-averages-several-cuts
+---
+
+A tree is a list of yes-or-no questions. Each question looks at one feature and one threshold. “Is the size greater than 80?” sends a row left or right. The next question can use a different feature. When the questions stop, the row sits in a box, and the prediction is a constant for that box: the mean of the training targets that landed there, or the majority class.
+
+That is the whole model. There is no weight that mixes two features in one step. The mixing happens because later questions depend on earlier answers. A large house can be asked about its street, and a small house can be asked about its age. A linear score cannot do that. A tree can, which is why it is the right contrast with the previous chapter.
+
+## One split
+
+A split’s job is to make the boxes purer than the parent box, under a score you chose. For a number you are predicting, a common score is the variance of the targets inside a box. For a class, a common score is how mixed the labels are. The procedure tries thresholds, keeps the one that improves the score most, and repeats inside each side.
+
+Here is a toy. Four training rows, one feature <Equation tex="x" display={false} />, one label:
+
+| <Equation tex="x" display={false} /> | label |
+| --- | --- |
+| 1 | A |
+| 2 | A |
+| 3 | B |
+| 4 | B |
+
+The threshold “<Equation tex="x > 2" display={false} />” puts both A rows on the left and both B rows on the right. Each leaf is pure. The threshold “<Equation tex="x > 3" display={false} />” leaves the row <Equation tex="x = 3" display={false} /> on the left with the A rows, so that leaf is mixed. The first threshold wins. On a new row with <Equation tex="x = 2.5" display={false} /> the tree predicts B, because 2.5 falls on the right. The tree has not learned a slope. It has learned a cut.
+
+## Depth is capacity
+
+Add another question inside a leaf and you cut that box again. Keep going and you can put each training row in a cell of its own. Training error can be zero. The cell around a single row predicts that row’s label, including a label that was a typo. A new row that falls in the typo’s cell inherits the typo.
+
+So depth is not a detail of presentation. Depth is how many cuts the family is allowed to make, which is how closely it can follow the training sample. A shallow tree is the rigid end. A deep tree is the flexible end from the generalization chapter. Limiting depth, or stopping when a leaf has few rows, is a constraint on that capacity. It is the same kind of decision as the penalty <Equation tex="\lambda" display={false} /> on a linear model: you are refusing some functions so that the ones you keep are calmer.
+
+The cuts are axis-aligned. Each question is “one feature, one threshold,” not a diagonal line. A boundary that runs diagonally has to be approximated by a staircase of boxes. That staircase can be a fine fit, and it spends a lot of depth to imitate a line a linear model would have written in two numbers.
+
+## Averaging and boosting
+
+One deep tree moves when the training sample moves. Take out a few rows and an early split can change, and every split below it changes with it. Two ways of using many trees answer that in different ways.
+
+**Averaging** fits many trees and averages their predictions. For a class, it takes a vote. Each tree is often grown on a sample of the rows, or a sample of the features, so the trees disagree. The average moves less than any one tree, because a cut that appears in only one tree is outvoted. The errors this helps with are the unstable ones: a tree that is right on average but jumpy from sample to sample.
+
+**Boosting** fits the next tree to what the previous trees got wrong. A simple version adds the new tree’s prediction with a small step:
+
+<Equation tex="\hat{y}^{(m)} = \hat{y}^{(m-1)} + \eta \, t_m(x)" />
+
+<Equation tex="t_m" display={false} /> is the new tree, <Equation tex="\eta" display={false} /> is a small step size, and <Equation tex="\hat{y}^{(m)}" display={false} /> is the prediction after <Equation tex="m" display={false} /> trees. Early trees capture the broad pattern. Later trees chase the remaining gaps. If you add too many, the later trees start fitting noise, and the generalization gap opens again. Averaging calms a jumpy rule. Boosting builds a strong rule out of weak ones, and it can overfit if you do not stop it.
+
+They are not the same button. Replacing a boosted sum with an average of the same trees throws away the fact that each tree was fitted to a different residual.
+
+## A tree on corners a line cannot cut
+
+<Viz id="decision-boundaries" />
+
+Switch to the tree. The points sit in opposite corners, the layout a straight cut cannot separate. Move Fit from 0 to 1. The boundary is allowed to turn, because it is made of axis-aligned cuts rather than one line. A dashed ring, if one remains at the start of the slider, is a point the current rule misses. This path is designed. It is not a training run you could repeat on new data. The thing to see is the shape: a staircase can enclose a corner, and a line cannot.
+
+## What an ensemble score still is
+
+A vote of 400 trees is still a prediction on the rows you scored. It becomes a claim about new rows only after those rows were sealed off from every choice: the depth, the number of trees, the step size, the features. The short notes [a tree cuts the space into boxes](/knowledge/a-tree-cuts-the-space-into-boxes) and [an ensemble averages several cuts](/knowledge/an-ensemble-averages-several-cuts) hold the two mechanisms apart. The next chapter is the discipline that makes any of these scores mean something: the metric, the sealed split, and the ways a column can leak the answer.

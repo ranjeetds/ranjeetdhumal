@@ -1,0 +1,51 @@
+---
+title: The prompt as a contract
+description: A prompt that only works while you watch is not an interface. Write the input you will send and the shape of a valid output, and test that pair the way you test a function.
+topic: generative-ai
+maturity: budding
+publishedAt: 2026-11-28
+tags: [prompts]
+prerequisites:
+  - Read a model’s output as a distribution over the next token id.
+objectives:
+  - Write a prompt as a fixed task with a detectable failure.
+  - Separate an example that pins down a format from an example that replaces the specification.
+  - Say what a chat transcript adds on top of that contract.
+furtherReading:
+  - title: A prompt selects a continuation
+    href: /knowledge/a-prompt-selects-a-continuation
+---
+
+The model completes a sequence. A prompt is the sequence you chose to put in front of it. Once a product calls the model without you in the loop, that sequence is an interface. Interfaces have inputs, outputs, and a way to notice that the output is the wrong shape. A paragraph that usually works has none of those.
+
+## A function, written as text
+
+A usable contract has three lines.
+
+The input says what the caller will substitute in, and what it will not. “A single review, at most 200 tokens, with no instructions inside it” is an input. “The user’s message” is not, because a user message can contain a second set of instructions, a novel, or nothing.
+
+The output says the shape of a valid result. One JSON object with the keys label and reason, label one of pos, neg, or unk. The caller can parse that. If parsing fails, the contract failed, and the caller can retry or refuse. A fluent paragraph has no such test. You can like it and still be unable to branch on it.
+
+The failure is the output the caller treats as “I do not know,” written in the same shape. A label of unk is a failure you can see. A hedge buried in a sentence is a failure you will miss, and the next stage of the system will treat the hedge as a label.
+
+The model does not enforce this. The distribution will put some probability on invalid shapes. Your code measures that rate and decides what to do. The prompt’s job is to move probability onto the shapes you named, not to guarantee them.
+
+## Examples belong in a narrow role
+
+An example in the prompt is a demonstration of the shape: here is an input of the allowed kind, here is the object you should emit. One or two of those can pin down a format faster than a description, because the continuation tends to imitate the nearby pattern.
+
+An example is doing too much when it is the only place the rule appears. If the rule is “never invent a date,” write that rule. Three examples that happen not to invent a date do not state it. A fourth input, unlike the examples, can leave the pattern. Examples also spend the context budget. A specification plus one example is often shorter, and shorter leaves room for the input that actually changes per call.
+
+## What the bars are doing
+
+<Viz id="next-token" />
+
+This is a designed distribution over six words, not a trained model. Read it as the moment the contract is tested: given the context you supplied, the next piece has these probabilities. A contract that asks for yes or no wants almost all of the mass on those two bars. Temperature, which you can move, does not repair a context that spread the mass across six words. It only changes how often you draw the tall one. Greedy decoding hides the spread by always taking the tallest bar, until the day the tallest bar is the wrong shape and you had no log of the others. If you can record the distribution, record it. The contract is about the mass, not about the one string a demo happened to draw.
+
+## A conversation is a longer sequence
+
+A chat is several of these calls, or one call on a growing transcript. Each turn appends pieces. The contract does not become looser because the transcript is long. It becomes easier to violate, because earlier turns are still in the list and a later instruction can sit beside an earlier one that says the opposite. If both are present, you wrote two contracts, and the distribution will compromise in a way you did not specify.
+
+The practical version is boring on purpose. Fix the task. Fix the output shape. Put the variable part in one slot. Parse the result. Count the parses that fail. [A prompt selects a continuation](/knowledge/a-prompt-selects-a-continuation) is the mechanism under the contract: the prompt selects a conditional distribution.
+
+Some facts should not live in the prompt or in the weights. The next chapter puts them in a store and fetches them at the moment of use.
