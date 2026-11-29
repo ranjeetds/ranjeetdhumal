@@ -15,10 +15,10 @@ export const site = {
   description:
     'A public notebook for learning how intelligent systems work: lessons, figures, paths, videos, code, and research, from a sample and its mean to agents.',
   /**
-   * POST target for the contact form. Empty uses a mailto action and the visitor's
-   * mail client. Set a Formspree or Worker URL here when one exists. Nothing is connected.
+   * POST target for the contact form. The Worker at this path sends the message.
+   * A mailto link on the page remains if that request fails or JavaScript is off.
    */
-  contactFormAction: '',
+  contactFormAction: '/api/contact',
   url: 'https://ranjeetdhumal.com',
   locale: 'en',
   ogImage: '/og.png',

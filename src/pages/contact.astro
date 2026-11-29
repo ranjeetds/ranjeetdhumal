@@ -1,18 +1,18 @@
 ---
 /**
- * TODO: A form service is pending the owner's choice. Until `site.contactFormAction`
- * is set, the form opens the mail client with a subject and body, and does not ask
- * for an email address.
+ * The form posts to the Worker at /api/contact. JavaScript shows sending,
+ * sent, and failed states. Without JavaScript the form still posts, and the
+ * mail link is there if that fails.
  */
-import { site } from '@/config/site';
-import { getSection } from '@/config/site';
+import { getSection, site } from '@/config/site';
 import { breadcrumbSchema } from '@/lib/seo';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 const section = getSection('contact');
 const endpoint = site.contactFormAction;
-const usesMailto = endpoint.length === 0;
 const display = (href: string) => href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const mailto = `mailto:${site.email}`;
 ---
 
 <BaseLayout
@@ -27,7 +27,7 @@ const display = (href: string) => href.replace(/^https:\/\/(www\.)?/, '').replac
       <div class="mt-6 rounded-lg border border-line bg-surface p-5">
         <p class="font-serif text-2xl text-ink">{site.email}</p>
         <div class="mt-4 flex flex-wrap gap-3">
-          <a href={`mailto:${site.email}`} class="inline-flex h-10 items-center rounded-full bg-ink px-4 text-sm font-medium text-canvas hover:bg-accent hover:text-accent-ink">
+          <a href={mailto} class="inline-flex h-10 items-center rounded-full bg-ink px-4 text-sm font-medium text-canvas hover:bg-accent hover:text-accent-ink">
             Open in your mail client
           </a>
           <button type="button" data-copy-email class="inline-flex h-10 items-center rounded-full border border-line-strong px-4 text-sm text-ink hover:border-ink">
@@ -53,67 +53,109 @@ const display = (href: string) => href.replace(/^https:\/\/(www\.)?/, '').replac
 
     <div class="lg:col-span-7">
       <h2 class="font-serif text-title text-ink">Write</h2>
-      {
-        usesMailto ? (
-          <form data-mailto-form class="mt-6 max-w-xl space-y-5" action={`mailto:${site.email}`} method="post">
-            <div>
-              <label for="name" class="mono-label text-ink-faint">Name</label>
-              <input id="name" name="name" type="text" autocomplete="name" required class="mt-2 w-full border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-line-strong" />
-            </div>
-            <div>
-              <label for="message" class="mono-label text-ink-faint">Message</label>
-              <textarea id="message" name="body" required rows="6" class="mt-2 w-full border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-line-strong" />
-            </div>
-            <button type="submit" class="inline-flex h-11 items-center rounded-sm bg-ink px-5 text-sm font-medium text-canvas hover:bg-accent hover:text-accent-ink">
-              Open in your mail client
-            </button>
-            <p class="text-sm text-ink-faint">Nothing is sent from this page. Your mail app opens with the message filled in.</p>
-          </form>
-        ) : (
-          <form class="mt-6 max-w-xl space-y-5" action={endpoint} method="post">
-            <div>
-              <label for="name" class="mono-label text-ink-faint">Name</label>
-              <input id="name" name="name" type="text" autocomplete="name" required class="mt-2 w-full border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-line-strong" />
-            </div>
-            <div>
-              <label for="email" class="mono-label text-ink-faint">Email</label>
-              <input id="email" name="email" type="email" autocomplete="email" required class="mt-2 w-full border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-line-strong" />
-            </div>
-            <div>
-              <label for="message" class="mono-label text-ink-faint">Message</label>
-              <textarea id="message" name="body" required rows="6" class="mt-2 w-full border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-line-strong" />
-            </div>
-            <button type="submit" class="inline-flex h-11 items-center rounded-sm bg-ink px-5 text-sm font-medium text-canvas hover:bg-accent hover:text-accent-ink">
-              Send
-            </button>
-          </form>
-        )
-      }
+      <form id="contact-form" class="mt-6 max-w-xl space-y-5" action={endpoint} method="post">
+        <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+          <label for="company">Company</label>
+          <input id="company" name="company" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <div>
+          <label for="name" class="mono-label text-ink-faint">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required maxlength="120" class="mt-2 w-full border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-line-strong" />
+        </div>
+        <div>
+          <label for="email" class="mono-label text-ink-faint">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" class="mt-2 w-full border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-line-strong" />
+        </div>
+        <div>
+          <label for="message" class="mono-label text-ink-faint">Message</label>
+          <textarea id="message" name="message" required rows="6" maxlength="5000" class="mt-2 w-full border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-line-strong"></textarea>
+        </div>
+        {
+          turnstileSiteKey && (
+            <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto"></div>
+          )
+        }
+        <button type="submit" data-submit class="inline-flex h-11 items-center rounded-sm bg-ink px-5 text-sm font-medium text-canvas hover:bg-accent hover:text-accent-ink disabled:opacity-60">
+          Send
+        </button>
+        <p data-form-status class="text-sm text-ink-muted" role="status" aria-live="polite"></p>
+        <p class="text-sm text-ink-faint">
+          If this does not send,
+          <a data-mailto href={mailto} class="text-ink underline decoration-accent underline-offset-4 hover:text-accent">open your mail client</a>.
+        </p>
+      </form>
     </div>
   </div>
 </BaseLayout>
 
-<script define:vars={{ address: site.email }}>
-  const button = document.querySelector('[data-copy-email]');
-  const status = document.querySelector('[data-copy-status]');
-  button?.addEventListener('click', async () => {
+{
+  turnstileSiteKey && (
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  )
+}
+
+<script define:vars={{ address: site.email, endpoint }}>
+  const copyButton = document.querySelector('[data-copy-email]');
+  const copyStatus = document.querySelector('[data-copy-status]');
+  copyButton?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(address);
-      if (status) status.textContent = 'Copied';
+      if (copyStatus) copyStatus.textContent = 'Copied';
     } catch {
-      if (status) status.textContent = 'Copy it from the address above.';
+      if (copyStatus) copyStatus.textContent = 'Copy it from the address above.';
     }
   });
 
-  const form = document.querySelector('[data-mailto-form]');
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (!(form instanceof HTMLFormElement)) return;
-    const data = new FormData(form);
-    const name = String(data.get('name') ?? '').trim();
-    const message = String(data.get('body') ?? '').trim();
-    const subject = `Note from ${name}`;
-    const url = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
-    window.location.href = url;
-  });
+  const form = document.querySelector('#contact-form');
+  const status = document.querySelector('[data-form-status]');
+  const mailto = document.querySelector('[data-mailto]');
+  const submit = document.querySelector('[data-submit]');
+  if (!(form instanceof HTMLFormElement) || !(submit instanceof HTMLButtonElement)) {
+    /* The form still posts on its own. */
+  } else {
+    const idleLabel = submit.textContent ?? 'Send';
+    const fillMailto = () => {
+      if (!(mailto instanceof HTMLAnchorElement)) return;
+      const data = new FormData(form);
+      const name = String(data.get('name') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      const message = String(data.get('message') ?? '').trim();
+      const subject = `[ranjeetdhumal.com · Contact] ${name || 'Note'}`;
+      const body = [`Name: ${name}`, `Email: ${email}`, '', message].join('\n');
+      mailto.href = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      fillMailto();
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+      form.setAttribute('aria-busy', 'true');
+      if (status) status.textContent = '';
+      try {
+        const body = new FormData(form);
+        body.set('page', window.location.href);
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body,
+          headers: { Accept: 'application/json' },
+        });
+        const payload = await response.json();
+        const ok = response.ok && typeof payload === 'object' && payload !== null && Reflect.get(payload, 'ok') === true;
+        if (!ok) {
+          const error = typeof payload === 'object' && payload !== null ? Reflect.get(payload, 'error') : undefined;
+          throw new Error(typeof error === 'string' ? error : 'The message did not send.');
+        }
+        form.reset();
+        if (status) status.textContent = 'Sent. It will reach the inbox.';
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'The message did not send.';
+        if (status) status.textContent = `${message} Open your mail client instead.`;
+      } finally {
+        submit.disabled = false;
+        submit.textContent = idleLabel;
+        form.removeAttribute('aria-busy');
+      }
+    });
+  }
 </script>

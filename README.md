@@ -93,8 +93,8 @@ The other paths are branches. Take one when a chapter needs more ground, then co
 Essays live in `src/content/notes/` as MDX. A note can embed a live figure with
 `<Viz id="…" />` and no import. Lectures live in `src/content/videos/`. `origin: curated`
 plus a YouTube `url` embeds the film. `origin: original` with no `url` is a film this
-notebook has not made. The contact form posts to `site.contactFormAction` when that string
-is set, and otherwise opens the visitor's mail client. No form host is configured.
+notebook has not made. The contact form posts to `/api/contact`. The Worker sends it
+through Cloudflare Email Service. A mail link remains if that request fails.
 
 ### Project structure
 
@@ -260,10 +260,12 @@ origin is set once, as `site` in `astro.config.mjs`.
 
 ## Deploying to Cloudflare
 
-The site deploys as a Worker with static assets only, with no Worker script. `wrangler.jsonc`
-points at `dist/`, serves extensionless URLs, and returns `404.html` with a 404 status for
-unknown paths. `public/_headers` sets security headers and long-lived caching for
-fingerprinted assets under `/_astro/`.
+The site deploys as a Worker that serves static assets and handles `POST /api/contact`.
+`wrangler.jsonc` points at `dist/`, serves extensionless URLs, and returns `404.html` with
+a 404 status for unknown paths. `public/_headers` sets security headers and long-lived
+caching for fingerprinted assets under `/_astro/`. Email leaves only after the sender
+domain is onboarded and the destination address is verified. Those steps are in the
+pull request, not in this file.
 
 A push to `main` runs `.github/workflows/deploy.yml`: type-check, build, then
 `wrangler deploy`. The same command works locally after one login:
