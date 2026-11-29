@@ -290,17 +290,29 @@ const topLink = [
   if (finePointer) {
     for (const item of menus) {
       let timer = 0;
+      let openedByHover = false;
+      const summary = item.querySelector('summary');
       item.addEventListener('mouseenter', () => {
         window.clearTimeout(timer);
         timer = window.setTimeout(() => {
           item.open = true;
+          openedByHover = true;
         }, 80);
       });
       item.addEventListener('mouseleave', () => {
         window.clearTimeout(timer);
+        openedByHover = false;
         timer = window.setTimeout(() => {
           item.open = false;
         }, 160);
+      });
+      // Hover opens the disclosure, so the click that follows would toggle it
+      // shut. Keep that first click from closing it. The next click still toggles.
+      summary?.addEventListener('click', (event) => {
+        if (openedByHover && item.open) {
+          event.preventDefault();
+          openedByHover = false;
+        }
       });
     }
   }

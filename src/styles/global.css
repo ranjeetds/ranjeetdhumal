@@ -142,8 +142,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    /* Keep anchored headings clear of the sticky header. */
-    scroll-padding-top: 6rem;
+    /* Header is 4rem. Index pages add a sticky chip row, so anchors clear both. */
+    scroll-padding-top: 7.5rem;
     -webkit-tap-highlight-color: transparent;
   }
 

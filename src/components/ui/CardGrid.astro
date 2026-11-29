@@ -27,7 +27,7 @@ const grid = columns === 3 ? 'sm:grid-cols-2 xl:grid-cols-3' : 'sm:grid-cols-2';
 <ul class:list={['grid gap-px border border-line bg-line', grid]}>
   {
     items.map((item, index) => (
-      <li id={item.id} class="scroll-mt-32 bg-canvas">
+      <li id={item.id} class="bg-canvas">
         {item.href ? (
           <a
             href={item.href}
