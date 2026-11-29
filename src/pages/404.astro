@@ -13,7 +13,7 @@ const shell = await getShellData();
 const primary = shell.primary;
 const picks = [
   ...(primary
-    ? [{ title: primary.data.title, meta: 'Primary path', href: `/learning-paths#${primary.id}` }]
+    ? [{ title: primary.data.title, meta: 'Primary path', href: `/learning-paths/${primary.id}` }]
     : []),
   {
     title: getSection('knowledge').title,

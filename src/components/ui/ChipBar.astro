@@ -1,0 +1,88 @@
+---
+/**
+ * Sticky filter chips. The row scrolls itself. Buttons set `aria-pressed`.
+ * Without JavaScript every section stays visible; the script only hides.
+ */
+interface Item {
+  id: string;
+  label: string;
+  count?: number;
+}
+
+interface Props {
+  label: string;
+  items: Item[];
+  /** `data-chip-target` sections this bar shows and hides. */
+  target?: string;
+  tone?: 'accent' | 'signal';
+}
+
+const { label, items, target, tone = 'accent' } = Astro.props;
+const pressed =
+  tone === 'signal'
+    ? 'aria-pressed:border-signal/60 aria-pressed:bg-signal/10 aria-pressed:text-ink'
+    : 'aria-pressed:border-accent/60 aria-pressed:bg-accent/10 aria-pressed:text-ink';
+---
+
+{
+  items.length > 0 && (
+    <div
+      role="group"
+      aria-label={label}
+      data-chip-bar
+      data-chip-target={target}
+      class="sticky top-16 z-20 border-b border-line bg-canvas/90 backdrop-blur-md"
+    >
+      <ul class="fade-x scrollbar-none mx-auto flex max-w-page gap-1 overflow-x-auto px-gutter py-2.5">
+        {items.map((item, index) => (
+          <li class="shrink-0">
+            <button
+              type="button"
+              data-chip={item.id}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              class:list={[
+                'inline-flex h-8 items-center gap-1.5 rounded-full border border-line px-3 text-[0.8125rem] text-ink-muted hover:text-ink',
+                pressed,
+              ]}
+            >
+              {item.label}
+              {item.count !== undefined && <span class="num text-[0.6875rem] text-ink-faint">{item.count}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-chip-bar]')) {
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button[data-chip]')];
+    const targetName = bar.dataset.chipTarget;
+    const sections = targetName
+      ? [...document.querySelectorAll<HTMLElement>(`[data-chip-section="${CSS.escape(targetName)}"]`)]
+      : [];
+    const row = bar.querySelector('ul');
+
+    const apply = (id: string) => {
+      for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.chip === id ? 'true' : 'false');
+      for (const section of sections) {
+        const key = section.dataset.chipKey ?? '';
+        section.hidden = id !== 'all' && key !== id;
+      }
+      const current = buttons.find((button) => button.dataset.chip === id);
+      if (current && row) {
+        row.scrollTo({
+          left: current.offsetLeft - row.clientWidth / 2 + current.clientWidth / 2,
+          behavior: reduce ? 'auto' : 'smooth',
+        });
+      }
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => apply(button.dataset.chip ?? 'all'));
+    }
+  }
+</script>

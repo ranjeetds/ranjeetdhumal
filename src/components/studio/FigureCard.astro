@@ -1,0 +1,45 @@
+---
+/**
+ * A live studio figure as a card. `from` names another domain when the figure
+ * is visiting this sequence.
+ */
+import Difficulty from '@/components/studio/Difficulty.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  subtitle: string;
+  number?: number;
+  minutes?: number;
+  difficulty?: 'Foundational' | 'Intermediate' | 'Advanced';
+  from?: string;
+  domain?: string;
+  big?: boolean;
+}
+
+const { href, title, subtitle, number, minutes, difficulty, from, domain, big = false } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    'group flex h-full flex-col rounded-lg border border-line bg-surface p-4 hover:-translate-y-0.5 hover:border-accent/50 motion-reduce:hover:translate-y-0',
+    big && 'p-5',
+  ]}
+>
+  <span class="mono-label flex items-center gap-2 text-ink-faint">
+    {number !== undefined && <span class="num text-accent">{String(number).padStart(2, '0')}</span>}
+    {big && domain && <span>{domain}</span>}
+    {from && <span class="truncate">From {from}</span>}
+    {minutes !== undefined && <span class="num ml-auto">{minutes} min</span>}
+  </span>
+  <span class:list={['mt-2 block font-serif leading-snug text-ink group-hover:text-accent', big ? 'text-2xl' : 'text-xl']}>
+    {title}
+  </span>
+  <span class="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-ink-muted">{subtitle}</span>
+  {difficulty && (
+    <span class="mt-auto pt-3">
+      <Difficulty level={difficulty} />
+    </span>
+  )}
+</a>

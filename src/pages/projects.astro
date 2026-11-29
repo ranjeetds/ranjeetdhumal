@@ -1,14 +1,25 @@
 ---
 import ProjectList from '@/components/content/ProjectList.astro';
-import Section from '@/components/ui/Section.astro';
-import PageLayout from '@/layouts/PageLayout.astro';
+import IndexHeader from '@/components/ui/IndexHeader.astro';
+import { getSection, sectionIndex } from '@/config/site';
 import { getPublishedProjects } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/seo';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 
+const section = getSection('projects');
 const projects = await getPublishedProjects();
+const repositories = projects.filter((project) => project.data.repository).length;
 ---
 
-<PageLayout section="projects">
-  <Section id="index" compact label="Index" title="Selected projects">
-    <ProjectList projects={projects} />
-  </Section>
-</PageLayout>
+<BaseLayout
+  title={section.title}
+  description={section.description}
+  structuredData={[breadcrumbSchema([{ name: section.title, path: section.href }])]}
+>
+  <IndexHeader index={sectionIndex('projects')} title={section.title} lede={section.description}>
+    <p slot="stats" class="mono-label text-ink-faint">
+      <span class="num text-ink">{projects.length}</span> projects · <span class="num text-ink">{repositories}</span> public repositories
+    </p>
+  </IndexHeader>
+  <ProjectList projects={projects} />
+</BaseLayout>

@@ -1,0 +1,22 @@
+---
+/**
+ * Difficulty as three dots plus the word. Colour is never the only signal.
+ */
+interface Props {
+  level: 'Foundational' | 'Intermediate' | 'Advanced';
+}
+
+const { level } = Astro.props;
+const filled = level === 'Foundational' ? 1 : level === 'Intermediate' ? 2 : 3;
+---
+
+<span class="mono-label inline-flex items-center gap-1.5 text-ink-faint">
+  <span aria-hidden="true" class="flex gap-0.5">
+    {
+      [1, 2, 3].map((dot) => (
+        <span class:list={['size-1.5 rounded-full', dot <= filled ? 'bg-ink-muted' : 'bg-line-strong']} />
+      ))
+    }
+  </span>
+  {level}
+</span>

@@ -1,27 +1,55 @@
 ---
-import CardGrid from '@/components/ui/CardGrid.astro';
-import ChipNav from '@/components/ui/ChipNav.astro';
-import Section from '@/components/ui/Section.astro';
+import IndexHeader from '@/components/ui/IndexHeader.astro';
+import { getSection, sectionIndex } from '@/config/site';
 import { domains } from '@/data/domains';
-import PageLayout from '@/layouts/PageLayout.astro';
+import { getPublishedNotes } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/seo';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const section = getSection('explore');
+const notes = await getPublishedNotes();
+const topicOf = (domain: (typeof domains)[number]) => ('topicId' in domain ? domain.topicId : undefined);
+const listedLessons = (domain: (typeof domains)[number]): readonly string[] =>
+  'lessons' in domain && domain.lessons ? domain.lessons : [];
+const cards = domains.map((domain, index) => {
+  const topicId = topicOf(domain);
+  const extra = listedLessons(domain);
+  const lessons = notes.filter((note) => note.data.topic === topicId || extra.includes(note.id));
+  const ideas = domain.groups.reduce((sum, group) => sum + group.topics.length, 0);
+  return { domain, index, lessons: lessons.length, ideas };
+});
+const taught = cards.filter((card) => card.lessons > 0).length;
 ---
 
-<PageLayout section="explore">
-  <ChipNav
-    slot="nav"
-    label="Domains"
-    items={domains.map((domain) => ({ id: domain.id, label: domain.title }))}
-  />
-  <Section id="domains" compact label="Domains" title="Choose a place to start.">
-    <CardGrid
-      columns={2}
-      items={domains.map((domain, index) => ({
-        id: domain.id,
-        href: `/explore/${domain.id}`,
-        label: String(index + 1).padStart(2, '0'),
-        title: domain.title,
-        description: domain.description,
-      }))}
-    />
-  </Section>
-</PageLayout>
+<BaseLayout
+  title={section.title}
+  description={section.description}
+  structuredData={[breadcrumbSchema([{ name: section.title, path: section.href }])]}
+>
+  <IndexHeader index={sectionIndex('explore')} title={section.title} lede={section.description}>
+    <p slot="stats" class="mono-label text-ink-faint">
+      <span class="num text-ink">{domains.length}</span> domains · <span class="num text-ink">{taught}</span> with lessons
+    </p>
+  </IndexHeader>
+  <div class="mx-auto max-w-page px-gutter py-10">
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        cards.map((card) => (
+          <li>
+            <a href={`/explore/${card.domain.id}`} class="group flex h-full flex-col rounded-lg border border-line p-5 hover:border-line-strong">
+              <span class="mono-label flex items-center justify-between text-ink-faint">
+                <span class="num">{String(card.index + 1).padStart(2, '0')}</span>
+                <span>{card.lessons > 0 ? `${card.lessons} lessons` : 'Map only'}</span>
+              </span>
+              <span class="mt-3 font-serif text-xl text-ink group-hover:text-accent">{card.domain.title}</span>
+              <span class="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-muted">{card.domain.description}</span>
+              <span class="mt-3 text-sm text-ink-faint">
+                {card.ideas} ideas mapped · {card.domain.groups.map((group) => group.title).join(' · ')}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

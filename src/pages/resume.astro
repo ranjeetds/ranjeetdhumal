@@ -1,126 +1,126 @@
 ---
-import Button from '@/components/ui/Button.astro';
-import EmptyState from '@/components/ui/EmptyState.astro';
-import Section from '@/components/ui/Section.astro';
-import { type ResumeEntry, resume } from '@/data/resume';
-import PageLayout from '@/layouts/PageLayout.astro';
-import { getPublishedProjects } from '@/lib/content';
+/**
+ * TODO: The owner will add the real PDF at public/resume.pdf. The Download PDF
+ * link points there already; do not generate a stand-in file.
+ */
+import { resume } from '@/data/resume';
+import { getSection, site } from '@/config/site';
+import { breadcrumbSchema } from '@/lib/seo';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 
-const selected = (await getPublishedProjects()).filter((project) => project.data.status !== 'archived');
-
-const groups: { id: string; label: string; entries: ResumeEntry[] }[] = [
-  { id: 'experience', label: 'Experience', entries: resume.experience },
-  { id: 'education', label: 'Education', entries: resume.education },
-  { id: 'publications', label: 'Publications', entries: resume.publications },
-].filter((group) => group.entries.length > 0);
-
-const isEmpty = groups.length === 0 && resume.skills.length === 0;
-const ordinal = (position: number) => String(position).padStart(2, '0');
+const section = getSection('resume');
 ---
 
-<PageLayout section="resume">
-  {
-    resume.pdf && (
-      <Button slot="header" href={resume.pdf} variant="secondary" class="rise mt-9" style="--i:3" download>
-        Download PDF
-      </Button>
-    )
-  }
+<BaseLayout
+  title={section.title}
+  description={section.description}
+  structuredData={[breadcrumbSchema([{ name: section.title, path: section.href }])]}
+>
+  <article data-resume class="mx-auto max-w-page px-gutter py-12">
+    <header class="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="mono-label text-ink-faint">Résumé</p>
+        <h1 class="mt-3 font-serif text-headline text-ink">{site.name}</h1>
+        <p class="mt-3 text-ink-muted">{site.role} · {site.location}</p>
+      </div>
+      <div data-print-hide class="flex flex-wrap gap-2">
+        <a href="/resume.pdf" class="inline-flex h-10 items-center rounded-full border border-dashed border-accent/60 px-4 text-sm text-accent">
+          Download PDF
+        </a>
+        <button type="button" data-print class="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm text-ink hover:border-ink">
+          Print
+        </button>
+        <a href={`mailto:${site.email}`} class="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm text-ink hover:border-ink">
+          Email
+        </a>
+      </div>
+    </header>
 
-  {
-    isEmpty && (
-      <Section id="resume" label="Résumé">
-        <EmptyState title="The résumé is being prepared." label="To be added">
-          It will cover experience, education, publications and skills.
-        </EmptyState>
-      </Section>
-    )
-  }
-
-  {
-    groups.map((group, i) => (
-      <Section id={group.id} index={ordinal(i + 1)} label="Résumé" title={group.label}>
-        <ol class="grid gap-px border border-line bg-line">
-          {group.entries.map((entry) => (
-            <li class="bg-canvas p-6">
-              <p class="mono-label text-ink-faint">{entry.period}</p>
-              <h3 class="mt-3 font-serif text-title text-ink">{entry.title}</h3>
-              <p class="mt-2 text-ink-muted">
-                {entry.href ? (
-                  <a href={entry.href} class="link-underline hover:text-accent">
-                    {entry.organization}
-                  </a>
-                ) : (
-                  entry.organization
+    <div class="mt-12 grid gap-12 lg:grid-cols-12">
+      <section class="lg:col-span-8" aria-labelledby="experience">
+        <h2 id="experience" class="font-serif text-title text-ink">Experience</h2>
+        <ol class="relative mt-6 space-y-8 border-l border-line pl-6">
+          {
+            resume.experience.map((entry, index) => (
+              <li>
+                <p class="mono-label text-ink-faint">
+                  {entry.period}
+                  {entry.location ? ` · ${entry.location}` : ''}
+                </p>
+                <h3 class:list={['mt-1 font-serif text-xl', index === 0 ? 'text-accent' : 'text-ink']}>{entry.title}</h3>
+                <p class="text-sm text-ink-muted">{entry.organization}</p>
+                {entry.summary && <p class="mt-2 text-sm leading-relaxed text-ink-muted">{entry.summary}</p>}
+                {entry.highlights && entry.highlights.length > 0 && (
+                  <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-muted">
+                    {entry.highlights.map((highlight) => (
+                      <li>{highlight}</li>
+                    ))}
+                  </ul>
                 )}
-                {entry.location && <span class="text-ink-faint"> · {entry.location}</span>}
-              </p>
-              {entry.summary && <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">{entry.summary}</p>}
-              {entry.highlights && entry.highlights.length > 0 && (
-                <div class="mt-4 grid gap-px border border-line bg-line sm:grid-cols-2">
-                  {entry.highlights.map((highlight) => (
-                    <p class="bg-surface p-4 text-sm leading-relaxed text-ink-muted">{highlight}</p>
-                  ))}
-                </div>
-              )}
-            </li>
-          ))}
+              </li>
+            ))
+          }
         </ol>
-      </Section>
-    ))
-  }
+      </section>
+      <div class="space-y-10 lg:col-span-4">
+        <section aria-labelledby="education">
+          <h2 id="education" class="font-serif text-title text-ink">Education</h2>
+          <ul class="mt-4 space-y-4">
+            {resume.education.map((entry) => (
+              <li>
+                <p class="font-serif text-lg text-ink">{entry.title}</p>
+                <p class="text-sm text-ink-muted">{entry.organization}</p>
+                <p class="mono-label mt-1 text-ink-faint">{entry.period}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="publications">
+          <h2 id="publications" class="font-serif text-title text-ink">Publications</h2>
+          <ul class="mt-4 space-y-4">
+            {resume.publications.map((entry) => (
+              <li>
+                <p class="text-ink">
+                  {entry.href ? (
+                    <a href={entry.href} class="hover:text-accent" rel="noopener noreferrer" target="_blank">
+                      {entry.title}
+                      <span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    entry.title
+                  )}
+                </p>
+                <p class="text-sm text-ink-muted">{entry.organization}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="skills">
+          <h2 id="skills" class="font-serif text-title text-ink">Skills</h2>
+          <div class="mt-4 space-y-4">
+            {
+              resume.skills.map((group) => (
+                <div>
+                  <p class="mono-label text-ink-faint">{group.label}</p>
+                  <ul class="mt-2 flex flex-wrap gap-1.5">
+                    {group.items.map((item) => (
+                      <li class="rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted">{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+        <a href="/projects" class="block rounded-lg border border-line p-4 hover:border-line-strong">
+          <p class="mono-label text-ink-faint">Selected work</p>
+          <p class="mt-2 font-serif text-xl text-ink">Projects</p>
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
 
-  {
-    selected.length > 0 && (
-      <Section
-        id="selected-work"
-        index={ordinal(groups.length + 1)}
-        label="Résumé"
-        title="Selected work"
-      >
-        <ul class="grid gap-px border border-line bg-line sm:grid-cols-2">
-          {selected.map((project) => (
-            <li class="bg-canvas p-6">
-              <p class="mono-label text-ink-faint">{project.data.year}</p>
-              <h3 class="mt-3 font-serif text-title text-ink">
-                {project.data.repository ? (
-                  <a
-                    href={project.data.repository}
-                    class="link-underline hover:text-accent"
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {project.data.title}
-                  </a>
-                ) : (
-                  project.data.title
-                )}
-              </h3>
-              <p class="mt-3 text-sm leading-relaxed text-ink-muted">{project.data.description}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-    )
-  }
-
-  {
-    resume.skills.length > 0 && (
-      <Section
-        id="skills"
-        index={ordinal(groups.length + (selected.length > 0 ? 1 : 0) + 1)}
-        label="Résumé"
-        title="Skills"
-      >
-        <ul class="grid gap-px border border-line bg-line sm:grid-cols-2">
-          {resume.skills.map((group) => (
-            <li class="bg-canvas p-6">
-              <p class="mono-label text-ink-faint">{group.label}</p>
-              <p class="mt-3 text-sm leading-relaxed text-ink-muted">{group.items.join(' · ')}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-    )
-  }
-</PageLayout>
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>

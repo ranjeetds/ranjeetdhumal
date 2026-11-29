@@ -1,0 +1,40 @@
+---
+/**
+ * Compact catalogue header: index, title, lede, optional stats, and an aside.
+ * Used by the studio, paths, explore, and the other index pages that need a
+ * second column. Callers pass copy from `site.ts` or the collection.
+ */
+interface Props {
+  index: string;
+  eyebrow?: string;
+  title: string;
+  lede: string;
+}
+
+const { index, eyebrow = 'Notebook', title, lede } = Astro.props;
+---
+
+<header class="relative isolate border-b border-line">
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 -z-10 bg-dotgrid opacity-40 [mask-image:radial-gradient(ellipse_55%_100%_at_90%_0%,black,transparent)]"
+  >
+  </div>
+  <div class="mx-auto grid max-w-page gap-x-12 gap-y-8 px-gutter pt-10 pb-10 sm:pt-14 lg:grid-cols-12 lg:pb-12">
+    <div class="lg:col-span-6">
+      <p class="mono-label flex items-center gap-3 text-ink-faint">
+        <span class="text-accent">{index}</span>
+        <span class="h-px w-6 bg-line-strong" aria-hidden="true"></span>
+        {eyebrow}
+      </p>
+      <h1 class="mt-5 font-serif text-[clamp(2.5rem,1.7rem+3vw,4rem)] leading-none tracking-[-0.03em] text-ink">{title}</h1>
+      <p class="mt-5 max-w-xl text-lede text-ink-muted">{lede}</p>
+      <div class="mt-5 empty:hidden">
+        <slot name="stats" />
+      </div>
+    </div>
+    <div class="empty:hidden lg:col-span-6 lg:self-end">
+      <slot name="aside" />
+    </div>
+  </div>
+</header>

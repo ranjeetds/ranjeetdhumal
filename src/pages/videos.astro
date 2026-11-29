@@ -1,11 +1,15 @@
 ---
 import VideoList from '@/components/content/VideoList.astro';
-import ChipNav from '@/components/ui/ChipNav.astro';
-import Section from '@/components/ui/Section.astro';
-import PageLayout from '@/layouts/PageLayout.astro';
+import IndexHeader from '@/components/ui/IndexHeader.astro';
+import { getSection, sectionIndex } from '@/config/site';
 import { getPublishedVideos } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/seo';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 
+const section = getSection('videos');
 const videos = await getPublishedVideos();
+const watchable = videos.filter((video) => video.data.url).length;
+const planned = videos.length - watchable;
 
 const seriesOrder = [
   'Along the path',
@@ -14,25 +18,17 @@ const seriesOrder = [
   'Agents',
   'Reading papers',
 ];
-const known = new Set(seriesOrder);
-const extra = [...new Set(videos.map((video) => video.data.series))]
-  .filter((series) => !known.has(series))
-  .sort((a, b) => a.localeCompare(b));
-const series = [...seriesOrder, ...extra].filter((name) => videos.some((video) => video.data.series === name));
-const seriesId = (name: string) => `series-${name.replace(/\s+/g, '-').toLowerCase()}`;
 ---
 
-<PageLayout section="videos">
-  <ChipNav
-    slot="nav"
-    label="Series"
-    items={series.map((name) => ({
-      id: seriesId(name),
-      label: name,
-      count: videos.filter((video) => video.data.series === name).length,
-    }))}
-  />
-  <Section id="library" compact label="Films" title="By series.">
-    <VideoList videos={videos} seriesOrder={seriesOrder} />
-  </Section>
-</PageLayout>
+<BaseLayout
+  title={section.title}
+  description={section.description}
+  structuredData={[breadcrumbSchema([{ name: section.title, path: section.href }])]}
+>
+  <IndexHeader index={sectionIndex('videos')} title={section.title} lede={section.description}>
+    <p slot="stats" class="mono-label text-ink-faint">
+      <span class="num text-ink">{watchable}</span> to watch · <span class="num text-ink">{planned}</span> planned films
+    </p>
+  </IndexHeader>
+  <VideoList videos={videos} seriesOrder={seriesOrder} />
+</BaseLayout>

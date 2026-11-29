@@ -77,12 +77,12 @@ const previousNote = previousNoteId ? notes.find((candidate) => candidate.id ===
 const nextNote = nextNoteId ? notes.find((candidate) => candidate.id === nextNoteId) : undefined;
 
 const previous = previousModule
-  ? { href: previousModule.article ?? `/learning-paths#${path?.id}`, title: previousModule.title }
+  ? { href: previousModule.article ?? `/learning-paths/${path?.id ?? ''}`, title: previousModule.title }
   : previousNote
     ? { href: noteHref(previousNote), title: previousNote.data.title }
     : undefined;
 const next = nextModule
-  ? { href: nextModule.article ?? `/learning-paths#${path?.id}`, title: nextModule.title }
+  ? { href: nextModule.article ?? `/learning-paths/${path?.id ?? ''}`, title: nextModule.title }
   : nextNote
     ? { href: noteHref(nextNote), title: nextNote.data.title }
     : undefined;
@@ -140,7 +140,7 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
         {
           path && step >= 0 && (
             <a
-              href={`/learning-paths#${path.id}`}
+              href={`/learning-paths/${path.id}`}
               class="mt-5 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/6 py-1 pr-3 pl-1 text-[0.8125rem] text-ink hover:border-accent"
             >
               <span class="num rounded-full bg-accent px-2 py-0.5 text-[0.6875rem] text-accent-ink">
@@ -172,7 +172,7 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
                 {tags.map((tag) => (
                   <li>
                     <a
-                      href={`/search?q=${encodeURIComponent(tag)}`}
+                      href={`/search?tag=${encodeURIComponent(tag)}`}
                       class="rounded-xs border border-line px-2 py-0.5 font-mono text-[0.6875rem] text-ink-muted hover:border-line-strong hover:text-ink"
                     >
                       #{tag}
@@ -293,7 +293,7 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
                     <span class="mt-2 block font-serif text-title text-ink group-hover:text-accent">{next.title}</span>
                   </a>
                 ) : finishedPath ? (
-                  <a href={`/learning-paths#${path.id}`} class="group border-t border-line p-5 text-right hover:bg-surface sm:border-t-0 sm:border-l">
+                  <a href={`/learning-paths/${path.id}`} class="group border-t border-line p-5 text-right hover:bg-surface sm:border-t-0 sm:border-l">
                     <span class="mono-label inline-flex items-center gap-1 text-ok">
                       <Icon name="check" class="size-3" />
                       Last module of the path

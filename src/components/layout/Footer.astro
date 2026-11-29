@@ -23,7 +23,7 @@ const groups: { heading: string; links: FooterLink[] }[] = [
     heading: 'Elsewhere',
     links: [
       ...site.socials.map((social) => ({ label: social.label, href: social.href, external: true })),
-      { label: 'RSS', href: '/rss.xml', external: false },
+      { label: 'RSS', href: '/feed', external: false },
     ],
   },
 ];

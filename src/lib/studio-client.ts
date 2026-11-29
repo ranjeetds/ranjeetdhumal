@@ -205,6 +205,173 @@ function setParam(name: string, value: string): void {
   }
 }
 
+/** Figure-first lessons: one chapter at a time, with tries and read parts kept on this browser. */
+export function mountFigureLesson(root: HTMLElement): void {
+  document.documentElement.dataset.lessonJs = '1';
+  const moduleId = root.dataset.module ?? '';
+  const chapters = [...root.querySelectorAll<HTMLElement>('[data-chapter]')];
+  const readKey = `studio:read:${moduleId}`;
+  const triedKey = `studio:tried:${moduleId}`;
+
+  const read = new Set<string>();
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(readKey) ?? '[]');
+    if (Array.isArray(raw)) {
+      for (const item of raw) if (typeof item === 'string') read.add(item);
+    }
+  } catch {
+    /* keep the empty set */
+  }
+  const tried = new Set<number>();
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(triedKey) ?? '[]');
+    if (Array.isArray(raw)) {
+      for (const item of raw) if (typeof item === 'number') tried.add(item);
+    }
+  } catch {
+    /* keep the empty set */
+  }
+
+  const saveRead = () => localStorage.setItem(readKey, JSON.stringify([...read]));
+  const saveTried = () => localStorage.setItem(triedKey, JSON.stringify([...tried]));
+
+  const hash = window.location.hash.replace('#chapter-', '');
+  let current = chapters.some((section) => section.dataset.chapter === hash)
+    ? hash
+    : (chapters[0]?.dataset.chapter ?? '');
+
+  const paintChapters = () => {
+    chapters.forEach((section, index) => {
+      const id = section.dataset.chapter ?? '';
+      section.classList.toggle('is-current', id === current);
+      const pill = root.querySelector(`[data-chapter-pill="${CSS.escape(id)}"]`);
+      if (pill instanceof HTMLElement) {
+        if (id === current) pill.setAttribute('aria-current', 'step');
+        else pill.removeAttribute('aria-current');
+        pill.textContent = read.has(id) && id !== current ? '✓' : String(index + 1);
+      }
+    });
+    const index = chapters.findIndex((section) => section.dataset.chapter === current);
+    const back = root.querySelector('[data-chapter-back]');
+    const forward = root.querySelector('[data-chapter-forward]');
+    if (back instanceof HTMLButtonElement) back.disabled = index <= 0;
+    if (forward instanceof HTMLButtonElement) {
+      const next = chapters[index + 1];
+      const title = next?.querySelector('h2')?.textContent?.trim() ?? '';
+      if (index >= chapters.length - 1 && root.dataset.nextHref) {
+        forward.textContent = `Open ${root.dataset.nextTitle ?? 'next'}`;
+        forward.disabled = false;
+        forward.dataset.go = root.dataset.nextHref;
+      } else {
+        delete forward.dataset.go;
+        forward.textContent = title.length > 0 && title.length <= 28 ? title : 'Next part';
+        forward.disabled = index < 0 || index >= chapters.length - 1;
+      }
+    }
+    const count = root.querySelector('[data-read-count]');
+    if (count) count.textContent = `${read.size}/${chapters.length} parts`;
+  };
+
+  const show = (id: string) => {
+    if (current) read.add(current);
+    current = id;
+    saveRead();
+    paintChapters();
+    const scroller = root.querySelector('[data-chapter-scroll]');
+    if (scroller instanceof HTMLElement) scroller.scrollTop = 0;
+    const url = new URL(window.location.href);
+    url.hash = `chapter-${id}`;
+    history.replaceState(null, '', url);
+  };
+
+  paintChapters();
+
+  root.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const pill = target.closest('[data-chapter-pill]');
+    if (pill instanceof HTMLElement && pill.dataset.chapterPill) {
+      event.preventDefault();
+      show(pill.dataset.chapterPill);
+      return;
+    }
+    if (target.closest('[data-chapter-back]') || target.closest('[data-chapter-forward]')) {
+      const forwardButton = target.closest('[data-chapter-forward]');
+      if (forwardButton instanceof HTMLButtonElement && forwardButton.dataset.go) {
+        window.location.href = forwardButton.dataset.go;
+        return;
+      }
+      const index = chapters.findIndex((section) => section.dataset.chapter === current);
+      const forward = Boolean(forwardButton);
+      const next = chapters[forward ? index + 1 : index - 1];
+      const id = next?.dataset.chapter;
+      if (id) show(id);
+    }
+  });
+
+  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-try]')) {
+    const index = Number(button.dataset.try);
+    const paint = () => {
+      const on = tried.has(index);
+      button.setAttribute('aria-pressed', String(on));
+      const mark = button.querySelector('[data-try-mark]');
+      if (mark) {
+        mark.textContent = on ? '✓' : String(index + 1);
+        mark.classList.toggle('border-ok', on);
+        mark.classList.toggle('bg-ok', on);
+        mark.classList.toggle('text-canvas', on);
+      }
+    };
+    paint();
+    button.addEventListener('click', () => {
+      if (tried.has(index)) tried.delete(index);
+      else tried.add(index);
+      saveTried();
+      paint();
+      const total = root.querySelectorAll('[data-try]').length;
+      const label = root.querySelector('[data-tried-count]');
+      if (label) label.textContent = `${tried.size}/${total}`;
+    });
+  }
+  const triedLabel = root.querySelector('[data-tried-count]');
+  if (triedLabel) triedLabel.textContent = `${tried.size}/${root.querySelectorAll('[data-try]').length}`;
+
+  const toggle = root.querySelector('[data-lesson-toggle]');
+  const setOpen = (open: boolean) => {
+    root.classList.toggle('is-collapsed', !open);
+    if (toggle instanceof HTMLButtonElement) toggle.setAttribute('aria-pressed', String(open));
+  };
+  toggle?.addEventListener('click', () => setOpen(root.classList.contains('is-collapsed')));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'l' && event.key !== 'L') return;
+    const target = event.target;
+    if (target instanceof HTMLElement) {
+      const tag = target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return;
+    }
+    event.preventDefault();
+    setOpen(root.classList.contains('is-collapsed'));
+  });
+
+  const sheet = root.querySelector('#lesson-sheet');
+  const dock = root.querySelector('#lesson-dock');
+  const reader = root.querySelector('#lesson-reader');
+  const opener = root.querySelector('[data-lesson-sheet]');
+  if (sheet instanceof HTMLDialogElement && dock && reader) {
+    opener?.addEventListener('click', () => {
+      sheet.append(reader);
+      if (!sheet.open) sheet.showModal();
+      sheet.focus({ preventScroll: true });
+    });
+    sheet.addEventListener('close', () => {
+      dock.append(reader);
+    });
+    sheet.addEventListener('click', (event) => {
+      if (event.target === sheet) sheet.close();
+    });
+  }
+}
+
 export function mountStudioModule(root: HTMLElement): void {
   const moduleId = root.dataset.module;
   const titleElement = root.querySelector('h1');

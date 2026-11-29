@@ -1,24 +1,191 @@
 ---
 /**
- * The studio opens on an experiment. Gradient descent is the bench you land on.
+ * The studio catalogue. Gradient descent itself is only at /studio/gradient-descent.
  */
-import { render } from 'astro:content';
-import Chapter from '@/components/studio/Chapter.astro';
-import Check from '@/components/studio/Check.astro';
-import Equation from '@/components/studio/Equation.astro';
-import StudioShell from '@/components/studio/StudioShell.astro';
-import Try from '@/components/studio/Try.astro';
-import { getStudioModule } from '@/data/studio';
-import { getPublishedStudioLessons, getStudioLessonByVisualization } from '@/lib/content';
+import FigureCard from '@/components/studio/FigureCard.astro';
+import ChipBar from '@/components/ui/ChipBar.astro';
+import Icon from '@/components/ui/Icon.astro';
+import IndexHeader from '@/components/ui/IndexHeader.astro';
+import {
+  featuredStudioIds,
+  getStudioDomain,
+  getStudioModule,
+  studioDomains,
+  studioModules,
+  studioPaths,
+} from '@/data/studio';
+import { getSection, sectionIndex } from '@/config/site';
+import { getPublishedStudioLessons } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/seo';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 
-const module = getStudioModule('gradient-descent');
-if (!module) throw new Error('Gradient descent is missing from the studio catalogue.');
+const section = getSection('studio');
 const lessons = await getPublishedStudioLessons();
-const lesson = getStudioLessonByVisualization(lessons, module.id);
-if (!lesson) throw new Error('Gradient descent has no published lesson.');
-const { Content } = await render(lesson);
+const lessonById = new Map<string, (typeof lessons)[number]>(
+  lessons.map((lesson) => [lesson.data.visualization, lesson]),
+);
+const bench = getStudioModule('gradient-descent');
+if (!bench) throw new Error('Gradient descent is missing from the studio catalogue.');
+
+const domains = studioDomains.map((domain) => {
+  const sequence = domain.sequence.map((id) => getStudioModule(id)).filter((module) => module !== undefined);
+  const own = sequence.filter((module) => module.domainId === domain.id && module.status === 'live');
+  const visiting = own.length === 0;
+  const shown = visiting ? sequence.filter((module) => module.status === 'live') : own;
+  return { ...domain, shown, visiting, sequenceCount: sequence.length };
+});
+
+const chips = [
+  { id: 'all', label: 'All figures', count: studioModules.filter((module) => module.status === 'live').length },
+  ...domains.map((domain) => ({ id: domain.id, label: domain.title, count: domain.shown.length })),
+];
 ---
 
-<StudioShell module={module} lesson={lesson} catalogue>
-  <Content components={{ Chapter, Check, Equation, Try }} />
-</StudioShell>
+<BaseLayout
+  title={section.title}
+  description={section.description}
+  structuredData={[breadcrumbSchema([{ name: section.title, path: section.href }])]}
+>
+  <IndexHeader index={sectionIndex('studio')} title={section.title} lede={section.description}>
+    <p slot="stats" class="mono-label text-ink-faint">
+      <span class="num text-ink">{studioModules.filter((module) => module.status === 'live').length}</span> live figures ·
+      <span class="num text-ink">{studioDomains.length}</span> domains ·
+      <span class="num text-ink">{studioPaths.length}</span> sequences
+    </p>
+    <a slot="aside" href="/studio/gradient-descent" class="group block overflow-hidden rounded-xl border border-line bg-surface">
+      <div class="relative aspect-[16/7] overflow-hidden border-b border-line bg-canvas">
+        <img src="/hero-viz-dark.png" alt="" class="absolute inset-0 hidden size-full object-cover dark:block" />
+        <img src="/hero-viz-light.png" alt="" class="absolute inset-0 size-full object-cover dark:hidden" />
+        <span class="mono-label absolute top-3 left-3 rounded-full bg-canvas/85 px-2.5 py-1 text-accent backdrop-blur">The bench</span>
+      </div>
+      <div class="flex items-center gap-4 p-4">
+        <div class="min-w-0 flex-1">
+          <p class="font-serif text-xl text-ink group-hover:text-accent">{bench.title}</p>
+          <p class="mt-1 line-clamp-1 text-sm text-ink-muted">{bench.subtitle}</p>
+        </div>
+        <span class="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-sm font-medium text-canvas group-hover:bg-accent group-hover:text-accent-ink">
+          <Icon name="play" class="size-3.5" />
+          Open
+        </span>
+      </div>
+    </a>
+  </IndexHeader>
+
+  <ChipBar label="Studio domains" target="studio" items={chips} />
+
+  <div class="mx-auto max-w-page px-gutter">
+    <section data-chip-section="studio" data-chip-key="all" aria-labelledby="h-start" class="border-b border-line py-10">
+      <p class="mono-label flex items-center gap-3 text-ink-faint">
+        <span class="h-px w-6 bg-line-strong" aria-hidden="true"></span>
+        Start with one
+      </p>
+      <h2 id="h-start" class="mt-3 font-serif text-[clamp(1.75rem,1.4rem+1.3vw,2.5rem)] leading-tight text-ink">
+        Three figures to open first.
+      </h2>
+      <ul class="mt-6 grid gap-3 md:grid-cols-3">
+        {
+          featuredStudioIds.map((id, index) => {
+            const module = getStudioModule(id);
+            const lesson = lessonById.get(id);
+            const home = module ? getStudioDomain(module.domainId) : undefined;
+            if (!module) return null;
+            return (
+              <li>
+                <FigureCard
+                  href={`/studio/${module.id}`}
+                  title={module.title}
+                  subtitle={module.subtitle}
+                  number={index + 1}
+                  minutes={lesson?.data.estimatedTime}
+                  difficulty={lesson?.data.difficulty}
+                  domain={home?.title}
+                  big
+                />
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    {
+      domains.map((domain) => (
+        <section
+          id={domain.id}
+          data-chip-section="studio"
+          data-chip-key={domain.id}
+          aria-labelledby={`h-${domain.id}`}
+          class="grid scroll-mt-32 gap-x-12 gap-y-5 border-b border-line py-10 lg:grid-cols-12"
+        >
+          <div class="lg:col-span-4">
+            <p class="mono-label text-ink-faint">
+              {domain.shown.length} figures · sequence of {domain.sequenceCount}
+            </p>
+            <h2 id={`h-${domain.id}`} class="mt-2 font-serif text-[1.875rem] leading-tight text-ink">{domain.title}</h2>
+            <p class="mt-2 max-w-sm text-sm leading-relaxed text-ink-muted">{domain.description}</p>
+            <a href={`/studio/domain/${domain.id}`} class="mt-4 inline-flex items-center gap-1.5 text-sm text-ink hover:text-accent">
+              Follow the sequence
+              <Icon name="arrow-right" class="size-3.5" />
+            </a>
+          </div>
+          <ol class="grid gap-3 sm:grid-cols-2 lg:col-span-8">
+            {domain.shown.map((module, index) => {
+              const lesson = lessonById.get(module.id);
+              const home = getStudioDomain(module.domainId);
+              const number = domain.sequence.findIndex((step) => step === module.id);
+              return (
+                <li>
+                  <FigureCard
+                    href={`/studio/${module.id}`}
+                    title={module.title}
+                    subtitle={module.subtitle}
+                    number={number >= 0 ? number + 1 : index + 1}
+                    minutes={lesson?.data.estimatedTime}
+                    difficulty={lesson?.data.difficulty}
+                    from={domain.visiting ? home?.title : undefined}
+                  />
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))
+    }
+
+    <section aria-labelledby="h-seq" class="border-t border-line py-12">
+      <p class="mono-label flex items-center gap-3 text-ink-faint">
+        <span class="h-px w-6 bg-line-strong" aria-hidden="true"></span>
+        Sequences
+      </p>
+      <h2 id="h-seq" class="mt-3 font-serif text-[clamp(1.75rem,1.4rem+1.3vw,2.5rem)] leading-tight text-ink">
+        Figures in an order that builds.
+      </h2>
+      <ul class="mt-6 grid gap-3 lg:grid-cols-2">
+        {
+          studioPaths.map((path) => (
+            <li>
+              <a href={`/studio/path/${path.id}`} class="group block h-full rounded-lg border border-line bg-surface p-5 hover:border-line-strong">
+                <p class="mono-label text-ink-faint">{path.steps.length} steps</p>
+                <p class="mt-2 font-serif text-xl text-ink group-hover:text-accent">{path.title}</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{path.description}</p>
+                <ol class="mt-4 flex flex-wrap items-center gap-1.5">
+                  {path.steps.map((id, index) => {
+                    const module = getStudioModule(id);
+                    return (
+                      <li class="flex items-center gap-1.5">
+                        {index > 0 && <span aria-hidden="true" class="h-px w-3 bg-line-strong" />}
+                        <span class="rounded-full border border-line bg-canvas px-2 py-0.5 text-[0.75rem] text-ink-muted">
+                          {module?.title ?? id}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

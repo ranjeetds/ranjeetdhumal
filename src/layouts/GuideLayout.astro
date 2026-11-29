@@ -1,16 +1,16 @@
 ---
 /**
- * Layout for one practical guide. The rail carries the three decisions the body
- * assumes: when to use the idea, when not to, and the check.
+ * One practical guide. The decision (use / leave aside) sits under the title,
+ * and the check returns at the end, where it can be used.
  */
 import GuideDiagram from '@/components/content/GuideDiagram.astro';
 import Icon from '@/components/ui/Icon.astro';
 import OnThisPage from '@/components/ui/OnThisPage.astro';
-import ReadingProgress from '@/components/ui/ReadingProgress.astro';
+import Crumbs from '@/components/ui/Crumbs.astro';
 import Viz from '@/components/visualizations/Viz.astro';
 import { getSection } from '@/config/site';
 import { getGuideField } from '@/data/guides';
-import { type Guide, formatDate, guideHref } from '@/lib/content';
+import { type Guide, formatDate, getPublishedGuides, guideHref, readingMinutes } from '@/lib/content';
 import { articleSchema, breadcrumbSchema } from '@/lib/seo';
 import BaseLayout from './BaseLayout.astro';
 
@@ -28,11 +28,11 @@ interface Props {
 }
 
 const { guide, headings, previous, next } = Astro.props;
-const { title, description, publishedAt, useWhen, avoidWhen, check, figure, diagram } =
-  guide.data;
+const { title, description, publishedAt, useWhen, avoidWhen, check, figure, diagram } = guide.data;
 const field = getGuideField(guide.data.field);
 const section = getSection('guides');
 const path = guideHref(guide);
+const siblings = (await getPublishedGuides()).filter((item) => item.data.field === guide.data.field);
 ---
 
 <BaseLayout
@@ -43,89 +43,123 @@ const path = guideHref(guide);
     articleSchema({ title, description, path, publishedAt }),
     breadcrumbSchema([
       { name: section.title, path: section.href },
+      { name: field.title, path: `${section.href}#${field.id}` },
       { name: title, path },
     ]),
   ]}
 >
   <article data-pagefind-body>
-    <header class="mx-auto max-w-page px-gutter pt-12 pb-12 sm:pt-16 lg:pt-20 lg:pb-16">
-      <a
-        href={`${section.href}#${field.id}`}
-        class="rise mono-label inline-flex items-center gap-2 text-ink-faint transition-colors duration-200 hover:text-ink"
-        style="--i:0"
-      >
-        <Icon name="arrow-right" class="size-3.5 rotate-180" />
-        {field.title}
-      </a>
-      <h1 class="rise mt-8 max-w-4xl font-serif text-display text-ink" style="--i:1">{title}</h1>
-      <p class="rise mt-6 max-w-2xl text-lede text-ink-muted" style="--i:2">{description}</p>
+    <header class="border-b border-line">
+      <div class="mx-auto max-w-page px-gutter pt-8 pb-8">
+        <Crumbs
+          items={[
+            { label: 'Guides', href: '/guides' },
+            { label: field.title, href: `/guides#${field.id}` },
+            { label: `Guide ${String(guide.data.order).padStart(2, '0')} of ${siblings.length}` },
+          ]}
+        />
+        <h1 class="mt-5 max-w-4xl font-serif text-[clamp(2.375rem,1.5rem+3.4vw,4rem)] leading-[1.02] tracking-[-0.03em] text-ink">
+          {title}
+        </h1>
+        <p class="mt-4 max-w-2xl text-lede text-ink-muted">{description}</p>
+        <p class="mono-label mt-5 flex flex-wrap items-center gap-x-2 text-ink-faint">
+          <span class="text-signal">Guide</span>
+          <span aria-hidden="true" class="text-line-strong">·</span>
+          <span class="num">{readingMinutes(guide)} min</span>
+          <span aria-hidden="true" class="text-line-strong">·</span>
+          <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
+        </p>
+      </div>
     </header>
 
-    <div class="border-t border-line">
-      <div class="mx-auto grid max-w-page gap-x-8 gap-y-10 px-gutter py-12 lg:grid-cols-12 lg:py-16">
-        <aside aria-label="How to use this guide" class="lg:col-span-3" data-pagefind-ignore>
-          <div class="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
-          <dl class="grid gap-y-5 text-sm">
-            <div>
-              <dt class="mono-label text-ink-faint">Use when</dt>
-              <dd class="mt-1.5 text-ink-muted">{useWhen}</dd>
+    <div class="mx-auto max-w-page px-gutter">
+      <dl class="grid gap-px overflow-hidden border-x border-b border-line bg-line sm:grid-cols-2">
+        <div class="bg-ok/10 p-5">
+          <dt class="mono-label flex items-center gap-2 text-ok">
+            <Icon name="check" class="size-3.5" />
+            Use when
+          </dt>
+          <dd class="mt-2 text-sm leading-relaxed text-ink">{useWhen}</dd>
+        </div>
+        <div class="bg-surface p-5">
+          <dt class="mono-label flex items-center gap-2 text-ink-faint">
+            <Icon name="slash" class="size-3.5" />
+            Leave it aside when
+          </dt>
+          <dd class="mt-2 text-sm leading-relaxed text-ink-muted">{avoidWhen}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="mx-auto grid max-w-page gap-x-12 px-gutter py-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-8">
+        {
+          (figure || diagram) && (
+            <div class="mb-8">
+              {figure && <Viz id={figure} number="01" />}
+              {diagram && <GuideDiagram id={diagram} number={figure ? '02' : '01'} />}
+              {figure && (
+                <p class="mt-3">
+                  <a href={`/studio/${figure}`} class="inline-flex items-center gap-1.5 text-sm text-ink hover:text-accent">
+                    Open in the studio
+                    <Icon name="arrow-right" class="size-3.5" />
+                  </a>
+                </p>
+              )}
             </div>
-            <div>
-              <dt class="mono-label text-ink-faint">Leave it aside when</dt>
-              <dd class="mt-1.5 text-ink-muted">{avoidWhen}</dd>
-            </div>
-            <div>
-              <dt class="mono-label text-ink-faint">Check</dt>
-              <dd class="mt-1.5 text-ink-muted">{check}</dd>
-            </div>
-            <div>
-              <dt class="mono-label text-ink-faint">Published</dt>
-              <dd class="mt-1.5 text-ink-muted">
-                <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
-              </dd>
-            </div>
-          </dl>
-          <p class="mono-label mt-8 text-ink-faint">On this page</p>
+          )
+        }
+        <div class="prose prose-reading">
+          <slot />
+        </div>
+        <aside class="mt-10 rounded-lg border border-signal/40 bg-signal/10 p-5">
+          <p class="mono-label text-signal">Check</p>
+          <p class="mt-2 font-serif text-[1.375rem] leading-snug text-ink">{check}</p>
+        </aside>
+        {
+          (previous || next) && (
+            <nav aria-label="Guide order" class="mt-12 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
+              {previous ? (
+                <a href={guideHref(previous)} class="block">
+                  <span class="mono-label text-ink-faint">Previous</span>
+                  <span class="mt-2 block font-serif text-title text-ink">{previous.data.title}</span>
+                </a>
+              ) : (
+                <span />
+              )}
+              {next && (
+                <a href={guideHref(next)} class="block sm:text-right">
+                  <span class="mono-label text-ink-faint">Next</span>
+                  <span class="mt-2 block font-serif text-title text-ink">{next.data.title}</span>
+                </a>
+              )}
+            </nav>
+          )
+        }
+      </div>
+      <aside class="mt-10 lg:col-span-4 lg:mt-0">
+        <div class="lg:sticky lg:top-24">
+          <p class="mono-label text-ink-faint">On this page</p>
           <div class="mt-3">
             <OnThisPage headings={headings} />
           </div>
-          </div>
-        </aside>
-        <div class="min-w-0 lg:col-span-9">
-          {
-            (figure || diagram) && (
-              <div class="mb-10">
-                {figure && <Viz id={figure} number="01" />}
-                {diagram && <GuideDiagram id={diagram} number="01" />}
-              </div>
-            )
-          }
-          <div class="prose">
-            <slot />
-          </div>
-          {
-            (previous || next) && (
-              <nav aria-label="Guide order" class="mt-12 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
-                {previous ? (
-                  <a href={guideHref(previous)} class="block">
-                    <span class="mono-label text-ink-faint">Previous</span>
-                    <span class="mt-2 block font-serif text-title text-ink">{previous.data.title}</span>
-                  </a>
-                ) : (
-                  <span></span>
-                )}
-                {next && (
-                  <a href={guideHref(next)} class="block sm:text-right">
-                    <span class="mono-label text-ink-faint">Next</span>
-                    <span class="mt-2 block font-serif text-title text-ink">{next.data.title}</span>
-                  </a>
-                )}
-              </nav>
-            )
-          }
+          <p class="mono-label mt-8 text-ink-faint">{field.title}</p>
+          <ol class="mt-3 space-y-1 text-sm">
+            {siblings.map((item, index) => (
+              <li>
+                <a
+                  href={guideHref(item)}
+                  aria-current={item.id === guide.id ? 'page' : undefined}
+                  class="block rounded-sm py-1 text-ink-muted hover:text-ink aria-[current=page]:text-signal"
+                >
+                  <span class="num mr-2 text-[0.6875rem] text-ink-faint">{String(index + 1).padStart(2, '0')}</span>
+                  {item.data.title}
+                </a>
+              </li>
+            ))}
+          </ol>
         </div>
-      </div>
+      </aside>
     </div>
   </article>
-  <ReadingProgress />
 </BaseLayout>
