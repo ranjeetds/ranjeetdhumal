@@ -1,8 +1,4 @@
 ---
-/**
- * TODO: The owner should replace the intro sentence. It is placeholder copy.
- * The feed address and the item list are real.
- */
 import { site } from '@/config/site';
 import { formatDate } from '@/lib/content';
 import { feedUrl, getFeedItems } from '@/lib/feed';
@@ -11,21 +7,20 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 const items = await getFeedItems();
 const url = feedUrl();
 const newest = items.slice(0, 40);
+const lede =
+  'Everything I publish here (notes, guides, research write-ups and new interactive studio figures) lands in one RSS feed. Add it to your reader and new pieces arrive as soon as they go live, with no algorithm and no inbox clutter.';
 ---
 
-<BaseLayout title="Feed" description={site.description}>
+<BaseLayout title="Feed" description={lede}>
   <header class="border-b border-line">
     <div class="mx-auto max-w-[52rem] px-gutter pt-10 pb-10">
       <p class="mono-label text-ink-faint">Feed</p>
       <h1 class="mt-4 font-serif text-[clamp(2.25rem,1.6rem+2.6vw,3.5rem)] leading-[1.02] tracking-[-0.03em] text-ink">
         {site.title}
       </h1>
-      <p class="mt-4 text-lede text-ink-muted">{site.description}</p>
+      <p class="mt-4 text-lede text-ink-muted">{lede}</p>
       <div class="mt-6 rounded-xl border border-accent/40 bg-accent/6 p-4">
-        <p class="text-[0.9375rem] text-ink-muted">
-          TODO: Paste this address into a feed reader to get new notes and guides as they are published.
-        </p>
-        <div class="mt-3 flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2">
           <code class="flex h-10 min-w-0 flex-[1_1_16rem] items-center truncate rounded-md border border-line-strong bg-surface px-3 font-mono text-[0.8125rem] text-ink">
             {url}
           </code>
