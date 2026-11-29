@@ -23,7 +23,7 @@ interface Props {
 const { module, lesson, catalogue = false } = Astro.props;
 const pathLinks = catalogue
   ? studioPaths
-  : studioPaths.filter((path) => path.steps.includes(module.id));
+  : studioPaths.filter((path) => path.steps.some((step) => step === module.id));
 const domain = getStudioDomain(lesson.data.domain);
 const bench = module.id === 'gradient-descent';
 const siblings = liveStudioModules().filter(

@@ -173,6 +173,15 @@ export function getSection(id: SectionId) {
   return section;
 }
 
+const learnIds = ['studio', 'knowledge', 'learning-paths', 'guides', 'explore', 'videos'] as const satisfies readonly SectionId[];
+const workIds = ['research', 'projects'] as const satisfies readonly SectionId[];
+const authorIds = ['about', 'resume', 'contact'] as const satisfies readonly SectionId[];
+
+/** Header, mobile menu, and footer read these. Do not hard-code the same links in a page. */
+export const learnNav = learnIds.map((id) => getSection(id));
+export const workNav = workIds.map((id) => getSection(id));
+export const authorNav = authorIds.map((id) => getSection(id));
+
 /** Two-digit ordinal used as a visual index ("01", "02", …). */
 export function sectionIndex(id: SectionId): string {
   return String(sections.findIndex((section) => section.id === id) + 1).padStart(2, '0');

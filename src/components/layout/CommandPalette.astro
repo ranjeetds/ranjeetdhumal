@@ -4,7 +4,7 @@
  * header link still goes to /search. The index is the same /search.json
  * the search page uses.
  */
-import { primaryNav } from '@/config/site';
+import { learnNav, workNav } from '@/config/site';
 ---
 
 <dialog id="command-palette" aria-labelledby="command-palette-label" class="command-palette bg-canvas text-ink">
@@ -41,7 +41,7 @@ import { primaryNav } from '@/config/site';
   </p>
   <template id="command-home">
     {
-      primaryNav.map((item) => (
+      [...learnNav, ...workNav].map((item) => (
           <a href={item.href} data-kind="Go to">
           {item.label}
         </a>
