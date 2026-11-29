@@ -3,7 +3,7 @@
  * render is squared error of prediction 0.2 against target 1.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { lossCurve, lossValue, type LossId } from '@/lib/viz/losses';
 
 const WIDTH = 720;
@@ -17,7 +17,6 @@ function format(value: number): string {
 }
 
 export default function Losses() {
-  const titleId = useId();
   const [id, setId] = useState<LossId>('mse');
   const [prediction, setPrediction] = useState(0.2);
   const [target, setTarget] = useState(1);
@@ -39,10 +38,7 @@ export default function Losses() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>
-          {id === 'mse' ? 'Squared error' : 'Cross-entropy'} {format(value)} at prediction {format(prediction)}
-        </title>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`${id === 'mse' ? 'Squared error' : 'Cross-entropy'} ${format(value)} at prediction ${format(prediction)}`} className="w-full">
         <line
           x1={PAD_X}
           x2={WIDTH - PAD_X}

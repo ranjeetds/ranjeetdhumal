@@ -2,7 +2,7 @@
  * One block, two tokens, five stops. The server render is token A at the input.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { type TokenId, attentionWeights, blockSteps } from '@/lib/viz/transformer-block';
 
 const SCALE = 2;
@@ -12,7 +12,6 @@ function format(value: number): string {
 }
 
 export default function TransformerBlock() {
-  const titleId = useId();
   const [token, setToken] = useState<TokenId>('A');
   const [stepIndex, setStepIndex] = useState(0);
   const steps = blockSteps(token);
@@ -22,10 +21,7 @@ export default function TransformerBlock() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox="0 0 420 180" role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>
-          Token {token}, {step.title}. Coordinates {step.value.map(format).join(', ')}.
-        </title>
+      <svg viewBox="0 0 420 180" role="img" aria-label={`Token ${token}, ${step.title}. Coordinates ${step.value.map(format).join(', ')}.`} className="w-full">
         {step.value.map((value, index) => {
           const width = (Math.abs(value) / SCALE) * 280;
           const y = 28 + index * 48;

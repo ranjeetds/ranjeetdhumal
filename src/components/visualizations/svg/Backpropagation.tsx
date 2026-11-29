@@ -3,7 +3,7 @@
  * step. The server render is the default weights before any step.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { tinyPass, tinyStep, type TinyNet } from '@/lib/viz/backprop';
 
 const LEARNING_RATE = 0.2;
@@ -22,7 +22,6 @@ function format(value: number): string {
 }
 
 export default function Backpropagation() {
-  const titleId = useId();
   const [net, setNet] = useState<TinyNet>(INITIAL);
   const pass = tinyPass(net);
 
@@ -51,10 +50,7 @@ export default function Backpropagation() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox="0 0 720 120" role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>
-          Loss {format(pass.loss)} with ReLU gate {pass.gradients.reluGate}
-        </title>
+      <svg viewBox="0 0 720 120" role="img" aria-label={`Loss ${format(pass.loss)} with ReLU gate ${pass.gradients.reluGate}`} className="w-full">
         <text x={28} y={36} fontSize={13} className="fill-ink-muted">
           x {format(net.x)} → w1, b1 → ReLU → w2, b2 → output {format(pass.output)}
         </text>

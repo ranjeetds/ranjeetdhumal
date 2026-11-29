@@ -3,7 +3,7 @@
  * 8 true positives, 2 false positives, 3 false negatives, and 7 true negatives.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { confusionRates, type ConfusionCounts } from '@/lib/viz/confusion';
 
 const INITIAL: ConfusionCounts = {
@@ -18,7 +18,6 @@ function formatRate(value: number | undefined): string {
 }
 
 export default function Confusion() {
-  const titleId = useId();
   const [counts, setCounts] = useState<ConfusionCounts>(INITIAL);
   const rates = confusionRates(counts);
   const cells: { key: keyof ConfusionCounts; label: string }[] = [
@@ -30,10 +29,7 @@ export default function Confusion() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox="0 0 720 120" role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>
-          Precision {formatRate(rates.precision)}, recall {formatRate(rates.recall)}
-        </title>
+      <svg viewBox="0 0 720 120" role="img" aria-label={`Precision ${formatRate(rates.precision)}, recall ${formatRate(rates.recall)}`} className="w-full">
         <text x={36} y={48} fontSize={16} className="fill-ink">
           Precision {formatRate(rates.precision)} · recall {formatRate(rates.recall)} · F1 {formatRate(rates.f1)}
         </text>

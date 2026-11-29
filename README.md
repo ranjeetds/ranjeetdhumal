@@ -132,7 +132,7 @@ scripts/generate-og.ts        Builds public/og.png from the same maths as the he
 | `/knowledge`        | `pages/knowledge/index.astro`         | Latest notes and the eight fields       |
 | `/knowledge/<note>` | `pages/knowledge/[...slug].astro`     | One page per file in `content/notes`    |
 | `/learning-paths`   | `pages/learning-paths.astro`          |                                         |
-| `/visual-lab`       | `pages/visual-lab.astro`              | Renders the visualization registry      |
+| `/visual-lab`       | `public/_redirects`                   | Permanent redirect to `/studio`         |
 | `/videos`           | `pages/videos.astro`                  |                                         |
 | `/research`         | `pages/research.astro`                |                                         |
 | `/projects`         | `pages/projects.astro`                |                                         |

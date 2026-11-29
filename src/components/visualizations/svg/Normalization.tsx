@@ -3,7 +3,7 @@
  * The deviation divides by six, not by five.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { center } from '@/lib/viz/normalization';
 
 const INITIAL = [1, 2, 3, 4, 5, 9];
@@ -13,7 +13,6 @@ function format(value: number): string {
 }
 
 export default function Normalization() {
-  const titleId = useId();
   const [values, setValues] = useState(INITIAL);
   const [selected, setSelected] = useState(5);
   const summary = center(values);
@@ -22,10 +21,7 @@ export default function Normalization() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox="0 0 720 160" role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>
-          Mean {format(summary.mean)}, deviation {format(summary.deviation)}
-        </title>
+      <svg viewBox="0 0 720 160" role="img" aria-label={`Mean ${format(summary.mean)}, deviation ${format(summary.deviation)}`} className="w-full">
         {summary.z.map((score, index) => {
           const height = Math.min(52, Math.abs(score) * 22);
           const x = 48 + index * 110;

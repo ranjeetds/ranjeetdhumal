@@ -3,7 +3,7 @@
  * The server render is the linear cut at the start of the designed path.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import {
   BOUNDARY_MODELS,
   BOUNDARY_POINTS,
@@ -32,7 +32,6 @@ const MODEL_LABEL: Record<BoundaryModel, string> = {
 };
 
 export default function DecisionBoundaries() {
-  const titleId = useId();
   const [model, setModel] = useState<BoundaryModel>('linear');
   const [fit, setFit] = useState(0);
   const [probeX, setProbeX] = useState(0.4);
@@ -48,10 +47,7 @@ export default function DecisionBoundaries() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-labelledby={titleId} className="mx-auto w-full max-w-md">
-        <title id={titleId}>
-          {MODEL_LABEL[model]} mislabels {mistakes} of the eight fixed points. The probe is class {probe}.
-        </title>
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`${MODEL_LABEL[model]} mislabels ${mistakes} of the eight fixed points. The probe is class ${probe}.`} className="mx-auto w-full max-w-md">
         {model === 'network' &&
           Array.from({ length: cells * cells }, (_, index) => {
             const column = index % cells;

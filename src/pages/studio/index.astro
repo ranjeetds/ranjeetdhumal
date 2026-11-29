@@ -19,6 +19,6 @@ if (!lesson) throw new Error('Gradient descent has no published lesson.');
 const { Content } = await render(lesson);
 ---
 
-<StudioShell module={module} lesson={lesson}>
+<StudioShell module={module} lesson={lesson} catalogue>
   <Content components={{ Chapter, Check, Equation, Try }} />
 </StudioShell>

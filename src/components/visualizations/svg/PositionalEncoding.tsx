@@ -3,7 +3,7 @@
  * where every sine is 0 and every cosine is 1.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { POSITION_WIDTH, positionalColumn, positionalComponent } from '@/lib/viz/positional';
 
 const WIDTH = 720;
@@ -16,7 +16,6 @@ function format(value: number): string {
 }
 
 export default function PositionalEncoding() {
-  const titleId = useId();
   const [position, setPosition] = useState(0);
   const column = positionalColumn(position);
   const plotWidth = WIDTH - PAD_X * 2;
@@ -30,8 +29,7 @@ export default function PositionalEncoding() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>Position {position}, first component {format(column[0] ?? 0)}</title>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`Position ${position}, first component ${format(column[0] ?? 0)}`} className="w-full">
         <line x1={PAD_X} x2={WIDTH - PAD_X} y1={yOf(0)} y2={yOf(0)} className="stroke-line" />
         <path d={sine} fill="none" stroke="var(--accent)" strokeWidth={2} />
         <circle cx={xOf(position)} cy={yOf(column[0] ?? 0)} r={5} fill="var(--accent)" />

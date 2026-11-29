@@ -2,7 +2,7 @@
  * One neuron with two inputs. The server render is ReLU of 0.4·1 + (−0.2)·0.5 + 0.1.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { activationIds, type ActivationId } from '@/lib/viz/activations';
 import { neuronForward } from '@/lib/viz/neuron';
 
@@ -17,7 +17,6 @@ function format(value: number): string {
 }
 
 export default function Neuron() {
-  const titleId = useId();
   const [activation, setActivation] = useState<ActivationId>('relu');
   const [x1, setX1] = useState(1);
   const [x2, setX2] = useState(0.5);
@@ -36,10 +35,7 @@ export default function Neuron() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox="0 0 720 180" role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>
-          Pre-activation {format(pre)}, {NAMES[activation]} output {format(output)}
-        </title>
+      <svg viewBox="0 0 720 180" role="img" aria-label={`Pre-activation ${format(pre)}, ${NAMES[activation]} output ${format(output)}`} className="w-full">
         <text x={36} y={48} fontSize={14} className="fill-ink">
           {format(w1)} × {format(x1)} + {format(w2)} × {format(x2)} + {format(bias)}
         </text>

@@ -6,18 +6,24 @@
 import 'katex/dist/katex.min.css';
 import GradientDescentStudio from '@/components/studio/GradientDescentStudio';
 import LessonReading from '@/components/studio/LessonReading.astro';
+import StudioPaths from '@/components/studio/StudioPaths.astro';
 import Viz from '@/components/visualizations/Viz.astro';
 import type { LiveVisualizationId } from '@/components/visualizations/registry';
-import { getStudioDomain, liveStudioModules, resolveStep, type StudioModule } from '@/data/studio';
+import { getStudioDomain, liveStudioModules, resolveStep, studioPaths, type StudioModule } from '@/data/studio';
 import type { StudioLesson } from '@/lib/content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 interface Props {
   module: StudioModule;
   lesson: StudioLesson;
+  /** The studio index lists every path. A lesson lists only the paths that include it. */
+  catalogue?: boolean;
 }
 
-const { module, lesson } = Astro.props;
+const { module, lesson, catalogue = false } = Astro.props;
+const pathLinks = catalogue
+  ? studioPaths
+  : studioPaths.filter((path) => path.steps.includes(module.id));
 const domain = getStudioDomain(lesson.data.domain);
 const bench = module.id === 'gradient-descent';
 const siblings = liveStudioModules().filter(
@@ -93,6 +99,7 @@ const relations = [
             <kbd class="font-mono text-[0.65rem] text-ink-faint">L</kbd>
           </label>
         </header>
+        {pathLinks.length > 0 && <StudioPaths paths={pathLinks} />}
 
         <div class="studio-bench-body">
           <div class="studio-stage">
@@ -140,6 +147,7 @@ const relations = [
           </h1>
           <p class="mt-4 max-w-2xl text-lede text-ink-muted">{lesson.data.summary}</p>
         </header>
+        {pathLinks.length > 0 && <StudioPaths paths={pathLinks} />}
 
         <div class="border-y border-line">
           {isEmbeddedViz(module.id) && (

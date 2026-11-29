@@ -2,7 +2,7 @@
  * Binary entropy in bits. The server render is the fair coin, p = 0.5, one bit.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { binaryEntropy, entropyCurve } from '@/lib/viz/entropy';
 
 const WIDTH = 720;
@@ -16,7 +16,6 @@ function format(value: number): string {
 }
 
 export default function Entropy() {
-  const titleId = useId();
   const [probability, setProbability] = useState(0.5);
   const entropy = binaryEntropy(probability);
   const samples = entropyCurve();
@@ -30,8 +29,7 @@ export default function Entropy() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>Binary entropy {format(entropy)} bits at probability {format(probability)}</title>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`Binary entropy ${format(entropy)} bits at probability ${format(probability)}`} className="w-full">
         <line x1={PAD_X} x2={WIDTH - PAD_X} y1={HEIGHT - PAD_BOTTOM} y2={HEIGHT - PAD_BOTTOM} className="stroke-line-strong" />
         <path d={curve} fill="none" stroke="var(--accent)" strokeWidth={2} />
         <line x1={xOf(probability)} x2={xOf(probability)} y1={PAD_TOP} y2={HEIGHT - PAD_BOTTOM} className="stroke-ink" />

@@ -2,11 +2,10 @@
  * One tool call, paused on the state. The server render is the observation, with the tool succeeding.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { agentStages } from '@/lib/viz/agent-loop';
 
 export default function AgentLoop() {
-  const titleId = useId();
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const stages = agentStages(failed);
@@ -15,10 +14,7 @@ export default function AgentLoop() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox="0 0 640 168" role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>
-          {stage.title}. {stage.state}
-        </title>
+      <svg viewBox="0 0 640 168" role="img" aria-label={`${stage.title}. ${stage.state}`} className="w-full">
         {stages.map((item, itemIndex) => {
           const x = 24 + itemIndex * 156;
           const active = itemIndex === index;

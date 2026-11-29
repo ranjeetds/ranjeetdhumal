@@ -33,7 +33,7 @@ export const site = {
    */
   socials: [
     { label: 'GitHub', href: 'https://github.com/ranjeetds' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ranjeetrdhumal/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ranjeetrdhumal' },
   ] as SocialLink[],
   /** Public contact address, as printed on the résumé. Shown on the About page. */
   email: 'ranjeetrdhumal@gmail.com',

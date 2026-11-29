@@ -3,7 +3,7 @@
  * render is ReLU at x = 1. ReLU's slope at exactly 0 is drawn as 0.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import {
   ACTIVATION_DOMAIN,
   activation,
@@ -31,7 +31,6 @@ function format(value: number): string {
 }
 
 export default function Activations() {
-  const titleId = useId();
   const [id, setId] = useState<ActivationId>('relu');
   const [x, setX] = useState(1);
 
@@ -55,10 +54,7 @@ export default function Activations() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={titleId} className="w-full">
-        <title id={titleId}>
-          {NAMES[id]} at input {format(x)} is {format(y)}, with slope {format(slope)}
-        </title>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`${NAMES[id]} at input ${format(x)} is ${format(y)}, with slope ${format(slope)}`} className="w-full">
         <line x1={PAD_X} x2={WIDTH - PAD_X} y1={zero} y2={zero} className="stroke-line" />
         <line
           x1={xOf(0)}
