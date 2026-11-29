@@ -37,7 +37,7 @@ export interface Resume {
 }
 
 export const resume: Resume = {
-  pdf: undefined,
+  pdf: '/resume.pdf',
   experience: [
     {
       title: 'Senior Data Scientist',

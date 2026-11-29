@@ -1,8 +1,4 @@
 ---
-/**
- * TODO: The owner will add the real PDF at public/resume.pdf. The Download PDF
- * link points there already; do not generate a stand-in file.
- */
 import { resume } from '@/data/resume';
 import { getSection, site } from '@/config/site';
 import { breadcrumbSchema } from '@/lib/seo';
@@ -24,9 +20,17 @@ const section = getSection('resume');
         <p class="mt-3 text-ink-muted">{site.role} · {site.location}</p>
       </div>
       <div data-print-hide class="flex flex-wrap gap-2">
-        <a href="/resume.pdf" class="inline-flex h-10 items-center rounded-full border border-dashed border-accent/60 px-4 text-sm text-accent">
-          Download PDF
-        </a>
+        {
+          resume.pdf && (
+            <a
+              href={resume.pdf}
+              download="Ranjeet_Dhumal_CV.pdf"
+              class="inline-flex h-10 items-center rounded-full bg-ink px-4 text-sm font-medium text-canvas hover:bg-accent hover:text-accent-ink"
+            >
+              Download PDF
+            </a>
+          )
+        }
         <button type="button" data-print class="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm text-ink hover:border-ink">
           Print
         </button>
