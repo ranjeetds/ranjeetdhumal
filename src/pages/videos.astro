@@ -1,5 +1,6 @@
 ---
 import VideoList from '@/components/content/VideoList.astro';
+import ChipNav from '@/components/ui/ChipNav.astro';
 import Section from '@/components/ui/Section.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getPublishedVideos } from '@/lib/content';
@@ -13,10 +14,25 @@ const seriesOrder = [
   'Agents',
   'Reading papers',
 ];
+const known = new Set(seriesOrder);
+const extra = [...new Set(videos.map((video) => video.data.series))]
+  .filter((series) => !known.has(series))
+  .sort((a, b) => a.localeCompare(b));
+const series = [...seriesOrder, ...extra].filter((name) => videos.some((video) => video.data.series === name));
+const seriesId = (name: string) => `series-${name.replace(/\s+/g, '-').toLowerCase()}`;
 ---
 
 <PageLayout section="videos">
-  <Section id="library" label="Films" title="By series.">
+  <ChipNav
+    slot="nav"
+    label="Series"
+    items={series.map((name) => ({
+      id: seriesId(name),
+      label: name,
+      count: videos.filter((video) => video.data.series === name).length,
+    }))}
+  />
+  <Section id="library" compact label="Films" title="By series.">
     <VideoList videos={videos} seriesOrder={seriesOrder} />
   </Section>
 </PageLayout>

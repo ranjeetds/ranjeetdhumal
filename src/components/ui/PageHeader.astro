@@ -19,7 +19,7 @@ const { title, lede, eyebrow, index } = Astro.props;
   >
   </div>
 
-  <div class="mx-auto max-w-page px-gutter pt-16 pb-14 sm:pt-20 sm:pb-16 lg:pt-28 lg:pb-20">
+  <div class="mx-auto max-w-page px-gutter pt-12 pb-10 sm:pt-14 lg:pt-16 lg:pb-12">
     {
       (eyebrow || index) && (
         <p class="rise mono-label flex items-center gap-3 text-ink-faint" style="--i:0">
@@ -30,7 +30,7 @@ const { title, lede, eyebrow, index } = Astro.props;
       )
     }
     <h1 class="rise mt-6 max-w-4xl font-serif text-display text-ink" style="--i:1">{title}</h1>
-    {lede && <p class="rise mt-7 max-w-2xl text-lede text-ink-muted" style="--i:2">{lede}</p>}
+    {lede && <p class="rise mt-5 max-w-2xl text-lede text-ink-muted" style="--i:2">{lede}</p>}
     <slot />
   </div>
 </header>

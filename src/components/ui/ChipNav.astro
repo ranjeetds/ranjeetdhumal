@@ -1,0 +1,79 @@
+---
+/**
+ * Sticky in-page links for a long index. The row scrolls sideways on its own;
+ * choosing a chip still moves the page, and the address keeps the anchor.
+ */
+interface Item {
+  id: string;
+  label: string;
+  count?: number;
+}
+
+interface Props {
+  /** Accessible name for the navigation, e.g. "Guide fields". */
+  label: string;
+  items: Item[];
+}
+
+const { label, items } = Astro.props;
+---
+
+{
+  items.length > 1 && (
+    <nav aria-label={label} data-chip-nav class="sticky top-16 z-20 border-b border-line bg-canvas/90 backdrop-blur-md">
+      <ul class="fade-x scrollbar-none mx-auto flex max-w-page gap-1 overflow-x-auto px-gutter py-2.5">
+        {items.map((item, index) => (
+          <li class="shrink-0">
+            <a
+              id={`chip-${item.id}`}
+              href={`#${item.id}`}
+              data-chip={item.id}
+              aria-current={index === 0 ? 'true' : undefined}
+              class="inline-flex h-8 items-center gap-1.5 rounded-full border border-line px-3 text-[0.8125rem] text-ink-muted hover:text-ink aria-[current=true]:border-signal/60 aria-[current=true]:bg-signal/10 aria-[current=true]:text-ink"
+            >
+              {item.label}
+              {item.count !== undefined && <span class="num text-[0.6875rem] text-ink-faint">{item.count}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const nav of document.querySelectorAll<HTMLElement>('[data-chip-nav]')) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[data-chip]')];
+    let current = links[0]?.dataset.chip ?? '';
+
+    const mark = () => {
+      let next = links[0]?.dataset.chip ?? '';
+      for (const link of links) {
+        const id = link.dataset.chip ?? '';
+        const target = document.getElementById(id);
+        if (target && target.getBoundingClientRect().top < 180) next = id;
+      }
+      for (const link of links) {
+        if (link.dataset.chip === next) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+      if (next !== current) {
+        current = next;
+        const chip = nav.querySelector<HTMLElement>(`#chip-${CSS.escape(next)}`);
+        const row = chip?.closest('ul');
+        if (chip && row instanceof HTMLElement) {
+          row.scrollTo({
+            left: chip.offsetLeft - row.clientWidth / 2 + chip.clientWidth / 2,
+            behavior: reduce ? 'auto' : 'smooth',
+          });
+        }
+      }
+    };
+
+    mark();
+    window.addEventListener('scroll', mark, { passive: true });
+    window.addEventListener('resize', mark);
+  }
+</script>

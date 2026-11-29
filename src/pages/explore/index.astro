@@ -1,15 +1,22 @@
 ---
 import CardGrid from '@/components/ui/CardGrid.astro';
+import ChipNav from '@/components/ui/ChipNav.astro';
 import Section from '@/components/ui/Section.astro';
 import { domains } from '@/data/domains';
 import PageLayout from '@/layouts/PageLayout.astro';
 ---
 
 <PageLayout section="explore">
-  <Section id="domains" label="Domains" title="Choose a place to start.">
+  <ChipNav
+    slot="nav"
+    label="Domains"
+    items={domains.map((domain) => ({ id: domain.id, label: domain.title }))}
+  />
+  <Section id="domains" compact label="Domains" title="Choose a place to start.">
     <CardGrid
       columns={2}
       items={domains.map((domain, index) => ({
+        id: domain.id,
         href: `/explore/${domain.id}`,
         label: String(index + 1).padStart(2, '0'),
         title: domain.title,

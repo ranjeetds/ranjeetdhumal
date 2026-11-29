@@ -32,12 +32,16 @@ const presentKinds = kindOrder.filter((kind) => rendered.some(({ entry }) => ent
 ---
 
 <div data-research-log>
-  <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter the log">
+  <div
+    class="sticky top-16 z-20 mb-6 flex flex-wrap gap-2 bg-canvas/90 py-2.5 backdrop-blur-md"
+    role="group"
+    aria-label="Filter the log"
+  >
     <button
       type="button"
       data-research-filter="all"
       aria-pressed="true"
-      class="mono-label rounded-sm px-3 py-2 text-ink-muted hover:bg-raised hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink"
+      class="mono-label inline-flex h-8 items-center rounded-full border border-line px-3 text-ink-muted hover:text-ink aria-pressed:border-signal/60 aria-pressed:bg-signal/10 aria-pressed:text-ink"
     >
       All
     </button>
@@ -47,7 +51,7 @@ const presentKinds = kindOrder.filter((kind) => rendered.some(({ entry }) => ent
           type="button"
           data-research-filter={kind}
           aria-pressed="false"
-          class="mono-label rounded-sm px-3 py-2 text-ink-muted hover:bg-raised hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink"
+          class="mono-label inline-flex h-8 items-center rounded-full border border-line px-3 text-ink-muted hover:text-ink aria-pressed:border-signal/60 aria-pressed:bg-signal/10 aria-pressed:text-ink"
         >
           {kindLabel[kind]}
         </button>
@@ -59,7 +63,7 @@ const presentKinds = kindOrder.filter((kind) => rendered.some(({ entry }) => ent
   {
     rendered.map(({ entry, Content }) => (
       <li id={entry.id} data-research-kind={entry.data.kind} class="scroll-mt-28 bg-canvas">
-        <article class="p-6 sm:p-8">
+        <article class="p-4 sm:p-5">
           <p class="mono-label text-ink-faint">
             {entry.data.stage === 'posted' ? formatDate(entry.data.publishedAt) : 'Planned'}
             <span class="mx-2" aria-hidden="true">/</span>

@@ -1,5 +1,6 @@
 ---
 import CardGrid from '@/components/ui/CardGrid.astro';
+import ChipNav from '@/components/ui/ChipNav.astro';
 import Section from '@/components/ui/Section.astro';
 import { guideFields } from '@/data/guides';
 import PageLayout from '@/layouts/PageLayout.astro';
@@ -15,7 +16,12 @@ const fields = guideFields
 ---
 
 <PageLayout section="guides">
-  <Section id="shape" label="Shape" title="Every guide answers the same four questions.">
+  <ChipNav
+    slot="nav"
+    label="Guide fields"
+    items={fields.map((field) => ({ id: field.id, label: field.title, count: field.guides.length }))}
+  />
+  <Section id="shape" compact label="Shape" title="Every guide answers the same four questions.">
     <ol class="grid gap-px border border-line bg-line sm:grid-cols-2">
       <li class="bg-canvas p-6">
         <p class="mono-label text-ink-faint">01</p>
@@ -50,7 +56,7 @@ const fields = guideFields
 
   {
     fields.map((field, index) => (
-      <Section id={field.id} index={String(index + 1).padStart(2, '0')} label={field.title} title={field.title} lede={field.description}>
+      <Section id={field.id} compact index={String(index + 1).padStart(2, '0')} label={field.title} title={field.title} lede={field.description}>
         <CardGrid
           heading="h3"
           items={field.guides.map((guide) => ({

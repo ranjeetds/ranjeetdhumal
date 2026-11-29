@@ -1,5 +1,6 @@
 ---
 import CardGrid from '@/components/ui/CardGrid.astro';
+import ChipNav from '@/components/ui/ChipNav.astro';
 import PathList from '@/components/content/PathList.astro';
 import Section from '@/components/ui/Section.astro';
 import { journeys } from '@/data/journeys';
@@ -10,7 +11,15 @@ const paths = await getPublishedPaths();
 ---
 
 <PageLayout section="learning-paths">
-  <Section id="catalogue" label="Catalogue" title="Journeys.">
+  <ChipNav
+    slot="nav"
+    label="Paths"
+    items={[
+      { id: 'catalogue', label: 'Journeys', count: journeys.length },
+      ...paths.map((path) => ({ id: path.id, label: path.data.title, count: path.data.modules.length })),
+    ]}
+  />
+  <Section id="catalogue" compact label="Catalogue" title="Journeys.">
     <CardGrid
       items={journeys.map((journey) => ({
         href: journey.href,
@@ -21,7 +30,7 @@ const paths = await getPublishedPaths();
     />
   </Section>
 
-  <Section id="paths" label="Paths" title="The path, and the branches.">
+  <Section id="paths" compact label="Paths" title="The path, and the branches.">
     <PathList paths={paths} />
   </Section>
 </PageLayout>

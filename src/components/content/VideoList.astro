@@ -41,7 +41,7 @@ const youtubeId = (url: string | undefined): string | undefined => {
   {
     series.map((name) => (
       <section aria-labelledby={`series-${name.replace(/\s+/g, '-').toLowerCase()}`}>
-        <h3 id={`series-${name.replace(/\s+/g, '-').toLowerCase()}`} class="font-serif text-title text-ink">
+        <h3 id={`series-${name.replace(/\s+/g, '-').toLowerCase()}`} class="scroll-mt-32 font-serif text-title text-ink">
           {name}
         </h3>
         <ul class="mt-6 grid gap-px border border-line bg-line sm:grid-cols-2">
@@ -51,7 +51,7 @@ const youtubeId = (url: string | undefined): string | undefined => {
               const embed = youtubeId(video.data.url);
               return (
                 <li id={video.id} class:list={['scroll-mt-28 bg-canvas', embed && 'sm:col-span-2']}>
-                  <article class="flex h-full flex-col p-6">
+                  <article class="flex h-full flex-col p-4 sm:p-5">
                     <p class="mono-label text-ink-faint">
                       {video.data.duration ?? '—'}
                       <span class="mx-2" aria-hidden="true">/</span>
