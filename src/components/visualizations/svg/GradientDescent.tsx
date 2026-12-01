@@ -233,7 +233,6 @@ export default function GradientDescent() {
   const rootRef = useRef<HTMLDivElement>(null);
   const stepRef = useRef<HTMLElement>(null);
   const lossRef = useRef<HTMLElement>(null);
-  const titleId = useId();
   const descriptionId = useId();
   const glowId = useId();
 
@@ -289,20 +288,20 @@ export default function GradientDescent() {
   return (
     <div ref={rootRef}>
       <div className="relative">
+        <p id={descriptionId} className="sr-only">
+          A contour map of a loss surface with two valleys separated by a ridge. Traces show an
+          optimizer rolling downhill from different starting points: some settle in the deeper,
+          global minimum on the right, others are trapped in the shallower local minimum on the
+          left.
+        </p>
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           role="img"
-          aria-labelledby={`${titleId} ${descriptionId}`}
+          aria-label="Gradient descent on a loss surface"
+          aria-describedby={descriptionId}
           onClick={handleClick}
           className="block h-auto w-full cursor-crosshair touch-manipulation select-none"
         >
-          <title id={titleId}>Gradient descent on a loss surface</title>
-          <desc id={descriptionId}>
-            A contour map of a loss surface with two valleys separated by a ridge. Traces show an
-            optimizer rolling downhill from different starting points: some settle in the deeper,
-            global minimum on the right, others are trapped in the shallower local minimum on the
-            left.
-          </desc>
 
           <defs>
             <radialGradient id={glowId}>

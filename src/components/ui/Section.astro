@@ -13,9 +13,11 @@ interface Props {
   title?: string;
   lede?: string;
   class?: string;
+  /** Tighter padding for index pages that already have a page header. */
+  compact?: boolean;
 }
 
-const { id, label, index, title, lede, class: className } = Astro.props;
+const { id, label, index, title, lede, class: className, compact = false } = Astro.props;
 const titleId = `${id}-title`;
 ---
 
@@ -25,7 +27,12 @@ const titleId = `${id}-title`;
   aria-label={title ? undefined : label}
   class:list={['border-t border-line', className]}
 >
-  <div class="mx-auto grid max-w-page gap-x-8 gap-y-8 px-gutter py-section lg:grid-cols-12">
+  <div
+    class:list={[
+      'mx-auto grid max-w-page gap-x-8 px-gutter lg:grid-cols-12',
+      compact ? 'gap-y-6 py-10 lg:py-12' : 'gap-y-8 py-section',
+    ]}
+  >
     <div class="lg:col-span-3">
       <p class="mono-label flex items-center gap-3 text-ink-faint lg:sticky lg:top-24">
         {index && <span class="text-accent">{index}</span>}
@@ -43,7 +50,7 @@ const titleId = `${id}-title`;
         )
       }
       {lede && <p class="mt-5 max-w-2xl text-lede text-ink-muted">{lede}</p>}
-      <div class:list={['reveal', (title || lede) && 'mt-12']}>
+      <div class:list={['reveal', (title || lede) && (compact ? 'mt-6' : 'mt-12')]}>
         <slot />
       </div>
     </div>

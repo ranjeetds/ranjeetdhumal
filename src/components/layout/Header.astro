@@ -1,31 +1,40 @@
 ---
 /**
- * Sticky site header: wordmark, primary navigation, secondary links and the theme toggle.
- * Below the `lg` breakpoint the links collapse into MobileMenu.
+ * Sticky site header. Learn and About are disclosure menus (they work without
+ * JavaScript). Research and Projects are links. Below `lg` the bar collapses
+ * into MobileMenu, so About, Contact and Résumé stay reachable at 1024–1279px.
  */
 import MobileMenu from './MobileMenu.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import Icon from '@/components/ui/Icon.astro';
 import Logo from '@/components/ui/Logo.astro';
-import { isActivePath, primaryNav, secondaryNav, site } from '@/config/site';
+import { authorNav, isActivePath, learnNav, site, workNav } from '@/config/site';
+import { formatDate, noteHref } from '@/lib/content';
+import { countLabel, getShellData } from '@/lib/shell';
 
 const { pathname } = Astro.url;
+const shell = await getShellData();
+const { primary, newest } = shell;
+const firstModule = primary?.data.modules[0];
 
-// The active link draws an accent rule exactly on top of the header's bottom hairline;
-// hovering any other link previews the same rule.
-const primaryLink = [
-  'relative flex h-16 items-center px-2 text-[0.8125rem] text-ink-muted transition-colors duration-200',
-  'hover:text-ink aria-[current=page]:text-ink',
-  'after:absolute after:inset-x-2 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-accent',
+const learnActive = learnNav.some((item) => isActivePath(pathname, item.href));
+const aboutActive = authorNav.some((item) => isActivePath(pathname, item.href));
+
+const topLink = [
+  'relative flex h-16 cursor-pointer list-none items-center gap-1 px-3 text-[0.8125rem] text-ink-muted',
+  'hover:text-ink [&::-webkit-details-marker]:hidden',
+  'after:absolute after:inset-x-3 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-accent',
   'after:transition-transform after:duration-300 after:ease-swift',
-  'hover:after:scale-x-100 aria-[current=page]:after:scale-x-100',
+  'hover:after:scale-x-100',
 ];
 ---
 
 <header
+  id="top"
+  data-site-header
   class="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70"
 >
-  <div class="mx-auto flex h-16 max-w-page items-center justify-between gap-6 px-gutter">
+  <div class="mx-auto flex h-16 max-w-page items-center gap-4 px-gutter">
     <a
       href="/"
       aria-label={`${site.name} — home`}
@@ -35,52 +44,149 @@ const primaryLink = [
       <span>{site.name}</span>
     </a>
 
-    <nav aria-label="Main" class="hidden lg:block">
+    <nav aria-label="Main" class="ml-2 hidden lg:block">
       <ul class="flex items-center">
+        <li>
+          <details name="site-nav" data-nav-menu class="group">
+            <summary
+              class:list={topLink}
+              aria-current={learnActive ? 'page' : undefined}
+              aria-controls="menu-learn"
+            >
+              Learn
+              <Icon name="chevron-down" class="nav-chevron size-3.5" />
+            </summary>
+            <div
+              id="menu-learn"
+              class="absolute inset-x-0 top-full border-b border-line bg-canvas/97 shadow-sheet backdrop-blur-md"
+            >
+              <div class="mx-auto grid max-w-page gap-8 px-gutter py-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div>
+                  <p class="mono-label text-ink-faint">Learn</p>
+                  <ul class="mt-3 grid grid-cols-2 gap-1 xl:grid-cols-3">
+                    {
+                      learnNav.map((item) => {
+                        const count = countLabel(item.id, shell.counts);
+                        return (
+                          <li>
+                            <a
+                              href={item.href}
+                              aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
+                              class="group/item block rounded-md p-3 hover:bg-raised aria-[current=page]:bg-raised"
+                            >
+                              <span class="flex items-baseline justify-between gap-3">
+                                <span class="font-serif text-lg text-ink group-hover/item:text-accent">{item.title}</span>
+                                {count && <span class="num shrink-0 text-[0.6875rem] text-ink-faint">{count}</span>}
+                              </span>
+                              <span class="mt-1 line-clamp-2 block text-[0.8125rem] leading-snug text-ink-muted">
+                                {item.description}
+                              </span>
+                            </a>
+                          </li>
+                        );
+                      })
+                    }
+                  </ul>
+                </div>
+                <div class="flex flex-col gap-3 border-l border-line pl-8">
+                  <p class="mono-label text-ink-faint">Start here</p>
+                  {
+                    primary && firstModule && (
+                      <a
+                        href={`/learning-paths/${primary.id}`}
+                        class="group/start rounded-lg border border-accent/40 bg-accent/6 p-4 hover:border-accent"
+                      >
+                        <span class="mono-label text-accent">Primary path · {primary.data.modules.length} modules</span>
+                        <span class="mt-1.5 block font-serif text-[1.375rem] leading-tight text-ink">{primary.data.title}</span>
+                        <span class="mt-1.5 line-clamp-2 block text-sm text-ink-muted">{primary.data.description}</span>
+                        <span class="mt-3 inline-flex items-center gap-1 text-sm text-ink group-hover/start:text-accent">
+                          Begin with {firstModule.title}
+                          <Icon name="arrow-right" class="size-3.5" />
+                        </span>
+                      </a>
+                    )
+                  }
+                  {
+                    newest && (
+                      <a href={noteHref(newest)} class="group/note rounded-lg border border-line p-4 hover:border-line-strong">
+                        <span class="mono-label text-ink-faint">Newest note · {formatDate(newest.data.publishedAt)}</span>
+                        <span class="mt-1.5 block font-serif text-lg leading-snug text-ink group-hover/note:text-accent">
+                          {newest.data.title}
+                        </span>
+                      </a>
+                    )
+                  }
+                </div>
+              </div>
+            </div>
+          </details>
+        </li>
         {
-          primaryNav.map((item) => (
+          workNav.map((item) => (
             <li>
               <a
                 href={item.href}
                 aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
-                class:list={primaryLink}
+                class:list={topLink}
               >
                 {item.label}
               </a>
             </li>
           ))
         }
+        <li class="relative">
+          <details name="site-nav" data-nav-menu>
+            <summary
+              class:list={topLink}
+              aria-current={aboutActive ? 'page' : undefined}
+              aria-controls="menu-about"
+            >
+              About
+              <Icon name="chevron-down" class="nav-chevron size-3.5" />
+            </summary>
+            <div
+              id="menu-about"
+              class="absolute top-full left-0 w-80 rounded-b-lg border border-t-0 border-line bg-canvas p-2 shadow-sheet"
+            >
+              {
+                authorNav.map((item) => (
+                  <a
+                    href={item.href}
+                    aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
+                    class="group/about block rounded-md p-3 hover:bg-raised"
+                  >
+                    <span class="block text-sm text-ink group-hover/about:text-accent">{item.title}</span>
+                    <span class="mt-0.5 line-clamp-2 block text-[0.8125rem] leading-snug text-ink-muted">
+                      {item.description}
+                    </span>
+                  </a>
+                ))
+              }
+            </div>
+          </details>
+        </li>
       </ul>
     </nav>
 
-    <div class="flex items-center gap-1">
-      <ul class="mr-2 hidden items-center gap-4 xl:flex">
-        {
-          secondaryNav.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
-                class="text-sm text-ink-faint transition-colors duration-200 hover:text-ink aria-[current=page]:text-ink"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-
+    <div class="ml-auto flex items-center gap-1.5">
       <a
         href="/search"
         data-command-open
-        aria-label="Search"
-        aria-haspopup="dialog"
-        aria-controls="command-palette"
+        aria-label="Search the notebook"
         aria-keyshortcuts="Meta+K Control+K"
-        class="flex h-10 items-center gap-2 rounded-sm px-2 text-ink-muted transition-colors duration-200 hover:bg-raised hover:text-ink"
+        class="hidden h-9 w-60 items-center gap-2 rounded-md border border-line bg-surface/60 px-3 text-left text-sm text-ink-faint hover:border-line-strong hover:text-ink-muted md:flex"
+      >
+        <Icon name="search" class="size-4" />
+        <span class="flex-1">Search the notebook</span>
+        <kbd class="rounded-xs border border-line px-1.5 py-0.5 font-mono text-[0.65rem] text-ink-faint">⌘K</kbd>
+      </a>
+      <a
+        href="/search"
+        data-command-open
+        aria-label="Search the notebook"
+        class="grid size-10 place-items-center rounded-sm text-ink-muted hover:bg-raised hover:text-ink md:hidden"
       >
         <Icon name="search" class="size-5" />
-        <kbd class="hidden font-mono text-[0.65rem] tracking-wide text-ink-faint xl:inline">⌘K</kbd>
       </a>
 
       <ThemeToggle />
@@ -92,7 +198,7 @@ const primaryLink = [
         aria-haspopup="dialog"
         aria-controls="site-menu"
         aria-expanded="false"
-        class="-mr-2.5 grid size-10 place-items-center rounded-sm text-ink-muted transition-colors duration-200 hover:bg-raised hover:text-ink lg:hidden"
+        class="-mr-2 grid size-10 place-items-center rounded-sm text-ink-muted hover:bg-raised hover:text-ink lg:hidden"
       >
         <Icon name="menu" class="size-5" />
       </button>
@@ -100,10 +206,30 @@ const primaryLink = [
   </div>
 </header>
 
-<MobileMenu />
+<MobileMenu shell={shell} />
+
+<style>
+  details[open] > summary .nav-chevron {
+    transform: rotate(180deg);
+  }
+
+  details[open] > summary {
+    color: var(--ink);
+  }
+
+  details[open] > summary::after,
+  summary[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .nav-chevron {
+    transition: transform 0.2s var(--ease-swift);
+  }
+</style>
 
 <script>
-  // The only script that runs on every page: theme switching and the mobile menu.
+  // Theme, the mobile menu, and hover-open for the desktop disclosures.
+  // Click, keyboard and no-JavaScript still use the native <details> elements.
 
   const root = document.documentElement;
   const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -151,8 +277,6 @@ const primaryLink = [
       closer.addEventListener('click', () => menu.close());
     }
 
-    // Never leave the menu open where the desktop navigation is showing, or when the
-    // browser restores this page from the back/forward cache.
     window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
       if (event.matches) menu.close();
     });
@@ -160,4 +284,41 @@ const primaryLink = [
       if (event.persisted) menu.close();
     });
   }
+
+  const menus = [...document.querySelectorAll<HTMLDetailsElement>('[data-nav-menu]')];
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (finePointer) {
+    for (const item of menus) {
+      let timer = 0;
+      let openedByHover = false;
+      const summary = item.querySelector('summary');
+      item.addEventListener('mouseenter', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          item.open = true;
+          openedByHover = true;
+        }, 80);
+      });
+      item.addEventListener('mouseleave', () => {
+        window.clearTimeout(timer);
+        openedByHover = false;
+        timer = window.setTimeout(() => {
+          item.open = false;
+        }, 160);
+      });
+      // Hover opens the disclosure, so the click that follows would toggle it
+      // shut. Keep that first click from closing it. The next click still toggles.
+      summary?.addEventListener('click', (event) => {
+        if (openedByHover && item.open) {
+          event.preventDefault();
+          openedByHover = false;
+        }
+      });
+    }
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    for (const item of menus) item.open = false;
+  });
 </script>

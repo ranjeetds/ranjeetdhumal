@@ -1,9 +1,10 @@
 ---
 /**
- * Research cards. Posted entries link to a source. Planned entries are the queue:
- * a title and the question, not a finding.
+ * Research log as rows. The full note opens in a sheet. Each entry keeps its
+ * anchor, and `?open=` or `#id` opens that sheet.
  */
 import { render } from 'astro:content';
+import ChipBar from '@/components/ui/ChipBar.astro';
 import { type ResearchEntry, formatDate } from '@/lib/content';
 
 interface Props {
@@ -11,7 +12,6 @@ interface Props {
 }
 
 const { entries } = Astro.props;
-
 const rendered = await Promise.all(
   entries.map(async (entry) => {
     const { Content } = await render(entry);
@@ -29,86 +29,126 @@ const kindLabel = {
 
 const kindOrder = ['paper-note', 'note', 'experiment', 'open-question', 'patent'] as const;
 const presentKinds = kindOrder.filter((kind) => rendered.some(({ entry }) => entry.data.kind === kind));
+
+const monthLabel = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const groups = new Map<string, typeof rendered>();
+for (const item of rendered) {
+  const key = item.entry.data.stage === 'planned' ? 'Planned' : monthLabel.format(item.entry.data.publishedAt);
+  const list = groups.get(key) ?? [];
+  list.push(item);
+  groups.set(key, list);
+}
 ---
 
-<div data-research-log>
-  <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter the log">
-    <button
-      type="button"
-      data-research-filter="all"
-      aria-pressed="true"
-      class="mono-label rounded-sm px-3 py-2 text-ink-muted hover:bg-raised hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink"
-    >
-      All
-    </button>
-    {
-      presentKinds.map((kind) => (
-        <button
-          type="button"
-          data-research-filter={kind}
-          aria-pressed="false"
-          class="mono-label rounded-sm px-3 py-2 text-ink-muted hover:bg-raised hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink"
-        >
-          {kindLabel[kind]}
-        </button>
-      ))
-    }
-  </div>
+<ChipBar
+  label="Filter the log"
+  target="research"
+  items={[
+    { id: 'all', label: 'All', count: rendered.length },
+    ...presentKinds.map((kind) => ({
+      id: kind,
+      label: kindLabel[kind],
+      count: rendered.filter(({ entry }) => entry.data.kind === kind).length,
+    })),
+  ]}
+/>
 
-<ul class="grid gap-px border border-line bg-line">
+<div class="mx-auto max-w-page px-gutter py-8" data-research-log>
   {
-    rendered.map(({ entry, Content }) => (
-      <li id={entry.id} data-research-kind={entry.data.kind} class="scroll-mt-28 bg-canvas">
-        <article class="p-6 sm:p-8">
-          <p class="mono-label text-ink-faint">
-            {entry.data.stage === 'posted' ? formatDate(entry.data.publishedAt) : 'Planned'}
-            <span class="mx-2" aria-hidden="true">/</span>
-            {kindLabel[entry.data.kind]}
-          </p>
-          <h3 class="mt-3 max-w-2xl font-serif text-title text-ink">
-            {
-              entry.data.source ? (
-                <a
-                  href={entry.data.source}
-                  class="link-underline hover:text-accent"
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  {entry.data.title}
-                </a>
-              ) : (
-                entry.data.title
-              )
-            }
-          </h3>
-          {entry.data.authors.length > 0 && (
-            <p class="mt-2 text-sm text-ink-faint">{entry.data.authors.join(' · ')}</p>
-          )}
-          <div class="prose mt-4 max-w-2xl">
-            <Content />
-          </div>
-        </article>
-      </li>
+    [...groups.entries()].map(([label, items]) => (
+      <section class="grid gap-4 border-b border-line py-8 lg:grid-cols-12">
+        <h2 class="mono-label text-ink-faint lg:col-span-2">{label}</h2>
+        <ul class="lg:col-span-10">
+          {items.map(({ entry }) => (
+            <li id={entry.id} data-chip-section="research" data-chip-key={entry.data.kind} class="border-b border-line">
+              <button type="button" data-open-sheet={entry.id} class="grid w-full gap-2 py-4 text-left sm:grid-cols-[1fr_8rem] sm:items-start">
+                <span>
+                  <span class="mono-label text-ink-faint">{kindLabel[entry.data.kind]}</span>
+                  <span class="mt-1 block font-serif text-title text-ink">{entry.data.title}</span>
+                  <span class="mt-1 line-clamp-2 block text-sm text-ink-muted">{entry.data.description}</span>
+                  {entry.data.authors.length > 0 && <span class="mt-1 block text-sm text-ink-faint">{entry.data.authors.join(' · ')}</span>}
+                </span>
+                <time class="mono-label text-ink-faint sm:text-right" datetime={entry.data.publishedAt.toISOString()}>
+                  {entry.data.stage === 'planned' ? 'Planned' : formatDate(entry.data.publishedAt)}
+                </time>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
     ))
   }
-</ul>
+
+  {
+    rendered.map(({ entry, Content }) => (
+      <dialog data-sheet={entry.id} class="sheet-dialog" tabindex="-1" style="outline: none" aria-labelledby={`research-title-${entry.id}`}>
+        <div class="flex h-full min-h-0 flex-col">
+          <div class="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+            <div>
+              <p class="mono-label text-ink-faint">
+                {kindLabel[entry.data.kind]} · {entry.data.stage === 'planned' ? 'Planned' : formatDate(entry.data.publishedAt)}
+              </p>
+              <h2 id={`research-title-${entry.id}`} class="mt-1.5 font-serif text-2xl leading-tight text-ink">{entry.data.title}</h2>
+            </div>
+            <button type="button" data-sheet-close class="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink-muted hover:text-ink" aria-label="Close">
+              ×
+            </button>
+          </div>
+          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
+            <p class="text-ink-muted">{entry.data.description}</p>
+            <div class="prose mt-6">
+              <Content />
+            </div>
+            {entry.data.tags.length > 0 && (
+              <ul class="mt-6 flex flex-wrap gap-1.5">
+                {entry.data.tags.map((tag) => (
+                  <li>
+                    <a href={`/search?tag=${encodeURIComponent(tag)}`} class="rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted hover:text-ink">#{tag}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {entry.data.source && (
+            <div class="border-t border-line px-5 py-3">
+              <a href={entry.data.source} class="text-sm text-ink hover:text-accent" rel="noopener noreferrer" target="_blank">
+                Read the source
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          )}
+        </div>
+      </dialog>
+    ))
+  }
 </div>
 
 <script>
   const root = document.querySelector('[data-research-log]');
   if (root) {
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-research-filter]')];
-    const items = [...root.querySelectorAll<HTMLElement>('[data-research-kind]')];
-    for (const button of buttons) {
-      button.addEventListener('click', () => {
-        const kind = button.dataset.researchFilter ?? 'all';
-        for (const candidate of buttons) {
-          candidate.setAttribute('aria-pressed', candidate === button ? 'true' : 'false');
-        }
-        for (const item of items) {
-          item.hidden = kind !== 'all' && item.dataset.researchKind !== kind;
-        }
-      });
-    }
+    const openSheet = (id: string) => {
+      const dialog = root.querySelector(`dialog[data-sheet="${CSS.escape(id)}"]`);
+      if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
+      dialog.showModal();
+      dialog.focus({ preventScroll: true });
+    };
+    root.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const opener = target.closest('[data-open-sheet]');
+      if (opener instanceof HTMLElement && opener.dataset.openSheet) {
+        const id = opener.dataset.openSheet;
+        const url = new URL(window.location.href);
+        url.searchParams.set('open', id);
+        history.replaceState(null, '', url);
+        openSheet(id);
+      }
+      if (target.closest('[data-sheet-close]')) {
+        const dialog = target.closest('dialog');
+        if (dialog instanceof HTMLDialogElement) dialog.close();
+      }
+    });
+    const requested = new URLSearchParams(window.location.search).get('open') || window.location.hash.replace('#', '');
+    if (requested) openSheet(requested);
   }
 </script>

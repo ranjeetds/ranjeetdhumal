@@ -10,3 +10,8 @@
 # Astro fingerprints everything under /_astro, so it can be cached forever.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The résumé is served at /resume.pdf and saved under the owner's filename.
+/resume.pdf
+  Content-Type: application/pdf
+  Content-Disposition: attachment; filename="Ranjeet_Dhumal_CV.pdf"

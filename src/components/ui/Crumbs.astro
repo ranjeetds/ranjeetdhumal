@@ -1,0 +1,38 @@
+---
+/**
+ * Mono breadcrumb. The last item is the current page and is not a link.
+ */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="mono-label flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-faint">
+  {
+    items.map((item, index) => (
+      <span class="flex items-center gap-2">
+        {index > 0 && (
+          <span aria-hidden="true" class="text-line-strong">
+            /
+          </span>
+        )}
+        {item.href && index < items.length - 1 ? (
+          <a href={item.href} class="hover:text-ink">
+            {item.label}
+          </a>
+        ) : (
+          <span aria-current="page" class="text-ink-muted">
+            {item.label}
+          </span>
+        )}
+      </span>
+    ))
+  }
+</nav>

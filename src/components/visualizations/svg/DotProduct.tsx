@@ -3,7 +3,7 @@
  * (0.6, 0.8). The angle is omitted when either arrow has length 0.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { angleDegrees, dot, norm, type Vec } from '@/lib/viz/dot';
 
 const SIZE = 360;
@@ -15,7 +15,6 @@ function format(value: number): string {
 }
 
 export default function DotProduct() {
-  const titleId = useId();
   const [a, setA] = useState<Vec>([1, 0]);
   const [b, setB] = useState<Vec>([0.6, 0.8]);
   const product = dot(a, b);
@@ -33,11 +32,7 @@ export default function DotProduct() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-labelledby={titleId} className="mx-auto w-full max-w-md">
-        <title id={titleId}>
-          Dot product {format(product)}
-          {angle === undefined ? ', angle undefined' : `, angle ${format(angle)} degrees`}
-        </title>
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Dot product ${format(product)}${angle === undefined ? ', angle undefined' : `, angle ${format(angle)} degrees`}`} className="mx-auto w-full max-w-md">
         <line x1={24} x2={SIZE - 24} y1={CENTER} y2={CENTER} className="stroke-line" />
         <line x1={CENTER} x2={CENTER} y1={24} y2={SIZE - 24} className="stroke-line" />
         <line x1={CENTER} y1={CENTER} x2={tipA.x} y2={tipA.y} className="stroke-ink" strokeWidth={2} />

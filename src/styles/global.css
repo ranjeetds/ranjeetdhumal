@@ -142,8 +142,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    /* Keep anchored headings clear of the sticky header. */
-    scroll-padding-top: 6rem;
+    /* Header is 4rem. Index pages add a sticky chip row, so anchors clear both. */
+    scroll-padding-top: 7.5rem;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -349,6 +349,17 @@
   line-height: 1.75;
 }
 
+/* Notes: the body is the ink, and a step larger than interface text. */
+.prose.prose-reading {
+  --tw-prose-body: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.prose.prose-reading :where(h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
+  scroll-margin-top: 7.5rem;
+}
+
 .prose :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
   font-family: var(--font-serif);
   font-weight: 500;
@@ -380,6 +391,49 @@
    hydration observer then never fires. A block box matches the component inside it. */
 astro-island {
   display: block !important;
+}
+
+/* Side sheet on wide screens, bottom sheet on phones. */
+.sheet-dialog {
+  width: min(40rem, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--ink);
+  padding: 0;
+}
+
+.sheet-dialog::backdrop {
+  background: color-mix(in oklab, var(--ink) 40%, transparent);
+}
+
+@media (max-width: 639px) {
+  .sheet-dialog {
+    width: 100%;
+    height: auto;
+    max-height: 88dvh;
+    margin: auto 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
 }
 
 /* KaTeX inherits the page colour. The library stylesheet is otherwise left alone. */

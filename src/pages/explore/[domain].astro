@@ -1,13 +1,11 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import CardGrid from '@/components/ui/CardGrid.astro';
-import PageHeader from '@/components/ui/PageHeader.astro';
-import Section from '@/components/ui/Section.astro';
+import Crumbs from '@/components/ui/Crumbs.astro';
 import { domains, type Domain } from '@/data/domains';
 import { getTopic } from '@/data/topics';
 import { visualizations } from '@/components/visualizations/registry';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getPublishedNotes, getPublishedProjects, getPublishedVideos, noteHref } from '@/lib/content';
+import { getPublishedNotes, getPublishedProjects, getPublishedVideos, noteHref, readingMinutes } from '@/lib/content';
 import { breadcrumbSchema } from '@/lib/seo';
 
 export const getStaticPaths = (() =>
@@ -21,6 +19,9 @@ interface Props {
 }
 
 const { domain } = Astro.props;
+const index = domains.findIndex((candidate) => candidate.id === domain.id);
+const previous = index > 0 ? domains[index - 1] : undefined;
+const next = index >= 0 && index < domains.length - 1 ? domains[index + 1] : undefined;
 const notes = (await getPublishedNotes()).filter(
   (note) => note.data.topic === domain.topicId || domain.lessons?.includes(note.id),
 );
@@ -42,27 +43,22 @@ const videos = (await getPublishedVideos()).filter((video) => {
 });
 const figures = visualizations.filter((figure) => figure.topic === domain.topicId);
 const field = domain.topicId ? getTopic(domain.topicId) : undefined;
-const index = String(domains.findIndex((candidate) => candidate.id === domain.id) + 1).padStart(2, '0');
-
 const alongside = [
   ...figures.map((figure) => ({
     href: `/studio/${figure.id}`,
     label: figure.status === 'live' ? 'Figure' : 'Figure, not built',
     title: figure.title,
-    description: figure.summary,
   })),
   ...videos.map((video) => ({
     href: video.data.url ?? `/videos#${video.id}`,
     label: video.data.url ? 'Video' : 'Planned film',
     title: video.data.title,
-    description: video.data.description,
     external: Boolean(video.data.url),
   })),
   ...projects.map((project) => ({
     href: `/projects#${project.id}`,
     label: 'Repository',
     title: project.data.title,
-    description: project.data.description,
   })),
 ];
 ---
@@ -77,54 +73,105 @@ const alongside = [
     ]),
   ]}
 >
-  <PageHeader index={index} eyebrow="Explore" title={domain.title} />
+  <article class="mx-auto max-w-page px-gutter py-10">
+    <Crumbs
+      items={[
+        { label: 'Explore', href: '/explore' },
+        { label: `Domain ${String(index + 1).padStart(2, '0')} of ${String(domains.length).padStart(2, '0')}` },
+        { label: domain.title },
+      ]}
+    />
+    <header class="mt-6 max-w-3xl">
+      <h1 class="font-serif text-headline text-ink">{domain.title}</h1>
+      <p class="mt-4 text-lede text-ink-muted">{domain.description}</p>
+    </header>
+    <div class="mt-6 max-w-xl rounded-lg border border-line bg-surface p-4">
+      <p class="mono-label text-ink-faint">Who it is for</p>
+      <p class="mt-2 text-sm leading-relaxed text-ink">{domain.audience}</p>
+    </div>
 
-  <Section id="map" label="Map" title="The ideas.">
-    <ul class="grid gap-px border border-line bg-line sm:grid-cols-2">
-      {
-        domain.groups.flatMap((group) =>
-          group.topics.map((topic) => (
-            <li class="bg-canvas p-6">
-              <p class="mono-label text-ink-faint">{group.title}</p>
-              <h3 class="mt-3 font-serif text-title text-ink">{topic.title}</h3>
-              <p class="mt-3 text-sm leading-relaxed text-ink-muted">{topic.summary}</p>
-            </li>
-          )),
-        )
-      }
-    </ul>
-  </Section>
+    <div class="mt-12 grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <div class="max-w-2xl space-y-4 text-[1.0625rem] leading-relaxed text-ink-muted">
+          {domain.overview.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        <h2 class="mt-12 font-serif text-title text-ink">The ideas.</h2>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+          {
+            domain.groups.flatMap((group) =>
+              group.topics.map((topic) => (
+                <li class="rounded-lg border border-line p-4">
+                  <p class="mono-label text-ink-faint">{group.title}</p>
+                  <h3 class="mt-2 font-serif text-xl text-ink">{topic.title}</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-ink-muted">{topic.summary}</p>
+                </li>
+              )),
+            )
+          }
+        </ul>
+      </div>
+      <aside class="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+        <h2 class="mono-label text-ink-faint">Written so far</h2>
+        {
+          notes.length > 0 ? (
+            <ul class="mt-3 divide-y divide-line border-y border-line">
+              {notes.map((note) => (
+                <li>
+                  <a href={noteHref(note)} class="block py-3">
+                    <span class="text-sm text-ink hover:text-accent">{note.data.title}</span>
+                    <span class="num mt-1 block text-[0.6875rem] text-ink-faint">{readingMinutes(note)} min</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-3 text-sm text-ink-muted">No lesson is published in this domain yet.</p>
+          )
+        }
+        {field && (
+          <p class="mt-4 text-sm">
+            <a href={`/knowledge#${field.id}`} class="text-ink hover:text-accent">{field.title} on the Knowledge Hub</a>
+          </p>
+        )}
+        {
+          alongside.length > 0 && (
+            <div class="mt-8">
+              <h2 class="mono-label text-ink-faint">Alongside</h2>
+              <ul class="mt-3 divide-y divide-line border-y border-line">
+                {alongside.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      class="flex items-baseline justify-between gap-3 py-3 text-sm"
+                      {...('external' in item && item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      <span class="text-ink hover:text-accent">{item.title}</span>
+                      <span class="mono-label shrink-0 text-ink-faint">{item.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+    </div>
 
-  <Section id="lessons" label="Lessons" title="Written so far.">
-    {
-      notes.length > 0 ? (
-        <CardGrid
-          items={notes.map((note) => ({
-            href: noteHref(note),
-            title: note.data.title,
-            description: note.data.description,
-          }))}
-        />
+    <nav aria-label="Domains" class="mt-14 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
+      {previous ? (
+        <a href={`/explore/${previous.id}`} class="block">
+          <span class="mono-label text-ink-faint">Previous domain</span>
+          <span class="mt-2 block font-serif text-title text-ink">{previous.title}</span>
+        </a>
       ) : (
-        <p class="text-ink-muted">No lesson is published in this domain yet.</p>
-      )
-    }
-    {
-      field && (
-        <p class="mt-8 text-sm">
-          <a href={`/knowledge#${field.id}`} class="link-underline text-ink hover:text-accent">
-            {field.title} on the Knowledge Hub
-          </a>
-        </p>
-      )
-    }
-  </Section>
-
-  {
-    alongside.length > 0 && (
-      <Section id="alongside" label="Alongside" title="Figures, films, and code.">
-        <CardGrid items={alongside} />
-      </Section>
-    )
-  }
+        <span />
+      )}
+      {next && (
+        <a href={`/explore/${next.id}`} class="block sm:text-right">
+          <span class="mono-label text-ink-faint">Next domain</span>
+          <span class="mt-2 block font-serif text-title text-ink">{next.title}</span>
+        </a>
+      )}
+    </nav>
+  </article>
 </BaseLayout>

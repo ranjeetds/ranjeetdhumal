@@ -1,21 +1,30 @@
 ---
 /**
- * Full-screen navigation for small viewports, built on a native modal <dialog>:
- * focus trapping, Escape-to-close and an inert page behind it come from the platform.
- * Opened and closed by Header.astro's script.
+ * Full-screen navigation below the `lg` breakpoint. Native modal <dialog>:
+ * focus trap, Escape, and an inert page come from the platform.
+ * Opened by Header.astro.
  */
 import ThemeToggle from './ThemeToggle.astro';
 import Icon from '@/components/ui/Icon.astro';
 import Logo from '@/components/ui/Logo.astro';
-import { isActivePath, primaryNav, secondaryNav, sectionIndex, site } from '@/config/site';
+import { authorNav, isActivePath, learnNav, site, workNav } from '@/config/site';
+import { countLabel, type ShellData } from '@/lib/shell';
 
+interface Props {
+  shell: ShellData;
+}
+
+const { shell } = Astro.props;
 const { pathname } = Astro.url;
+const { primary } = shell;
+
+const groupTitle = 'mono-label px-1 text-ink-faint';
 ---
 
-<dialog id="site-menu" aria-label="Site navigation" class="site-menu m-0 h-dvh w-full bg-canvas text-ink">
+<dialog id="site-menu" aria-label="Site navigation" class="site-menu m-0 h-dvh w-full max-w-none bg-canvas text-ink">
   <div class="flex h-full flex-col">
     <div class="flex h-16 shrink-0 items-center justify-between border-b border-line px-gutter">
-      <a href="/" class="flex items-center gap-2.5 font-medium tracking-tight">
+      <a href="/" class="flex items-center gap-2.5 font-medium tracking-tight text-ink">
         <Logo />
         {site.name}
       </a>
@@ -24,71 +33,118 @@ const { pathname } = Astro.url;
         data-menu-close
         autofocus
         aria-label="Close navigation"
-        class="-mr-2.5 grid size-10 place-items-center rounded-sm text-ink-muted hover:bg-raised hover:text-ink"
+        class="-mr-2 grid size-10 place-items-center rounded-sm text-ink-muted hover:bg-raised hover:text-ink"
       >
         <Icon name="close" class="size-5" />
       </button>
     </div>
 
-    {/* Titles only, so the whole menu fits on one phone screen without scrolling. */}
-    <nav aria-label="Menu" class="flex-1 overflow-y-auto px-gutter pt-2 pb-8 [--rise-step:40ms]">
+    <div class="flex-1 overflow-y-auto px-gutter pb-6">
       <a
         href="/search"
         data-command-open
-        class="rise flex items-baseline gap-5 border-b border-line py-4"
-        style="--i:0"
+        class="mt-4 flex h-11 w-full items-center gap-2 rounded-md border border-line bg-surface px-3 text-left text-[0.9375rem] text-ink-faint"
       >
-        <span class="mono-label w-5 text-ink-faint">⌘K</span>
-        <span class="font-serif text-[1.75rem] leading-tight tracking-tight">Search</span>
+        <Icon name="search" class="size-4" />
+        Search notes, guides, figures
       </a>
-      <ul>
-        {
-          primaryNav.map((item, i) => (
-            <li class="rise border-b border-line" style={`--i:${i}`}>
-              <a
-                href={item.href}
-                aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
-                class="group flex items-baseline gap-5 py-4"
-              >
-                <span class="mono-label w-5 text-ink-faint group-aria-[current=page]:text-accent">
-                  {sectionIndex(item.id)}
-                </span>
-                <span class="font-serif text-[1.75rem] leading-tight tracking-tight">
+
+      {
+        primary && (
+          <a
+            href={`/learning-paths/${primary.id}`}
+            class="mt-4 flex items-center justify-between gap-3 rounded-md border border-accent/40 bg-accent/6 p-3"
+          >
+            <span>
+              <span class="mono-label block text-accent">Start here</span>
+              <span class="mt-1 block font-serif text-lg text-ink">{primary.data.title}</span>
+            </span>
+            <Icon name="arrow-right" class="size-4 text-accent" />
+          </a>
+        )
+      }
+
+      <section class="border-t border-line py-4 mt-4">
+        <h2 class={groupTitle}>Learn</h2>
+        <ul class="mt-2 grid grid-cols-2 gap-1">
+          {
+            learnNav.map((item) => {
+              const count = countLabel(item.id, shell.counts);
+              return (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
+                    class="flex h-full flex-col rounded-md border border-line p-3 aria-[current=page]:border-accent aria-[current=page]:bg-accent/6"
+                  >
+                    <span class="font-serif text-[1.1875rem] leading-tight text-ink">{item.title}</span>
+                    {count && <span class="num mt-1 text-[0.6875rem] text-ink-faint">{count}</span>}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+
+      <section class="border-t border-line py-4">
+        <h2 class={groupTitle}>Work</h2>
+        <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 px-1">
+          {
+            workNav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
+                  class="block py-2 text-[0.9375rem] text-ink-muted aria-[current=page]:text-ink"
+                >
                   {item.title}
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
 
-      <ul class="rise mt-5 flex gap-6 pl-10" style={`--i:${primaryNav.length}`}>
+      <section class="border-t border-line py-4">
+        <h2 class={groupTitle}>Author</h2>
+        <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 px-1">
+          {
+            authorNav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
+                  class="block py-2 text-[0.9375rem] text-ink-muted aria-[current=page]:text-ink"
+                >
+                  {item.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <div class="flex items-center justify-between gap-4 border-t border-line px-gutter py-4">
+      <ul class="flex gap-5 text-sm text-ink-muted">
         {
-          secondaryNav.map((item) => (
+          site.socials.map((social) => (
             <li>
-              <a
-                href={item.href}
-                aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
-                class="inline-flex py-2 text-ink-muted hover:text-ink aria-[current=page]:text-ink"
-              >
-                {item.label}
+              <a href={social.href} target="_blank" rel="me noopener">
+                {social.label}
+                <span class="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
           ))
         }
       </ul>
-    </nav>
-
-    <div class="flex shrink-0 items-center justify-between border-t border-line px-gutter py-3">
-      <p class="mono-label text-ink-faint">{site.tagline}</p>
-      <ThemeToggle class="-mr-2.5" />
+      <ThemeToggle />
     </div>
   </div>
 </dialog>
 
 <style>
-  /* Fade the dialog in and out. `allow-discrete` lets `display` and the top layer
-     take part in the transition; older browsers simply show and hide it. */
   .site-menu {
     opacity: 0;
     transition:
@@ -106,10 +162,9 @@ const { pathname } = Astro.url;
   }
 
   .site-menu::backdrop {
-    background-color: var(--canvas);
+    background-color: color-mix(in oklab, var(--ink) 40%, transparent);
   }
 
-  /* Stop the page behind the menu from scrolling. */
   :global(html:has(.site-menu[open])) {
     overflow: hidden;
   }

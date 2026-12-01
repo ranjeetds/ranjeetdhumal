@@ -1,14 +1,26 @@
 ---
 import ResearchList from '@/components/content/ResearchList.astro';
-import Section from '@/components/ui/Section.astro';
-import PageLayout from '@/layouts/PageLayout.astro';
+import IndexHeader from '@/components/ui/IndexHeader.astro';
+import { getSection, sectionIndex } from '@/config/site';
 import { getPublishedResearch } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/seo';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 
+const section = getSection('research');
 const entries = await getPublishedResearch();
+const posted = entries.filter((entry) => entry.data.stage === 'posted').length;
+const planned = entries.length - posted;
 ---
 
-<PageLayout section="research">
-  <Section id="log" label="Log" title="The log">
-    <ResearchList entries={entries} />
-  </Section>
-</PageLayout>
+<BaseLayout
+  title={section.title}
+  description={section.description}
+  structuredData={[breadcrumbSchema([{ name: section.title, path: section.href }])]}
+>
+  <IndexHeader index={sectionIndex('research')} title={section.title} lede={section.description}>
+    <p slot="stats" class="mono-label text-ink-faint">
+      <span class="num text-ink">{posted}</span> posted · <span class="num text-ink">{planned}</span> planned
+    </p>
+  </IndexHeader>
+  <ResearchList entries={entries} />
+</BaseLayout>

@@ -1,11 +1,12 @@
 ---
 /**
- * Topics as labels. Each one opens a domain or the research log, not an article grid.
+ * Topics as labels. Artificial intelligence opens its Knowledge Hub field.
+ * The others open a domain or the research log.
  */
-import Section from '@/components/ui/Section.astro';
+import SectionHead from '@/components/home/SectionHead.astro';
 
 const topics = [
-  { label: 'Artificial intelligence', href: '/explore/machine-learning' },
+  { label: 'Artificial intelligence', href: '/knowledge#artificial-intelligence' },
   { label: 'Machine learning', href: '/explore/machine-learning' },
   { label: 'Deep learning', href: '/explore/deep-learning' },
   { label: 'Generative AI & LLMs', href: '/explore/generative-ai' },
@@ -16,19 +17,22 @@ const topics = [
 ];
 ---
 
-<Section id="focus" label="Focus" title="Areas of work.">
-  <ul class="flex flex-wrap gap-2">
-    {
-      topics.map((topic) => (
-        <li>
-          <a
-            href={topic.href}
-            class="inline-block border border-line px-3 py-2 text-sm text-ink-muted transition-colors duration-200 hover:border-line-strong hover:text-ink"
-          >
-            {topic.label}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
-</Section>
+<section aria-labelledby="areas" class="border-t border-line">
+  <div class="mx-auto max-w-page px-gutter py-12 lg:py-16">
+    <SectionHead id="areas" eyebrow="Focus" title="Areas of work." />
+    <ul class="mt-6 flex flex-wrap gap-2">
+      {
+        topics.map((topic) => (
+          <li>
+            <a
+              href={topic.href}
+              class="inline-flex min-h-10 items-center rounded-sm border border-line px-3.5 text-sm text-ink-muted hover:border-line-strong hover:text-ink"
+            >
+              {topic.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

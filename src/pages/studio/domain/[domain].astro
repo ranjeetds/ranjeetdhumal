@@ -1,7 +1,10 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import Button from '@/components/ui/Button.astro';
+import Crumbs from '@/components/ui/Crumbs.astro';
 import Sequence from '@/components/studio/Sequence.astro';
-import { getStudioDomain, resolveStep, studioDomains, type StudioDomain } from '@/data/studio';
+import { getStudioDomain, getStudioModule, resolveStep, studioDomains, type StudioDomain } from '@/data/studio';
+import { getPublishedStudioLessons } from '@/lib/content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 export const getStaticPaths = (() =>
@@ -15,75 +18,111 @@ interface Props {
 }
 
 const { domain } = Astro.props;
+const lessons = await getPublishedStudioLessons();
+const lessonById = new Map<string, (typeof lessons)[number]>(
+  lessons.map((lesson) => [lesson.data.visualization, lesson]),
+);
 const related = domain.related.map((id) => {
   const found = getStudioDomain(id);
   if (!found) throw new Error(`Domain “${domain.id}” relates to unknown “${id}”.`);
   return found;
 });
+const others = studioDomains.filter((item) => item.id !== domain.id);
+const groupStart = new Map(domain.groups.flatMap((group) => {
+  const first = group.modules[0];
+  return first ? [[first, group] as const] : [];
+}));
+const steps = domain.sequence.map((id) => {
+  const resolved = resolveStep(id);
+  const module = getStudioModule(id);
+  const lesson = lessonById.get(id);
+  const home = module ? getStudioDomain(module.domainId) : undefined;
+  const group = groupStart.get(id);
+  return {
+    ...resolved,
+    minutes: lesson?.data.estimatedTime,
+    difficulty: lesson?.data.difficulty,
+    from: module && module.domainId !== domain.id ? home?.title : undefined,
+    groupTitle: group?.title,
+    groupLede: group?.lede,
+  };
+});
+const first = steps.find((step) => step.href);
+const minutes = steps.reduce((sum, step) => sum + (step.minutes ?? 0), 0);
 ---
 
 <BaseLayout title={`${domain.title} — Learning Studio`} description={domain.description}>
-  <article class="mx-auto max-w-page px-gutter py-12">
-    <header class="max-w-prose">
-      <p class="mono-label text-ink-faint">
-        <a href="/studio" class="hover:text-ink">Studio</a>
-      </p>
-      <h1 class="mt-2 font-serif text-headline text-ink">{domain.title}</h1>
-      <p class="mt-4 text-sm leading-relaxed text-ink">{domain.description}</p>
-      <p class="mt-3 text-sm leading-relaxed text-ink-muted">{domain.why}</p>
-      <p class="mt-3 text-sm leading-relaxed text-ink-muted">Before this: {domain.prerequisites}</p>
-    </header>
-
-    <section class="mt-12 max-w-prose" aria-labelledby="domain-sequence">
-      <h2 id="domain-sequence" class="font-serif text-title text-ink">Recommended sequence</h2>
-      <div class="mt-4">
-        <Sequence steps={domain.sequence.map((id) => resolveStep(id))} />
-      </div>
-    </section>
-
-    {
-      domain.groups.map((group) => (
-        <section class="mt-12 max-w-prose">
-          <h2 class="font-serif text-title text-ink">{group.title}</h2>
-          <p class="mt-2 text-sm leading-relaxed text-ink-muted">{group.lede}</p>
-          <div class="mt-4">
-            <Sequence steps={group.modules.map((id) => resolveStep(id))} />
+  <article class="mx-auto max-w-page px-gutter py-10">
+    <Crumbs items={[{ label: 'Studio', href: '/studio' }, { label: 'Domain' }, { label: domain.title }]} />
+    <div class="mt-6 grid gap-8 lg:grid-cols-12">
+      <header class="lg:col-span-7">
+        <h1 class="font-serif text-headline text-ink">{domain.title}</h1>
+        <p class="mt-4 max-w-2xl text-lede text-ink-muted">{domain.description}</p>
+        <p class="mono-label mt-4 text-ink-faint">
+          <span class="num text-ink">{steps.length}</span> figures · about <span class="num text-ink">{minutes}</span> min
+        </p>
+        {first && (
+          <div class="mt-6">
+            <Button href={first.href ?? '/studio'} arrow>Start with {first.title}</Button>
           </div>
-        </section>
-      ))
-    }
+        )}
+      </header>
+      <div class="grid gap-3 sm:grid-cols-2 lg:col-span-5">
+        <div class="rounded-lg border border-line bg-surface p-4">
+          <p class="mono-label text-ink-faint">Why it matters</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">{domain.why}</p>
+        </div>
+        <div class="rounded-lg border border-line bg-surface p-4">
+          <p class="mono-label text-ink-faint">Before you start</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">{domain.prerequisites}</p>
+        </div>
+      </div>
+    </div>
 
-    {
-      domain.reading && domain.reading.length > 0 && (
-        <section class="mt-12 max-w-prose" aria-labelledby="domain-reading">
-          <h2 id="domain-reading" class="font-serif text-title text-ink">Written elsewhere on this site</h2>
-          <ul class="mt-4 divide-y divide-line border-y border-line">
-            {domain.reading.map((item) => (
+    <div class="mt-12 grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <Sequence steps={steps} />
+      </div>
+      <aside class="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+        {
+          domain.reading && domain.reading.length > 0 && (
+            <section aria-labelledby="domain-reading">
+              <h2 id="domain-reading" class="mono-label text-ink-faint">Written elsewhere on this site</h2>
+              <ul class="mt-3 divide-y divide-line border-y border-line">
+                {domain.reading.map((item) => (
+                  <li>
+                    <a href={item.href} class="block py-3 text-sm text-ink hover:text-accent">{item.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <section class="mt-8" aria-labelledby="domain-related">
+          <h2 id="domain-related" class="mono-label text-ink-faint">Related domains</h2>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {related.map((item) => (
               <li>
-                <a href={item.href} class="block py-3 text-sm text-ink hover:text-accent">
+                <a href={`/studio/domain/${item.id}`} class="inline-flex h-8 items-center rounded-full border border-line px-3 text-sm text-ink-muted hover:text-ink">
                   {item.title}
                 </a>
               </li>
             ))}
           </ul>
         </section>
-      )
-    }
-
-    <section class="mt-12 max-w-prose" aria-labelledby="domain-related">
-      <h2 id="domain-related" class="font-serif text-title text-ink">Related domains</h2>
-      <ul class="mt-4 divide-y divide-line border-y border-line">
-        {
-          related.map((item) => (
-            <li>
-              <a href={`/studio/domain/${item.id}`} class="grid gap-1 py-3 sm:grid-cols-[16rem_1fr] sm:items-baseline">
-                <span class="text-ink">{item.title}</span>
-                <span class="text-sm text-ink-muted">{item.description}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+        <section class="mt-8" aria-labelledby="other-domains">
+          <h2 id="other-domains" class="mono-label text-ink-faint">Other domains</h2>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {others.map((item) => (
+              <li>
+                <a href={`/studio/domain/${item.id}`} class="inline-flex h-8 items-center rounded-full border border-line px-3 text-sm text-ink-muted hover:text-ink">
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </aside>
+    </div>
   </article>
 </BaseLayout>

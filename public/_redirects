@@ -1,0 +1,3 @@
+# Permanent redirects for Cloudflare static assets.
+# https://developers.cloudflare.com/workers/static-assets/redirects/
+/visual-lab /studio 301

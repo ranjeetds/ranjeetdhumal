@@ -137,9 +137,11 @@ Edit `scripts/generate-og.ts`, run `npm run og`, and commit `public/og.png`.
 
 ## Deployment
 
-`npm run deploy` builds and runs `wrangler deploy`. `wrangler.jsonc` configures an
-assets-only Worker serving `dist/`. `html_handling` and `not_found_handling` there must
-stay consistent with `trailingSlash` and `build.format` in `astro.config.mjs`. Response
-headers are in `public/_headers`. Pushes to `main` deploy through
-`.github/workflows/deploy.yml`; that workflow needs `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` as repository secrets.
+`npm run deploy` builds and runs `wrangler deploy`. `wrangler.jsonc` serves `dist/` as
+static assets and runs `worker/index.ts` for `/api/*` (the contact form). Pages stay
+`output: 'static'`; do not add an Astro server route for this. `html_handling` and
+`not_found_handling` must stay consistent with `trailingSlash` and `build.format` in
+`astro.config.mjs`. Response headers are in `public/_headers`. Pushes to `main` deploy
+through `.github/workflows/deploy.yml`; that workflow needs `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` as repository secrets. Email sending also needs the one-time
+Email Service and destination setup described on the contact-form pull request.

@@ -2,7 +2,7 @@
  * Two hand-placed planes. The server render selects king on the usage plane.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { EMBEDDED_TOKENS, type EmbeddingPlane, nearestTokens, tokenPosition } from '@/lib/viz/embeddings';
 
 const SIZE = 360;
@@ -14,7 +14,6 @@ function place(x: number, y: number): { x: number; y: number } {
 }
 
 export default function EmbeddingSpace() {
-  const titleId = useId();
   const [plane, setPlane] = useState<EmbeddingPlane>('usage');
   const [selected, setSelected] = useState('king');
   const neighbours = nearestTokens(selected, plane);
@@ -25,10 +24,7 @@ export default function EmbeddingSpace() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-labelledby={titleId} className="mx-auto w-full max-w-md">
-        <title id={titleId}>
-          {current.label} on the {plane} plane. Nearest: {neighbours.map((token) => token.label).join(', ')}.
-        </title>
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`${current.label} on the ${plane} plane. Nearest: ${neighbours.map((token) => token.label).join(', ')}.`} className="mx-auto w-full max-w-md">
         <line x1={24} x2={SIZE - 24} y1={CENTER} y2={CENTER} className="stroke-line" />
         <line x1={CENTER} x2={CENTER} y1={24} y2={SIZE - 24} className="stroke-line" />
         {EMBEDDED_TOKENS.map((token) => {

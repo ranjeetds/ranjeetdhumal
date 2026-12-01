@@ -1,33 +1,67 @@
 ---
 /**
- * A recommended order. Live steps are links. Planned steps are labelled and are not links.
+ * Numbered sequence of studio figures. A group label sits above the first step
+ * of each group. URLs stay `/studio/path/*`; the visible name is Sequence.
  */
-import type { ResolvedStep } from '@/data/studio';
+import Difficulty from '@/components/studio/Difficulty.astro';
+
+export interface SequenceStep {
+  id: string;
+  title: string;
+  subtitle: string;
+  href?: string;
+  minutes?: number;
+  difficulty?: 'Foundational' | 'Intermediate' | 'Advanced';
+  from?: string;
+  groupTitle?: string;
+  groupLede?: string;
+}
 
 interface Props {
-  steps: readonly ResolvedStep[];
+  steps: SequenceStep[];
 }
 
 const { steps } = Astro.props;
 ---
 
-<ol class="border-b border-line">
+<ol class="relative space-y-4">
   {
     steps.map((step, index) => (
-      <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 border-t border-line py-4">
-        <span class="mono-label text-ink-faint">{String(index + 1).padStart(2, '0')}</span>
-        <div class="min-w-0">
+      <li class="relative pl-14">
+        <span aria-hidden="true" class:list={['absolute left-[1.0625rem] w-px bg-line', index === 0 ? 'top-4 bottom-0' : 'top-0 bottom-0']} />
+        {step.groupTitle && (
+          <div class="mb-3">
+            <p class="mono-label text-signal">{step.groupTitle}</p>
+            {step.groupLede && <p class="mt-1 max-w-xl text-sm text-ink-muted">{step.groupLede}</p>}
+          </div>
+        )}
+        <span
+          class:list={[
+            'num absolute top-4 left-0 grid size-9 place-items-center rounded-full border text-xs',
+            index === 0 ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong bg-canvas text-ink-muted',
+          ]}
+        >
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <div class:list={['rounded-lg border p-4', step.href ? 'border-line bg-surface' : 'border-dashed border-line']}>
           {step.href ? (
-            <a href={step.href} class="font-serif text-title text-ink hover:text-accent">
-              {step.title}
+            <a href={step.href} class="group block">
+              {step.from && <p class="mono-label text-ink-faint">Then, in {step.from}</p>}
+              <p class="font-serif text-xl text-ink group-hover:text-accent">{step.title}</p>
+              <p class="mt-1 text-sm leading-relaxed text-ink-muted">{step.subtitle}</p>
+              <p class="mt-3 flex flex-wrap items-center gap-3">
+                {step.difficulty && <Difficulty level={step.difficulty} />}
+                {step.minutes !== undefined && <span class="num mono-label text-ink-faint">{step.minutes} min</span>}
+              </p>
             </a>
           ) : (
-            <p class="font-serif text-title text-ink">
-              {step.title}
-              <span class="mono-label ml-2 text-ink-faint">Not built</span>
-            </p>
+            <div>
+              {step.from && <p class="mono-label text-ink-faint">Then, in {step.from}</p>}
+              <p class="font-serif text-xl text-ink">{step.title}</p>
+              <p class="mt-1 text-sm leading-relaxed text-ink-muted">{step.subtitle}</p>
+              <p class="mono-label mt-2 text-ink-faint">Not built</p>
+            </div>
           )}
-          <p class="mt-1 text-sm leading-relaxed text-ink-muted">{step.subtitle}</p>
         </div>
       </li>
     ))

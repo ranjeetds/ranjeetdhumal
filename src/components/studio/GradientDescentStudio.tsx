@@ -6,7 +6,7 @@
  * through refs. The path itself comes from `optimize` in `@/lib/viz/loss-surface`.
  */
 
-import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { contourLines, extent, sampleGrid, simplify, toPathData, type Point } from '@/lib/viz/contours';
 import {
   DOMAIN,
@@ -146,7 +146,6 @@ function readConfig(search: string): Config | undefined {
 }
 
 export default function GradientDescentStudio() {
-  const titleId = useId();
   const [config, setConfig] = useState<Config>(INITIAL);
   const [compared, setCompared] = useState<string[]>([]);
   const [seed, setSeed] = useState(1);
@@ -426,12 +425,11 @@ export default function GradientDescentStudio() {
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           role="img"
-          aria-labelledby={titleId}
+          aria-label="Loss surface with an optimization trace"
           onClick={onSurfaceClick}
           className="block cursor-crosshair touch-manipulation"
           style={plot && plot.width > 0 ? { width: plot.width, height: plot.height } : { width: '100%', height: 'auto' }}
         >
-          <title id={titleId}>Loss surface with an optimization trace</title>
           <g className="stroke-ink" fill="none" strokeWidth={1}>
             {contours.map((contour, index) => (
               <path key={index} d={contour.d} strokeOpacity={round(contour.opacity * 100) / 100} />

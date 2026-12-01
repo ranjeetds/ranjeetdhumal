@@ -3,7 +3,7 @@
  * which votes for class 0.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { NEIGHBOR_POINTS, nearest } from '@/lib/viz/neighbors';
 
 const SIZE = 360;
@@ -15,7 +15,6 @@ function format(value: number): string {
 }
 
 export default function Neighbors() {
-  const titleId = useId();
   const [x, setX] = useState(0);
   const [y, setY] = useState(0);
   const [k, setK] = useState(3);
@@ -26,10 +25,7 @@ export default function Neighbors() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-labelledby={titleId} className="mx-auto w-full max-w-md">
-        <title id={titleId}>
-          {vote.label === undefined ? 'The k neighbours tie' : `The vote is class ${vote.label}`}
-        </title>
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={vote.label === undefined ? 'The k neighbours tie' : `The vote is class ${vote.label}`} className="mx-auto w-full max-w-md">
         <line x1={24} x2={SIZE - 24} y1={CENTER} y2={CENTER} className="stroke-line" />
         <line x1={CENTER} x2={CENTER} y1={24} y2={SIZE - 24} className="stroke-line" />
         {NEIGHBOR_POINTS.map((neighbor, index) => {

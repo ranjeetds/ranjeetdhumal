@@ -3,7 +3,7 @@
  * applied to (1, 0.5). The columns of the matrix are where the basis arrows go.
  */
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import {
   DEFAULT_INPUT,
   MAP_PRESETS,
@@ -44,7 +44,6 @@ function circleImage(matrix: MapPreset['matrix']): string {
 }
 
 export default function LinearMap() {
-  const titleId = useId();
   const [preset, setPreset] = useState<MapPreset>(openingPreset);
   const [input, setInput] = useState<Vec>(DEFAULT_INPUT);
   const matrix = preset.matrix;
@@ -58,10 +57,7 @@ export default function LinearMap() {
 
   return (
     <div className="bg-surface">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={titleId} className="mx-auto w-full max-w-xl">
-        <title id={titleId}>
-          {preset.label}. Rank {rank(matrix)}. {formatPair(input)} goes to {formatPair(image)}. {fixedLineSentence(lines)}
-        </title>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`${preset.label}. Rank ${rank(matrix)}. ${formatPair(input)} goes to ${formatPair(image)}. ${fixedLineSentence(lines)}`} className="mx-auto w-full max-w-xl">
         <line x1={28} x2={WIDTH - 28} y1={CENTER.y} y2={CENTER.y} className="stroke-line" />
         <line x1={CENTER.x} x2={CENTER.x} y1={24} y2={HEIGHT - 24} className="stroke-line" />
         <circle cx={CENTER.x} cy={CENTER.y} r={SCALE} className="fill-none stroke-line" />

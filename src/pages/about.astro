@@ -1,9 +1,10 @@
 ---
 import Button from '@/components/ui/Button.astro';
-import Section from '@/components/ui/Section.astro';
-import { site } from '@/config/site';
-import PageLayout from '@/layouts/PageLayout.astro';
+import { getSection, site } from '@/config/site';
+import { breadcrumbSchema } from '@/lib/seo';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 
+const section = getSection('about');
 const colophon = [
   { term: 'Framework', detail: 'Astro, built to static HTML' },
   { term: 'Content', detail: 'Markdown and MDX' },
@@ -11,58 +12,87 @@ const colophon = [
   { term: 'Typefaces', detail: 'Newsreader, Instrument Sans and JetBrains Mono' },
   { term: 'Hosting', detail: 'Cloudflare' },
 ];
+
+const display = (href: string) => href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
 
-<PageLayout section="about">
-  <Section id="author" label="Author" title={site.name}>
-    <div class="grid items-start gap-10 lg:grid-cols-[11rem_1fr]">
-      <img
-        src="/portrait.jpg"
-        alt="Ranjeet Dhumal"
-        width="768"
-        height="1024"
-        class="aspect-[4/5] w-40 border border-line object-cover object-[center_18%] lg:w-full"
-      />
-      <div class="max-w-2xl space-y-5 text-lede text-ink-muted">
-      <p>
-        {site.name} is a {site.role} at {site.employer} in {site.location}. He works on document
-        understanding for Basecone, a product used in the Netherlands and Belgium: splitting,
-        reading and checking the invoices and receipts that pass through it.
-      </p>
-      <p>
-        He trained as a physicist. A BSc at Fergusson College was followed by an MSc in quantum
-        mechanics at Savitribai Phule Pune University, and by research in computational physics at
-        the university’s Center for Modeling and Simulation. The work since has been applied
-        machine learning: industrial sound at Asquared IoT, published as{' '}
-        <a href="https://patents.google.com/patent/WO2019097412A1/en" class="link-underline text-ink hover:text-accent">
-          WO2019097412A1
-        </a>
-        , telematics at KPIT, language and
-        platform models at Exadatum and Fractal, and client systems at Accenture.
-      </p>
-      <p>
-        He has taught physics to grades 11 and 12, and has served as visiting faculty and as a
-        member of the Board of Studies at MIT-WPU for its Big Data and AI programmes. This
-        notebook is where those ideas are written down so they can be seen, not only used.
-      </p>
+<BaseLayout
+  title={section.title}
+  description={section.description}
+  structuredData={[breadcrumbSchema([{ name: section.title, path: section.href }])]}
+>
+  <article class="mx-auto max-w-page px-gutter py-12">
+    <header class="max-w-3xl">
+      <p class="mono-label text-ink-faint">Author</p>
+      <h1 class="mt-3 font-serif text-display text-ink">{site.name}</h1>
+      <p class="mt-4 text-lede text-ink-muted">{site.role} at {site.employer}, {site.location}.</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <Button href="/resume" arrow>Résumé</Button>
+        <Button href={`mailto:${site.email}`} variant="secondary">Email</Button>
+      </div>
+    </header>
+
+    <div class="mt-12 grid items-start gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <img
+          src="/portrait.jpg"
+          alt={site.name}
+          width="768"
+          height="1024"
+          class="aspect-[4/5] w-full max-w-xs rounded-lg border border-line object-cover object-[center_18%]"
+        />
+        <ul class="mt-6 divide-y divide-line border-y border-line text-sm">
+          <li class="flex justify-between gap-4 py-3">
+            <span class="mono-label text-ink-faint">Email</span>
+            <a href={`mailto:${site.email}`} class="text-ink hover:text-accent">{site.email}</a>
+          </li>
+          {
+            site.socials.map((social) => (
+              <li class="flex justify-between gap-4 py-3">
+                <span class="mono-label text-ink-faint">{social.label}</span>
+                <a href={social.href} class="text-ink hover:text-accent" rel="me noopener" target="_blank">
+                  {display(social.href)}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="max-w-2xl space-y-5 text-lede text-ink-muted lg:col-span-8">
+        <p>
+          {site.name} is a {site.role} at {site.employer} in {site.location}. He works on document
+          understanding for Basecone, a product used in the Netherlands and Belgium: splitting,
+          reading and checking the invoices and receipts that pass through it.
+        </p>
+        <p>
+          He trained as a physicist. A BSc at Fergusson College was followed by an MSc in quantum
+          mechanics at Savitribai Phule Pune University, and by research in computational physics at
+          the university’s Center for Modeling and Simulation. The work since has been applied
+          machine learning: industrial sound at Asquared IoT, published as{' '}
+          <a href="https://patents.google.com/patent/WO2019097412A1/en" class="text-ink underline decoration-accent underline-offset-4 hover:text-accent">
+            WO2019097412A1
+          </a>
+          , telematics at KPIT, language and
+          platform models at Exadatum and Fractal, and client systems at Accenture.
+        </p>
+        <p>
+          He has taught physics to grades 11 and 12, and has served as visiting faculty and as a
+          member of the Board of Studies at MIT-WPU for its Big Data and AI programmes. This
+          notebook is where those ideas are written down so they can be seen, not only used.
+        </p>
+        <h2 class="pt-4 font-serif text-title text-ink">How this site is made.</h2>
+        <dl class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          {
+            colophon.map((item) => (
+              <div>
+                <dt class="mono-label text-ink-faint">{item.term}</dt>
+                <dd class="mt-1 text-sm text-ink">{item.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
       </div>
     </div>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <Button href="/resume" variant="secondary" arrow>Résumé</Button>
-      <Button href={`mailto:${site.email}`} variant="secondary">{site.email}</Button>
-    </div>
-  </Section>
-
-  <Section id="colophon" label="Colophon" title="How this site is made.">
-    <ul class="grid gap-px border border-line bg-line sm:grid-cols-2">
-      {
-        colophon.map((item) => (
-          <li class="bg-canvas p-6">
-            <p class="mono-label text-ink-faint">{item.term}</p>
-            <p class="mt-3 font-serif text-title text-ink">{item.detail}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </Section>
-</PageLayout>
+  </article>
+</BaseLayout>

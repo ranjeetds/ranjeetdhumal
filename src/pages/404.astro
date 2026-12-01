@@ -1,6 +1,36 @@
 ---
+/**
+ * Unknown addresses. The search field goes to /search; the suggestions are real
+ * sections, including the primary path when one is published.
+ */
 import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getSection } from '@/config/site';
+import { getShellData } from '@/lib/shell';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const shell = await getShellData();
+const primary = shell.primary;
+const picks = [
+  ...(primary
+    ? [{ title: primary.data.title, meta: 'Primary path', href: `/learning-paths/${primary.id}` }]
+    : []),
+  {
+    title: getSection('knowledge').title,
+    meta: `${shell.counts.knowledge} notes`,
+    href: '/knowledge',
+  },
+  {
+    title: getSection('studio').title,
+    meta: `${shell.counts.studio} live figures`,
+    href: '/studio',
+  },
+  {
+    title: getSection('guides').title,
+    meta: `${shell.counts.guides} guides`,
+    href: '/guides',
+  },
+];
 ---
 
 <BaseLayout title="Page not found" description="This page does not exist." noindex>
@@ -10,21 +40,55 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       class="absolute inset-0 -z-10 bg-dotgrid opacity-50 [mask-image:radial-gradient(ellipse_60%_100%_at_85%_0%,black,transparent)]"
     >
     </div>
-    <div class="mx-auto max-w-page px-gutter py-24 lg:py-36">
-      <p class="rise mono-label flex items-center gap-3 text-ink-faint" style="--i:0">
-        <span class="text-accent">404</span>
-        <span class="h-px w-6 bg-line-strong" aria-hidden="true"></span>
-        <span>Not found</span>
-      </p>
-      <h1 class="rise mt-6 max-w-3xl font-serif text-display text-ink" style="--i:1">
-        This page is off the map.
-      </h1>
-      <p class="rise mt-7 max-w-xl text-lede text-ink-muted" style="--i:2">
-        The address may have changed, or the note may not be published yet.
-      </p>
-      <div class="rise mt-9 flex flex-wrap gap-3" style="--i:3">
-        <Button href="/" arrow>Back to the start</Button>
-        <Button href="/knowledge" variant="secondary">Knowledge hub</Button>
+    <div class="mx-auto grid max-w-page gap-12 px-gutter py-16 lg:grid-cols-12 lg:py-24">
+      <div class="lg:col-span-6">
+        <p class="rise mono-label flex items-center gap-3 text-ink-faint" style="--i:0">
+          <span class="text-accent">404</span>
+          <span class="h-px w-6 bg-line-strong" aria-hidden="true"></span>
+          <span>Not found</span>
+        </p>
+        <h1 class="rise mt-6 max-w-3xl font-serif text-display text-ink" style="--i:1">
+          This page is off the map.
+        </h1>
+        <p class="rise mt-6 max-w-xl text-lede text-ink-muted" style="--i:2">
+          The address may have changed, or the note may not be published yet.
+        </p>
+        <form action="/search" method="get" role="search" class="rise mt-8 max-w-md" style="--i:3">
+          <label for="missing-q" class="sr-only">Search for the page you wanted</label>
+          <div class="flex h-12 items-center gap-3 rounded-md border border-line-strong bg-surface px-4">
+            <Icon name="search" class="size-4 text-ink-faint" />
+            <input
+              id="missing-q"
+              name="q"
+              type="search"
+              placeholder="Search for the page you wanted"
+              class="h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-faint"
+            />
+            <button type="submit" class="text-sm font-medium text-ink hover:text-accent">Search</button>
+          </div>
+        </form>
+        <div class="rise mt-5 flex flex-wrap gap-3" style="--i:4">
+          <Button href="/" arrow>Back to the start</Button>
+          <Button href="/knowledge" variant="secondary">Knowledge hub</Button>
+        </div>
+      </div>
+      <div class="lg:col-span-5 lg:col-start-8 lg:self-end">
+        <p class="mono-label text-ink-faint">Or pick up from here</p>
+        <ul class="mt-3 divide-y divide-line border-y border-line">
+          {
+            picks.map((pick) => (
+              <li>
+                <a href={pick.href} class="group flex items-center justify-between gap-4 py-3.5">
+                  <span>
+                    <span class="block font-serif text-xl text-ink group-hover:text-accent">{pick.title}</span>
+                    <span class="mono-label text-ink-faint">{pick.meta}</span>
+                  </span>
+                  <Icon name="arrow-right" class="size-4 text-ink-faint group-hover:text-accent" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
   </section>

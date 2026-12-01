@@ -1,0 +1,31 @@
+---
+/**
+ * Links into `/studio/path/*`. The studio index passes every path; a lesson
+ * passes only the paths whose steps include that figure.
+ */
+import type { StudioPath } from '@/data/studio';
+
+interface Props {
+  paths: readonly StudioPath[];
+}
+
+const { paths } = Astro.props;
+---
+
+<nav aria-label="Studio paths" class="flex items-center gap-3 overflow-x-auto border-b border-line px-gutter py-2">
+  <p class="mono-label shrink-0 text-ink-faint">Sequences</p>
+  <ul class="flex gap-2">
+    {
+      paths.map((path) => (
+        <li class="shrink-0">
+          <a
+            href={`/studio/path/${path.id}`}
+            class="inline-flex h-8 items-center rounded-full border border-line px-3 text-sm text-ink-muted hover:border-line-strong hover:text-ink"
+          >
+            {path.title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

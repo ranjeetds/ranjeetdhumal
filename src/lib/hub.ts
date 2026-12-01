@@ -416,7 +416,7 @@ function toPath(path: Path, byKey: Map<string, HubItem>): HubPath {
     level: path.data.level,
     primary: path.data.primary,
     outcome: path.data.outcome,
-    href: `/learning-paths#${path.id}`,
+    href: `/learning-paths/${path.id}`,
     steps: path.data.modules.map((module, index) => ({
       n: index + 1,
       title: module.title,

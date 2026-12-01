@@ -1,48 +1,84 @@
 ---
-import PageHeader from '@/components/ui/PageHeader.astro';
+/**
+ * Search stays short until there is a query or a tag. Results are grouped,
+ * and tag chips set `?tag=`.
+ */
+import { getSection } from '@/config/site';
+import { getPublishedPaths } from '@/lib/content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
-const query = Astro.url.searchParams.get('q') ?? '';
+const primary = (await getPublishedPaths()).find((path) => path.data.primary);
+const studio = getSection('studio');
+const knowledge = getSection('knowledge');
+const guides = getSection('guides');
 ---
 
 <BaseLayout title="Search" description="Search guides, lessons, domains, paths, figures, videos, projects, and research.">
-  <PageHeader eyebrow="Search" title="Search the notebook.">
-    <form action="/search" method="get" role="search" class="rise mt-8 max-w-xl" style="--i:3">
-      <label for="q" class="mono-label text-ink-faint">Query</label>
-      <div class="mt-2 flex gap-2">
-        <input
-          id="q"
-          name="q"
-          type="search"
-          value={query}
-          placeholder="Mean, attention, agent"
-          class="h-11 min-w-0 flex-1 border border-line-strong bg-canvas px-3 text-ink outline-none focus:border-ink"
-        />
-        <button type="submit" class="h-11 bg-ink px-4 text-sm font-medium text-canvas hover:bg-accent hover:text-accent-ink">
-          Search
-        </button>
-      </div>
+  <div class="mx-auto max-w-page px-gutter pt-8 pb-16">
+    <h1 class="font-serif text-headline text-ink">Search</h1>
+    <form action="/search" method="get" role="search" class="mt-4 max-w-2xl">
+      <label for="q" class="sr-only">Search the notebook</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value=""
+        placeholder="Search notes, guides, figures, paths"
+        class="h-14 w-full border border-line-strong bg-surface px-4 text-base text-ink outline-none placeholder:text-ink-faint focus:border-ink"
+      />
     </form>
-    <p class="rise mt-3 text-sm text-ink-faint" style="--i:4">From any page, ⌘K or Ctrl K opens this search.</p>
-  </PageHeader>
+    <p id="search-status" class="mono-label mt-3 text-ink-faint" aria-live="polite">Type to search, or pick a tag.</p>
 
-  <div class="mx-auto max-w-page px-gutter pb-section">
-    <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by kind">
-      {
-        ['all', 'guide', 'lesson', 'domain', 'path', 'path-step', 'field-map', 'figure', 'video', 'project', 'research'].map((kind) => (
-          <button
-            type="button"
-            data-kind={kind}
-            aria-pressed={kind === 'all' ? 'true' : 'false'}
-            class="mono-label rounded-sm px-3 py-2 text-ink-muted hover:bg-raised hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink"
-          >
-            {kind}
-          </button>
-        ))
-      }
+    <div id="search-empty" class="mt-8">
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {
+          primary && (
+            <li>
+              <a href={`/learning-paths/${primary.id}`} class="block rounded-lg border border-accent/40 bg-accent/6 p-4">
+                <span class="mono-label text-accent">Start the path</span>
+                <span class="mt-1 block font-serif text-xl text-ink">{primary.data.title}</span>
+              </a>
+            </li>
+          )
+        }
+        <li>
+          <a href="/studio/gradient-descent" class="block rounded-lg border border-line p-4 hover:border-line-strong">
+            <span class="mono-label text-ink-faint">Open a figure</span>
+            <span class="mt-1 block font-serif text-xl text-ink">{studio.title}</span>
+          </a>
+        </li>
+        <li>
+          <a href="/knowledge" class="block rounded-lg border border-line p-4 hover:border-line-strong">
+            <span class="mono-label text-ink-faint">Read a field</span>
+            <span class="mt-1 block font-serif text-xl text-ink">{knowledge.title}</span>
+          </a>
+        </li>
+        <li>
+          <a href="/guides" class="block rounded-lg border border-line p-4 hover:border-line-strong">
+            <span class="mono-label text-ink-faint">Use a guide</span>
+            <span class="mt-1 block font-serif text-xl text-ink">{guides.title}</span>
+          </a>
+        </li>
+      </ul>
+      <p class="mt-6 text-sm text-ink-muted">
+        Try
+        <a class="text-ink hover:text-accent" href="/search?q=gradient">gradient</a>,
+        <a class="text-ink hover:text-accent" href="/search?q=attention">attention</a>
+        or
+        <a class="text-ink hover:text-accent" href="/search?q=agent">agent</a>.
+      </p>
+      <div id="search-tags-empty" class="mt-6 flex gap-2 overflow-x-auto"></div>
     </div>
-    <p id="search-status" class="mono-label mt-6 text-ink-faint" aria-live="polite"></p>
-    <ul id="search-results" class="mt-4 grid gap-px border border-line bg-line sm:grid-cols-2"></ul>
+
+    <div id="search-tools" hidden class="mt-8 grid gap-8 lg:grid-cols-12">
+      <aside class="lg:col-span-3">
+        <p class="mono-label text-ink-faint">Type</p>
+        <div id="search-kinds" class="mt-2 flex flex-col gap-1" role="group" aria-label="Filter by type"></div>
+        <p class="mono-label mt-6 text-ink-faint">Tags</p>
+        <div id="search-tags" class="mt-2 flex gap-1.5 overflow-x-auto lg:flex-wrap"></div>
+      </aside>
+      <div id="search-results" class="lg:col-span-9"></div>
+    </div>
   </div>
 </BaseLayout>
 
@@ -55,110 +91,220 @@ const query = Astro.url.searchParams.get('q') ?? '';
     description: string;
     kind: string;
     available: boolean;
+    tags?: string[];
+    group?: string;
+    minutes?: number;
+    level?: string;
   }
 
+  const GROUP: Record<string, string> = {
+    lesson: 'Notes',
+    'field-map': 'Notes',
+    guide: 'Guides',
+    figure: 'Studio figures',
+    path: 'Paths',
+    'path-step': 'Paths',
+    domain: 'Domains',
+    project: 'Projects',
+    research: 'Research',
+    video: 'Videos',
+  };
+  const ORDER = ['Notes', 'Guides', 'Studio figures', 'Paths', 'Domains', 'Projects', 'Research', 'Videos'];
+
   const input = document.querySelector<HTMLInputElement>('#q');
-  const list = document.querySelector<HTMLUListElement>('#search-results');
-  const status = document.querySelector<HTMLParagraphElement>('#search-status');
-  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+  const status = document.querySelector<HTMLElement>('#search-status');
+  const empty = document.querySelector<HTMLElement>('#search-empty');
+  const tools = document.querySelector<HTMLElement>('#search-tools');
+  const kinds = document.querySelector<HTMLElement>('#search-kinds');
+  const tagsBox = document.querySelector<HTMLElement>('#search-tags');
+  const tagsEmpty = document.querySelector<HTMLElement>('#search-tags-empty');
+  const results = document.querySelector<HTMLElement>('#search-results');
+  const params = new URLSearchParams(window.location.search);
   let records: RecordItem[] = [];
   let kind = 'all';
-  let active = 0;
-
-  const render = () => {
-    if (!input || !list || !status) return;
-    const terms = foldSearch(input.value).split(/\s+/).filter(Boolean);
-    const matched = records.filter((record) => {
-      if (kind !== 'all' && record.kind !== kind) return false;
-      const haystack = foldSearch(`${record.title} ${record.description} ${record.kind}`);
-      return terms.every((term) => haystack.includes(term));
-    });
-    active = 0;
-    list.replaceChildren();
-    status.textContent =
-      terms.length === 0 && kind === 'all'
-        ? `${records.length} entries. Type to narrow them.`
-        : `${matched.length} ${matched.length === 1 ? 'match' : 'matches'}.`;
-
-    for (const [index, record] of matched.entries()) {
-      const item = document.createElement('li');
-      item.className = 'bg-canvas';
-      const link = document.createElement('a');
-      link.href = record.href;
-      link.className = 'group block h-full p-6 outline-none';
-      link.dataset.index = String(index);
-      const meta = document.createElement('span');
-      meta.className = 'mono-label block text-ink-faint';
-      meta.textContent = record.available ? record.kind : `${record.kind} · not available yet`;
-      const title = document.createElement('span');
-      title.className = 'mt-3 block font-serif text-title text-ink';
-      title.textContent = record.title;
-      const description = document.createElement('span');
-      description.className = 'mt-3 block text-sm leading-relaxed text-ink-muted';
-      description.textContent = record.description;
-      link.append(meta, title, description);
-      item.append(link);
-      list.append(item);
-    }
-    markActive();
-  };
-
-  const markActive = () => {
-    const links = [...(list?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
-    for (const [index, link] of links.entries()) {
-      if (index === active) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-      link.classList.toggle('bg-surface', index === active);
-    }
-  };
-
-  filters.forEach((button) => {
-    button.addEventListener('click', () => {
-      kind = button.dataset.kind ?? 'all';
-      for (const candidate of filters) {
-        candidate.setAttribute('aria-pressed', candidate === button ? 'true' : 'false');
-      }
-      render();
-    });
-  });
-
-  input?.addEventListener('input', render);
-  input?.addEventListener('keydown', (event) => {
-    const links = [...(list?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
-    if (links.length === 0) return;
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      active = (active + 1) % links.length;
-      markActive();
-      links[active]?.focus();
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      active = (active - 1 + links.length) % links.length;
-      markActive();
-      links[active]?.focus();
-    }
-  });
-
-  const fromUrl = new URLSearchParams(window.location.search).get('q');
-  if (input && fromUrl) input.value = fromUrl;
+  let tag = params.get('tag');
+  let expanded = new Set<string>();
 
   const isRecord = (value: unknown): value is RecordItem => {
     if (typeof value !== 'object' || value === null) return false;
-    const title = Reflect.get(value, 'title');
-    const href = Reflect.get(value, 'href');
-    const description = Reflect.get(value, 'description');
-    const kind = Reflect.get(value, 'kind');
-    const available = Reflect.get(value, 'available');
-    return (
-      typeof title === 'string' &&
-      typeof href === 'string' &&
-      typeof description === 'string' &&
-      typeof kind === 'string' &&
-      typeof available === 'boolean'
-    );
+    return typeof Reflect.get(value, 'title') === 'string' && typeof Reflect.get(value, 'href') === 'string';
+  };
+
+  const groupOf = (record: RecordItem) => record.group || GROUP[record.kind] || record.kind;
+
+  const highlight = (text: string, terms: string[]) => {
+    const fragment = document.createDocumentFragment();
+    if (terms.length === 0) {
+      fragment.append(text);
+      return fragment;
+    }
+    const folded = foldSearch(text);
+    const ranges: { start: number; end: number }[] = [];
+    for (const term of terms) {
+      let from = 0;
+      while (from < folded.length) {
+        const at = folded.indexOf(term, from);
+        if (at < 0) break;
+        ranges.push({ start: at, end: at + term.length });
+        from = at + term.length;
+      }
+    }
+    ranges.sort((a, b) => a.start - b.start);
+    let cursor = 0;
+    for (const range of ranges) {
+      if (range.start < cursor) continue;
+      fragment.append(text.slice(cursor, range.start));
+      const mark = document.createElement('mark');
+      mark.className = 'rounded-xs bg-accent/20 px-0.5 text-ink';
+      mark.textContent = text.slice(range.start, range.end);
+      fragment.append(mark);
+      cursor = range.end;
+    }
+    fragment.append(text.slice(cursor));
+    return fragment;
+  };
+
+  const render = () => {
+    if (!input || !status || !results || !kinds || !tagsBox) return;
+    const terms = foldSearch(input.value).split(/\s+/).filter((term) => term.length > 1);
+    const browsing = terms.length === 0 && !tag;
+    if (empty) empty.hidden = !browsing;
+    if (tools) tools.hidden = browsing;
+    if (browsing) {
+      status.textContent = `${records.length} pages indexed. Type to search, or pick a tag.`;
+      results.replaceChildren();
+      return;
+    }
+    const matched = records
+      .map((record) => {
+        if (tag && !(record.tags ?? []).includes(tag)) return null;
+        if (kind !== 'all' && groupOf(record) !== kind) return null;
+        if (terms.length === 0) return { record, score: 1 };
+        const title = foldSearch(record.title);
+        const description = foldSearch(record.description);
+        const tags = foldSearch((record.tags ?? []).join(' '));
+        let score = 0;
+        for (const term of terms) {
+          const hit = (title.includes(term) ? 4 : 0) + (tags.includes(term) ? 2 : 0) + (description.includes(term) ? 1 : 0);
+          if (!hit) return null;
+          score += hit;
+        }
+        return { record, score };
+      })
+      .filter((item): item is { record: RecordItem; score: number } => item !== null)
+      .sort((a, b) => b.score - a.score)
+      .map((item) => item.record);
+
+    status.textContent = tag
+      ? `${matched.length} results${input.value ? ` for “${input.value}”` : ''} tagged #${tag}`
+      : `${matched.length} results for “${input.value}”`;
+
+    kinds.replaceChildren();
+    const counts = new Map<string, number>();
+    for (const record of matched) counts.set(groupOf(record), (counts.get(groupOf(record)) ?? 0) + 1);
+    const kindButton = (id: string, label: string, count: number) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'flex items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink-muted hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink';
+      button.setAttribute('aria-pressed', kind === id ? 'true' : 'false');
+      button.textContent = `${label}  ${count}`;
+      button.addEventListener('click', () => {
+        kind = id;
+        render();
+      });
+      kinds.append(button);
+    };
+    kindButton('all', 'All', matched.length);
+    for (const name of ORDER) {
+      const count = counts.get(name) ?? 0;
+      if (count > 0) kindButton(name, name, count);
+    }
+
+    const tagCounts = new Map<string, number>();
+    for (const record of records) {
+      for (const item of record.tags ?? []) tagCounts.set(item, (tagCounts.get(item) ?? 0) + 1);
+    }
+    const paintTags = (host: HTMLElement) => {
+      host.replaceChildren();
+      const ranked = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 24);
+      for (const [name, count] of ranked) {
+        const link = document.createElement('a');
+        link.href = `/search?tag=${encodeURIComponent(name)}${input.value ? `&q=${encodeURIComponent(input.value)}` : ''}`;
+        link.className = 'shrink-0 rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink';
+        if (name === tag) link.setAttribute('aria-current', 'true');
+        link.textContent = `#${name} ${count}`;
+        host.append(link);
+      }
+    };
+    paintTags(tagsBox);
+    if (tagsEmpty) paintTags(tagsEmpty);
+
+    results.replaceChildren();
+    if (matched.length === 0) {
+      const none = document.createElement('p');
+      none.className = 'rounded-lg border border-dashed border-line px-4 py-8 text-center text-sm text-ink-muted';
+      none.textContent = 'Nothing matches. Try a shorter query, or clear the tag.';
+      results.append(none);
+      return;
+    }
+    for (const name of ORDER) {
+      const group = matched.filter((record) => groupOf(record) === name);
+      if (group.length === 0) continue;
+      const section = document.createElement('section');
+      section.className = 'mb-8';
+      const heading = document.createElement('h2');
+      heading.className = 'mono-label text-ink-faint';
+      heading.textContent = name;
+      section.append(heading);
+      const list = document.createElement('ul');
+      list.className = 'mt-2 divide-y divide-line border-y border-line';
+      const shown = expanded.has(name) ? group : group.slice(0, 4);
+      for (const record of shown) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = record.href;
+        link.className = 'block py-3 outline-none';
+        const title = document.createElement('span');
+        title.className = 'block font-serif text-xl text-ink';
+        title.append(highlight(record.title, terms));
+        const description = document.createElement('span');
+        description.className = 'mt-1 line-clamp-2 block text-sm text-ink-muted';
+        description.append(highlight(record.description, terms));
+        const meta = document.createElement('span');
+        meta.className = 'mono-label mt-1 block text-ink-faint';
+        meta.textContent = [record.level, record.minutes ? `${record.minutes} min` : '', record.available ? '' : 'Planned']
+          .filter(Boolean)
+          .join(' · ');
+        link.append(title, description, meta);
+        item.append(link);
+        list.append(item);
+      }
+      section.append(list);
+      if (group.length > 4 && !expanded.has(name)) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'mt-2 text-sm text-ink-muted hover:text-ink';
+        more.textContent = `Show all ${group.length} ${name.toLowerCase()}`;
+        more.addEventListener('click', () => {
+          expanded.add(name);
+          render();
+        });
+        section.append(more);
+      }
+      results.append(section);
+    }
   };
 
   const payload: unknown = await (await fetch('/search.json')).json();
   records = Array.isArray(payload) ? payload.filter(isRecord) : [];
+  if (input && params.get('q')) input.value = params.get('q') ?? '';
   render();
+  input?.addEventListener('input', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('q', input.value);
+    if (tag) url.searchParams.set('tag', tag);
+    else url.searchParams.delete('tag');
+    history.replaceState(null, '', url);
+    render();
+  });
 </script>

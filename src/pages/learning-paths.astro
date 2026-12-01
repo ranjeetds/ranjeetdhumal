@@ -1,27 +1,136 @@
 ---
-import CardGrid from '@/components/ui/CardGrid.astro';
-import PathList from '@/components/content/PathList.astro';
-import Section from '@/components/ui/Section.astro';
+import Button from '@/components/ui/Button.astro';
+import IndexHeader from '@/components/ui/IndexHeader.astro';
+import { getSection, sectionIndex } from '@/config/site';
 import { journeys } from '@/data/journeys';
-import PageLayout from '@/layouts/PageLayout.astro';
 import { getPublishedPaths } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/seo';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 
+const section = getSection('learning-paths');
 const paths = await getPublishedPaths();
+const primary = paths.find((path) => path.data.primary);
+const branches = paths.filter((path) => path !== primary);
+const openJourneys = journeys.filter((journey) => journey.status === 'open');
+const mappedJourneys = journeys.filter((journey) => journey.status === 'domain');
+const ids = paths.map((path) => path.id).join(',');
+
+const levelLabel = {
+  foundational: 'Foundational',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+} as const;
 ---
 
-<PageLayout section="learning-paths">
-  <Section id="catalogue" label="Catalogue" title="Journeys.">
-    <CardGrid
-      items={journeys.map((journey) => ({
-        href: journey.href,
-        label: journey.status === 'open' ? 'Open' : 'Map only',
-        title: journey.title,
-        description: journey.audience,
-      }))}
-    />
-  </Section>
+<BaseLayout
+  title={section.title}
+  description={section.description}
+  structuredData={[breadcrumbSchema([{ name: section.title, path: section.href }])]}
+>
+  <IndexHeader index={sectionIndex('learning-paths')} title={section.title} lede={section.description}>
+    <p slot="stats" class="mono-label text-ink-faint">
+      <span class="num text-ink">{paths.length}</span> paths · <span class="num text-ink">{journeys.length}</span> journeys
+    </p>
+  </IndexHeader>
 
-  <Section id="paths" label="Paths" title="The path, and the branches.">
-    <PathList paths={paths} />
-  </Section>
-</PageLayout>
+  <div class="mx-auto max-w-page px-gutter py-12" data-path-index data-path-ids={ids}>
+    {
+      primary && (
+        <section id={primary.id} class="rounded-xl border border-accent/40 bg-accent/6 p-6 sm:p-8">
+          <p class="mono-label text-accent">
+            {levelLabel[primary.data.level]} · {primary.data.modules.length} chapters
+          </p>
+          <h2 class="mt-3 font-serif text-[clamp(1.75rem,1.4rem+1.3vw,2.5rem)] leading-tight text-ink">{primary.data.title}</h2>
+          <p class="mt-3 max-w-2xl text-ink-muted">{primary.data.description}</p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <Button href={`/learning-paths/${primary.id}`} arrow>Open the path</Button>
+            {primary.data.modules[0]?.article && (
+              <Button href={primary.data.modules[0].article} variant="secondary">
+                Start: {primary.data.modules[0].title}
+              </Button>
+            )}
+          </div>
+          <ol class="mt-8 grid gap-2 sm:grid-cols-2">
+            {primary.data.modules.map((module, index) => (
+              <li>
+                <a href={module.article ?? `/learning-paths/${primary.id}#ch-${index + 1}`} class="flex gap-3 rounded-md px-2 py-2 hover:bg-canvas/70">
+                  <span class="num text-xs text-accent">{String(index + 1).padStart(2, '0')}</span>
+                  <span class="text-sm text-ink">{module.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    <section class="mt-14" aria-labelledby="branches">
+      <h2 id="branches" class="font-serif text-[clamp(1.75rem,1.4rem+1.3vw,2.5rem)] text-ink">Branches.</h2>
+      <ul class="mt-6 grid gap-3 lg:grid-cols-3">
+        {
+          branches.map((path) => (
+            <li id={path.id}>
+              <a href={`/learning-paths/${path.id}`} class="group flex h-full flex-col rounded-lg border border-line p-5 hover:border-line-strong">
+                <p class="mono-label text-ink-faint">
+                  {levelLabel[path.data.level]} · {path.data.modules.length} chapters
+                </p>
+                <p class="mt-2 font-serif text-xl text-ink group-hover:text-accent">{path.data.title}</p>
+                <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-muted">{path.data.description}</p>
+                <ol class="mt-4 space-y-1 text-sm text-ink-faint">
+                  {path.data.modules.slice(0, 3).map((module) => (
+                    <li>{module.title}</li>
+                  ))}
+                </ol>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="mt-14" aria-labelledby="journeys">
+      <h2 id="journeys" class="font-serif text-[clamp(1.75rem,1.4rem+1.3vw,2.5rem)] text-ink">Journeys.</h2>
+      <div class="mt-6 grid gap-8 lg:grid-cols-2">
+        <div>
+          <h3 class="mono-label text-ok">Open</h3>
+          <ul class="mt-3 divide-y divide-line border-y border-line">
+            {openJourneys.map((journey) => (
+              <li>
+                <a href={journey.href} class="group flex items-center justify-between gap-4 py-3">
+                  <span>
+                    <span class="block text-ink group-hover:text-accent">{journey.title}</span>
+                    <span class="mt-1 block text-sm text-ink-muted">{journey.audience}</span>
+                  </span>
+                  <span aria-hidden="true" class="text-ink-faint">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 class="mono-label text-ink-faint">Map only</h3>
+          <ul class="mt-3 divide-y divide-line border-y border-line">
+            {mappedJourneys.map((journey) => (
+              <li>
+                <a href={journey.href} class="group flex items-center justify-between gap-4 py-3">
+                  <span>
+                    <span class="block text-ink group-hover:text-accent">{journey.title}</span>
+                    <span class="mt-1 block text-sm text-ink-muted">{journey.audience}</span>
+                  </span>
+                  <span aria-hidden="true" class="text-ink-faint">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector('[data-path-index]');
+  const ids = new Set((root?.getAttribute('data-path-ids') ?? '').split(',').filter(Boolean));
+  const hash = window.location.hash.replace('#', '');
+  if (hash && ids.has(hash)) window.location.replace(`/learning-paths/${hash}`);
+</script>

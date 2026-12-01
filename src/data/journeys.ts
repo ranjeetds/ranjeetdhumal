@@ -14,7 +14,7 @@ export const journeys = [
   {
     title: 'From data to intelligence',
     audience: 'The journey to follow first, from a sample to an agent.',
-    href: '/learning-paths#from-data-to-intelligence',
+    href: '/learning-paths/from-data-to-intelligence',
     status: 'open',
   },
   {
@@ -26,19 +26,19 @@ export const journeys = [
   {
     title: 'Mathematics for machine learning',
     audience: 'Readers who want a symbol to name an object.',
-    href: '/learning-paths#mathematics-for-ai',
+    href: '/learning-paths/mathematics-for-ai',
     status: 'open',
   },
   {
     title: 'Machine learning foundations',
     audience: 'A task as inputs, a family of functions, and a loss.',
-    href: '/learning-paths#foundations-of-machine-learning',
+    href: '/learning-paths/foundations-of-machine-learning',
     status: 'open',
   },
   {
     title: 'Deep learning from first principles',
     audience: 'A network as a graph, then the graph that replaced recurrence.',
-    href: '/learning-paths#neural-networks-to-transformers',
+    href: '/learning-paths/neural-networks-to-transformers',
     status: 'open',
   },
   {
@@ -50,13 +50,13 @@ export const journeys = [
   {
     title: 'Generative AI and large language models',
     audience: 'Using a model as a component, including the decision not to train.',
-    href: '/learning-paths#building-with-modern-llms',
+    href: '/learning-paths/building-with-modern-llms',
     status: 'open',
   },
   {
     title: 'Understanding transformers',
     audience: 'The same sequence as deep learning, read for the block.',
-    href: '/learning-paths#neural-networks-to-transformers',
+    href: '/learning-paths/neural-networks-to-transformers',
     status: 'open',
   },
   {
@@ -68,7 +68,7 @@ export const journeys = [
   {
     title: 'Building agentic AI systems',
     audience: 'The loop, the tools, and the test of the resulting state.',
-    href: '/learning-paths#agentic-ai-systems',
+    href: '/learning-paths/agentic-ai-systems',
     status: 'open',
   },
   {

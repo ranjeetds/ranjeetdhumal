@@ -1,0 +1,132 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { type CollectionEntry } from 'astro:content';
+import Crumbs from '@/components/ui/Crumbs.astro';
+import Icon from '@/components/ui/Icon.astro';
+import OnThisPage from '@/components/ui/OnThisPage.astro';
+import { getPublishedPaths } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/seo';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const paths = await getPublishedPaths();
+  return paths.map((path) => ({ params: { path: path.id }, props: { path } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  path: CollectionEntry<'paths'>;
+}
+
+const { path } = Astro.props;
+const levelLabel = {
+  foundational: 'Foundational',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+} as const;
+const headings = path.data.modules.map((module, index) => ({
+  depth: 2,
+  slug: `ch-${index + 1}`,
+  text: module.title,
+}));
+---
+
+<BaseLayout
+  title={path.data.title}
+  description={path.data.description}
+  structuredData={[
+    breadcrumbSchema([
+      { name: 'Learning Paths', path: '/learning-paths' },
+      { name: path.data.title, path: `/learning-paths/${path.id}` },
+    ]),
+  ]}
+>
+  <article class="mx-auto max-w-page px-gutter py-10">
+    <Crumbs items={[{ label: 'Learning Paths', href: '/learning-paths' }, { label: path.data.title }]} />
+    <header class="mt-6 max-w-3xl">
+      <p class="mono-label text-ink-faint">
+        {levelLabel[path.data.level]} · {path.data.modules.length} chapters
+      </p>
+      <h1 class="mt-3 font-serif text-headline text-ink">{path.data.title}</h1>
+      <p class="mt-4 text-lede text-ink-muted">{path.data.description}</p>
+    </header>
+    <div class="mt-8 rounded-lg border border-ok/40 bg-ok/10 p-5">
+      <p class="mono-label text-ok">By the end</p>
+      <p class="mt-2 text-sm leading-relaxed text-ink">{path.data.outcome}</p>
+    </div>
+    <details class="mt-4 rounded-lg border border-line">
+      <summary class="cursor-pointer px-5 py-3 font-serif text-title text-ink">Overview</summary>
+      <p class="border-t border-line px-5 py-4 text-sm leading-relaxed text-ink-muted">{path.data.overview}</p>
+    </details>
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-12">
+      <aside class="hidden lg:col-span-3 lg:block">
+        <div class="sticky top-24">
+          <p class="mono-label mb-3 text-ink-faint">Chapters</p>
+          <OnThisPage headings={headings} />
+        </div>
+      </aside>
+      <ol class="relative space-y-4 lg:col-span-9">
+        {
+          path.data.modules.map((module, index) => (
+            <li class="relative pl-14">
+              <span aria-hidden="true" class:list={['absolute left-[1.0625rem] w-px bg-line', index === 0 ? 'top-4 bottom-0' : 'inset-y-0']} />
+              <span
+                class:list={[
+                  'num absolute top-4 left-0 grid size-9 place-items-center rounded-full border text-xs',
+                  index === 0 ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong bg-canvas text-ink-muted',
+                ]}
+              >
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <article id={`ch-${index + 1}`} class="scroll-mt-32 rounded-lg border border-line bg-surface p-5">
+                <h2 class="font-serif text-title text-ink">{module.title}</h2>
+                <p class="mt-2 text-sm leading-relaxed text-ink-muted">{module.outcome}</p>
+                <details class="mt-4" open={index === 0}>
+                  <summary class="cursor-pointer text-sm text-ink-muted hover:text-ink">Why it is here</summary>
+                  <div class="mt-3 space-y-3 text-sm leading-relaxed text-ink-muted">
+                    <p>
+                      <span class="mono-label text-ink-faint">Why it is here</span>
+                      <span class="mt-1 block">{module.why}</span>
+                    </p>
+                    <p>
+                      <span class="mono-label text-ink-faint">What comes next</span>
+                      <span class="mt-1 block">{module.next}</span>
+                    </p>
+                    {module.experiment && (
+                      <p class="rounded-md border border-accent/40 bg-accent/6 p-3">
+                        <span class="mono-label text-accent">Try it</span>
+                        <span class="mt-1 block">{module.experiment}</span>
+                      </p>
+                    )}
+                    <p class="flex flex-wrap gap-1.5">
+                      {module.concepts.map((concept) => (
+                        <span class="rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted">{concept}</span>
+                      ))}
+                    </p>
+                  </div>
+                </details>
+                <p class="mt-4 flex flex-wrap gap-4 text-sm">
+                  {module.article && (
+                    <a href={module.article} class="inline-flex items-center gap-1 text-ink hover:text-accent">
+                      Essay <Icon name="arrow-right" class="size-3.5" />
+                    </a>
+                  )}
+                  {module.figure && (
+                    <a href={`/studio/${module.figure}`} class="inline-flex items-center gap-1 text-ink hover:text-accent">
+                      Figure <Icon name="arrow-right" class="size-3.5" />
+                    </a>
+                  )}
+                  {module.reading && (
+                    <a href={module.reading} class="inline-flex items-center gap-1 text-ink hover:text-accent">
+                      Lecture <Icon name="arrow-right" class="size-3.5" />
+                    </a>
+                  )}
+                </p>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </article>
+</BaseLayout>
