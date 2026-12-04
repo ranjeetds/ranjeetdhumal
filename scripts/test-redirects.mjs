@@ -117,6 +117,13 @@ if (!bySource.has('/visual-lab') || bySource.get('/visual-lab')?.to !== '/studio
   fail('missing /visual-lab /studio 301');
 }
 
+for (const rule of parsed.rules) {
+  if (rule.from.endsWith('/')) continue;
+  const slash = bySource.get(`${rule.from}/`);
+  if (!slash) fail(`${rule.from} has no trailing-slash rule`);
+  else if (slash.to !== rule.to) fail(`${rule.from}/ redirects to ${slash.to}, expected ${rule.to}`);
+}
+
 const moved = map.filter((row) => row.oldPath !== row.path);
 if (map.length !== 236) fail(`url map has ${map.length} rows, expected 236`);
 
@@ -135,6 +142,8 @@ function oneHop(from, expected) {
   }
 }
 
+oneHop('/visual-lab', '/studio');
+oneHop('/visual-lab/', '/studio');
 for (const row of moved) {
   oneHop(row.oldPath, row.path);
   oneHop(`${row.oldPath}/`, row.path);
@@ -146,7 +155,7 @@ for (const row of map) {
   }
 }
 
-const expectedSources = new Set(['/visual-lab']);
+const expectedSources = new Set(['/visual-lab', '/visual-lab/']);
 for (const row of moved) {
   expectedSources.add(row.oldPath);
   expectedSources.add(`${row.oldPath}/`);
