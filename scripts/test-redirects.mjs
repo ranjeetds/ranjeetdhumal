@@ -120,10 +120,24 @@ if (!bySource.has('/visual-lab') || bySource.get('/visual-lab')?.to !== '/studio
 const moved = map.filter((row) => row.oldPath !== row.path);
 if (map.length !== 236) fail(`url map has ${map.length} rows, expected 236`);
 
+function oneHop(from, expected) {
+  const rule = bySource.get(from);
+  if (!rule) {
+    fail(`no redirect for ${from}`);
+    return;
+  }
+  if (rule.to !== expected) fail(`${from} redirects to ${rule.to}, expected ${expected}`);
+  if (bySource.has(rule.to)) fail(`${from} -> ${rule.to} is a second hop`);
+  try {
+    statSync(htmlPath(expected));
+  } catch {
+    fail(`${from} lands on ${expected}, which is not a built page`);
+  }
+}
+
 for (const row of moved) {
-  const rule = bySource.get(row.oldPath);
-  if (!rule) fail(`no redirect for ${row.oldPath}`);
-  else if (rule.to !== row.path) fail(`${row.oldPath} redirects to ${rule.to}, expected ${row.path}`);
+  oneHop(row.oldPath, row.path);
+  oneHop(`${row.oldPath}/`, row.path);
 }
 
 for (const row of map) {
@@ -132,7 +146,11 @@ for (const row of map) {
   }
 }
 
-const expectedSources = new Set(['/visual-lab', ...moved.map((row) => row.oldPath)]);
+const expectedSources = new Set(['/visual-lab']);
+for (const row of moved) {
+  expectedSources.add(row.oldPath);
+  expectedSources.add(`${row.oldPath}/`);
+}
 for (const source of bySource.keys()) {
   if (!expectedSources.has(source)) fail(`unexpected redirect ${source}`);
 }
@@ -276,5 +294,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `test:redirects passed: ${parsed.rules.length} explicit 301 rules (${parsed.rules.filter((rule) => !rule.dynamic).length} static, 0 dynamic), ${moved.length} moved URLs, ${map.length} pages`,
+  `test:redirects passed: ${parsed.rules.length} explicit 301 rules (${parsed.rules.filter((rule) => !rule.dynamic).length} static, 0 dynamic), ${moved.length} moved URLs with slash variants, ${map.length} pages`,
 );

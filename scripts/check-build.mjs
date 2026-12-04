@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const contentRoot = path.join(root, 'src', 'content');
 
-const FIXED_PAGES = ['/knowledge/how-to-read-this-notebook', '/knowledge/what-a-learning-problem-is'];
+const FIXED_PAGES = ['/knowledge/how-to-read-this-notebook', '/knowledge/supervised-learning-problem'];
 const SAMPLE_COUNT = 2;
 const VIEWPORT = { width: 390, height: 844 };
 
