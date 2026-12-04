@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:redirects": "node scripts/test-redirects.mjs",
+    "check:build": "node scripts/check-build.mjs",
     "deploy": "astro build && wrangler deploy",
     "og": "node scripts/generate-og.ts",
     "astro": "astro"
