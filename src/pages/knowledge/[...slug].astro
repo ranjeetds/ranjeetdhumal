@@ -2,6 +2,12 @@
 import { render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import AgentFigure from '@/components/content/AgentFigure.astro';
+import AttentionFill from '@/components/figures/AttentionFill.astro';
+import Figure from '@/components/figures/Figure.astro';
+import LeakageSplit from '@/components/figures/LeakageSplit.astro';
+import Step from '@/components/figures/Step.astro';
+import StepFigure from '@/components/figures/StepFigure.astro';
+import ToolLoop from '@/components/figures/ToolLoop.astro';
 import Equation from '@/components/studio/Equation.astro';
 import Viz from '@/components/visualizations/Viz.astro';
 import NoteLayout from '@/layouts/NoteLayout.astro';
@@ -16,7 +22,17 @@ const { note } = Astro.props;
 const { Content, headings } = await render(note);
 
 // Components available in every note without an import statement.
-const components = { AgentFigure, Equation, Viz };
+const components = {
+  AgentFigure,
+  AttentionFill,
+  Equation,
+  Figure,
+  LeakageSplit,
+  Step,
+  StepFigure,
+  ToolLoop,
+  Viz,
+};
 ---
 
 <NoteLayout note={note} headings={headings}>

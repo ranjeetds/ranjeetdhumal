@@ -31,3 +31,77 @@ def step(theta, velocity, grad, lr=0.045, beta=0.88):
     velocity = beta * velocity - lr * grad(theta)
     return theta + velocity, velocity
 ```
+
+## A formula
+
+The same step, as a display formula. A plain `.md` note uses the same notation.
+
+$$
+\theta_{t+1} = \theta_t - \eta \nabla L(\theta_t)
+$$
+
+The step size <Equation tex="\eta" display={false} /> is chosen.
+
+## A map
+
+A note points at a figure. A path is those notes in order.
+
+<Figure caption="A note points at a figure, and a path orders the notes." source="This notebook">
+
+```mermaid
+flowchart LR
+  Note[Note] --> Figure[Figure]
+  Figure --> Path[Path]
+```
+
+</Figure>
+
+## Stepping through a figure
+
+Arrow keys move the steps when the figure is focused. Swipe on a phone. Play stays off until you start it, and it stays off if you prefer reduced motion.
+
+<StepFigure id="step-demo" title="Note, figure, path">
+  <Step caption="A note is one claim.">
+    <svg viewBox="0 0 320 72" class="h-16 w-full text-ink" role="img" aria-label="A note">
+      <rect x="110" y="12" width="100" height="48" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="160" y="42" text-anchor="middle" fill="currentColor" font-size="16">Note</text>
+    </svg>
+  </Step>
+  <Step caption="A figure is the claim you can change.">
+    <svg viewBox="0 0 320 72" class="h-16 w-full text-ink" role="img" aria-label="A note leading to a figure">
+      <rect x="24" y="12" width="100" height="48" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="196" y="12" width="100" height="48" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <line x1="124" y1="36" x2="196" y2="36" stroke="var(--accent)" stroke-width="1.5"></line>
+      <text x="74" y="42" text-anchor="middle" fill="currentColor" font-size="16">Note</text>
+      <text x="246" y="42" text-anchor="middle" fill="currentColor" font-size="16">Figure</text>
+    </svg>
+  </Step>
+  <Step caption="A path is those claims in order.">
+    <svg viewBox="0 0 320 72" class="h-16 w-full text-ink" role="img" aria-label="Note, figure, and path">
+      <rect x="8" y="16" width="84" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="118" y="16" width="84" height="40" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="228" y="16" width="84" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <line x1="92" y1="36" x2="118" y2="36" stroke="var(--accent)" stroke-width="1.5"></line>
+      <line x1="202" y1="36" x2="228" y2="36" stroke="var(--accent)" stroke-width="1.5"></line>
+      <text x="50" y="42" text-anchor="middle" fill="currentColor" font-size="14">Note</text>
+      <text x="160" y="42" text-anchor="middle" fill="currentColor" font-size="14">Figure</text>
+      <text x="270" y="42" text-anchor="middle" fill="currentColor" font-size="14">Path</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+```mdx
+<StepFigure title="Note, figure, path">
+  <Step caption="A note is one claim.">
+    <svg viewBox="0 0 320 72">{/* one frame */}</svg>
+  </Step>
+</StepFigure>
+```
+
+The same note can embed the three pilots with no import: `<AttentionFill />`, `<ToolLoop />`, and `<LeakageSplit />`.
+
+<AttentionFill />
+
+<ToolLoop />
+
+<LeakageSplit />

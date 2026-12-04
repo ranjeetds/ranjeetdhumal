@@ -1,0 +1,18 @@
+---
+/**
+ * One frame inside `StepFigure`. The caption is a single line. The frame is
+ * the default slot: an SVG or any other markup.
+ */
+interface Props {
+  caption: string;
+}
+
+const { caption } = Astro.props;
+---
+
+<div data-step-frame data-caption={caption} class="step-frame">
+  <div class="step-frame-body" aria-hidden="true">
+    <slot />
+  </div>
+  <p class="step-fallback mt-3 text-sm leading-snug text-ink">{caption}</p>
+</div>

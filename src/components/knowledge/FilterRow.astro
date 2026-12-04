@@ -13,8 +13,8 @@ const levels = ['Foundational', 'Intermediate', 'Advanced'].filter((level) =>
 );
 ---
 
-<div class="flex flex-wrap items-center gap-2">
-  <div role="radiogroup" aria-label="Type" class="inline-flex rounded-md border border-line bg-canvas p-0.5">
+<div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+  <div role="radiogroup" aria-label="Type" class="inline-flex max-w-full overflow-x-auto rounded-md border border-line bg-canvas p-0.5">
     {
       [
         ['all', `All ${field.items.length}`],
@@ -37,7 +37,7 @@ const levels = ['Foundational', 'Intermediate', 'Advanced'].filter((level) =>
   </div>
   {
     field.hasLevels && (
-      <div role="radiogroup" aria-label="Level" class="inline-flex rounded-md border border-line bg-canvas p-0.5">
+      <div role="radiogroup" aria-label="Level" class="inline-flex max-w-full overflow-x-auto rounded-md border border-line bg-canvas p-0.5">
         <button type="button" role="radio" data-filter="level" data-value="any" aria-checked="true" class="h-8 rounded-[4px] px-2.5 text-[0.8125rem] text-ink-faint aria-checked:bg-raised aria-checked:text-ink">
           Any level
         </button>
@@ -50,7 +50,7 @@ const levels = ['Foundational', 'Intermediate', 'Advanced'].filter((level) =>
     )
   }
   <p class="sr-only">Levels are set on studio lessons only.</p>
-  <div role="radiogroup" aria-label="Progress" class="inline-flex rounded-md border border-line bg-canvas p-0.5">
+  <div role="radiogroup" aria-label="Progress" class="inline-flex max-w-full overflow-x-auto rounded-md border border-line bg-canvas p-0.5">
     {
       [
         ['all', 'All'],

@@ -1,7 +1,9 @@
 ---
 /**
  * Layout for a single Knowledge Hub note. The first screen is the title and the
- * opening claim; the section list sticks, and on a phone it is a bottom sheet.
+ * opening claim. On a phone the path, tags, section list, prerequisites and
+ * objectives sit in a compact line and closed disclosures, so the body starts
+ * on that screen. From `lg` up, the section list is a sidebar.
  */
 import Icon from '@/components/ui/Icon.astro';
 import OnThisPage from '@/components/ui/OnThisPage.astro';
@@ -121,8 +123,43 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
         class="absolute inset-0 -z-10 bg-dotgrid opacity-40 [mask-image:radial-gradient(ellipse_60%_90%_at_90%_0%,black,transparent)]"
       >
       </div>
-      <div class="mx-auto max-w-page px-gutter pt-8 pb-8 sm:pt-12 lg:pb-12">
-        <nav aria-label="Breadcrumb" class="mono-label flex flex-wrap items-center gap-2 text-ink-faint">
+      <div class="mx-auto min-w-0 max-w-page px-gutter pt-6 pb-5 sm:pt-12 sm:pb-8 lg:pb-12">
+        <p class="mono-label flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-faint lg:hidden">
+          <a href={hub.href} class="hover:text-ink">{hub.title}</a>
+          {
+            topic && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a href={`${hub.href}#${topic.id}`} class="hover:text-ink">
+                  {topic.title}
+                </a>
+              </>
+            )
+          }
+          <span aria-hidden="true">·</span>
+          <span>{minutes} min</span>
+          {
+            path && step >= 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a href={`/learning-paths/${path.id}`} class="hover:text-ink">
+                  {step + 1}/{stepCount}
+                </a>
+              </>
+            )
+          }
+          {
+            tags.map((tag) => (
+              <a
+                href={`/search?tag=${encodeURIComponent(tag)}`}
+                class="tracking-normal text-ink-muted normal-case hover:text-ink"
+              >
+                #{tag}
+              </a>
+            ))
+          }
+        </p>
+        <nav aria-label="Breadcrumb" class="mono-label hidden flex-wrap items-center gap-2 text-ink-faint lg:flex">
           <a href={hub.href} class="inline-flex items-center gap-1.5 hover:text-ink">
             <Icon name="arrow-right" class="size-3.5 rotate-180" />
             {hub.title}
@@ -143,7 +180,7 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
           path && step >= 0 && (
             <a
               href={`/learning-paths/${path.id}`}
-              class="mt-5 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/6 py-1 pr-3 pl-1 text-[0.8125rem] text-ink hover:border-accent"
+              class="mt-5 hidden items-center gap-2 rounded-full border border-accent/40 bg-accent/6 py-1 pr-3 pl-1 text-[0.8125rem] text-ink hover:border-accent lg:inline-flex"
             >
               <span class="num rounded-full bg-accent px-2 py-0.5 text-[0.6875rem] text-accent-ink">
                 {step + 1}/{stepCount}
@@ -157,7 +194,7 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
           {title}
         </h1>
         <p class="mt-4 max-w-2xl text-lede text-ink-muted">{description}</p>
-        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div class="mt-5 hidden flex-wrap items-center gap-x-5 gap-y-3 lg:flex">
           <p class="mono-label flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-faint">
             <span>{minutes} min read</span>
             <span aria-hidden="true" class="text-line-strong">·</span>
@@ -188,45 +225,75 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
       </div>
     </header>
 
-    {
-      toc.length > 1 && (
-        <div class="sticky top-16 z-20 border-b border-line bg-canvas/90 backdrop-blur-md lg:hidden">
-          <button
-            type="button"
-            data-toc-open
-            class="mx-auto flex h-11 w-full max-w-page items-center gap-2 px-gutter text-left text-sm"
-            aria-haspopup="dialog"
-            aria-controls="toc-sheet"
-          >
-            <Icon name="list" class="size-4 text-ink-faint" />
-            <span class="mono-label text-ink-faint">On this page</span>
-            <span data-toc-current class="min-w-0 flex-1 truncate text-ink">{toc[0]?.text}</span>
-            <Icon name="chevron-down" class="size-4 text-ink-faint" />
-          </button>
-        </div>
-      )
-    }
-
-    <dialog
-      id="toc-sheet"
-      aria-labelledby="toc-sheet-title"
-      class="m-0 mt-auto w-full max-w-none rounded-t-xl border border-line-strong bg-canvas px-gutter pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink shadow-sheet"
-    >
-      <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong" aria-hidden="true"></div>
-      <p id="toc-sheet-title" class="mono-label text-ink-faint">
-        On this page · <span data-read-label>0%</span> read
-      </p>
-      <div class="mt-3">
-        <OnThisPage headings={headings} />
-      </div>
-      <button type="button" data-toc-close class="mt-4 text-sm text-ink-muted hover:text-ink">Close</button>
-    </dialog>
-
-    <div class="mx-auto grid max-w-page gap-x-16 px-gutter py-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:py-14">
-      <div class="min-w-0 max-w-prose">
+    <div class="mx-auto grid min-w-0 max-w-page gap-x-16 px-gutter py-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:py-14">
+      <div class="min-w-0 max-w-prose text-lg">
+        {
+          (toc.length > 1 || showPanel) && (
+            <div class="mb-5 grid gap-2 lg:hidden">
+              {
+                toc.length > 1 && (
+                  <details class="group rounded-lg border border-line bg-surface">
+                    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 marker:content-none [&::-webkit-details-marker]:hidden">
+                      <span class="flex items-center gap-3">
+                        <span class="mono-label text-ink-faint">On this page</span>
+                        <span class="num text-xs tracking-normal text-ink-muted normal-case">
+                          <span data-read-label>0%</span>
+                        </span>
+                      </span>
+                      <span class="text-ink-faint transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+                    </summary>
+                    <div class="border-t border-line px-2 py-3">
+                      <OnThisPage headings={headings} />
+                    </div>
+                  </details>
+                )
+              }
+              {
+                linkedPrerequisites.length > 0 && (
+                  <details class="group rounded-lg border border-line bg-surface">
+                    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 marker:content-none [&::-webkit-details-marker]:hidden">
+                      <span class="mono-label text-ink-faint">Before you start</span>
+                      <span class="text-ink-faint transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+                    </summary>
+                    <ul class="flex flex-wrap gap-2 border-t border-line px-4 py-3">
+                      {linkedPrerequisites.map((item) => (
+                        <li>
+                          <a
+                            href={item.href}
+                            class="inline-flex min-h-8 items-center rounded-full border border-line px-3 text-sm text-ink-muted hover:border-line-strong hover:text-ink"
+                          >
+                            {item.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )
+              }
+              {
+                objectives.length > 0 && (
+                  <details class="group rounded-lg border border-line bg-surface">
+                    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 marker:content-none [&::-webkit-details-marker]:hidden">
+                      <span class="mono-label text-accent">By the end you can</span>
+                      <span class="text-ink-faint transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+                    </summary>
+                    <ul class="space-y-2 border-t border-line px-4 py-3 text-sm leading-relaxed text-ink">
+                      {objectives.map((objective) => (
+                        <li class="flex gap-2">
+                          <Icon name="check" class="mt-0.5 size-4 shrink-0 text-ok" />
+                          <span>{objective}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )
+              }
+            </div>
+          )
+        }
         {
           showPanel && (
-            <div class:list={['grid gap-px overflow-hidden rounded-lg border border-line bg-line', linkedPrerequisites.length > 0 && objectives.length > 0 && 'sm:grid-cols-2']}>
+            <div class:list={['hidden gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid', linkedPrerequisites.length > 0 && objectives.length > 0 && 'sm:grid-cols-2']}>
               {linkedPrerequisites.length > 0 && (
                 <div class="bg-surface p-5">
                   <p class="mono-label text-ink-faint">Before you start</p>
@@ -261,7 +328,7 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
           )
         }
 
-        <div id="article-body" class:list={['prose prose-reading', showPanel && 'mt-8']}>
+        <div id="article-body" class:list={['prose prose-reading', showPanel && 'lg:mt-8']}>
           <slot />
         </div>
 
@@ -384,35 +451,11 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
 
 <style>
   html:has([data-note]) {
-    scroll-padding-top: 7.5rem;
-  }
-
-  #toc-sheet {
-    max-height: min(70dvh, 32rem);
-    overflow: auto;
-  }
-
-  #toc-sheet::backdrop {
-    background: color-mix(in oklab, var(--ink) 40%, transparent);
+    scroll-padding-top: 5rem;
   }
 </style>
 
 <script>
-  const sheet = document.querySelector<HTMLDialogElement>('#toc-sheet');
-  const opener = document.querySelector<HTMLButtonElement>('[data-toc-open]');
-  if (sheet && opener) {
-    opener.addEventListener('click', () => {
-      if (!sheet.open) sheet.showModal();
-    });
-    for (const closer of sheet.querySelectorAll('[data-toc-close]')) {
-      closer.addEventListener('click', () => sheet.close());
-    }
-    sheet.addEventListener('click', (event) => {
-      const target = event.target;
-      if (target instanceof HTMLAnchorElement) sheet.close();
-    });
-  }
-
   const copy = document.querySelector<HTMLButtonElement>('[data-copy-link]');
   const copyLabel = copy?.querySelector('[data-copy-label]');
   copy?.addEventListener('click', async () => {
