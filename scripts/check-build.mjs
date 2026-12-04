@@ -420,14 +420,22 @@ function isPushEvent() {
   return Boolean(event && !event.pull_request && typeof event.before === 'string');
 }
 
-function pushBefore() {
-  const before = readEvent()?.before;
-  if (typeof before !== 'string') return { before: null, why: 'new branch' };
-  if (/^0+$/.test(before)) return { before: null, why: 'new branch' };
-  if (!/^[0-9a-f]{40}$/i.test(before) || !commitExists(before)) {
-    return { error: `push before ${before} is not in this checkout` };
+/** A missing or all-zero previous tip means this push has no reachable left bound. */
+function choosePushBefore(before, exists) {
+  if (typeof before !== 'string' || /^0+$/.test(before)) return { before: null, why: 'new branch' };
+  if (!/^[0-9a-f]{40}$/i.test(before) || !exists) {
+    return {
+      before: null,
+      why: `previous tip ${String(before).slice(0, 12)} is not in this checkout; using commits not on other remotes`,
+    };
   }
   return { before, why: `since ${before.slice(0, 12)}` };
+}
+
+function pushBefore() {
+  const before = readEvent()?.before;
+  const exists = typeof before === 'string' && /^[0-9a-f]{40}$/i.test(before) && commitExists(before);
+  return choosePushBefore(before, exists);
 }
 
 function branchRefName() {
@@ -518,6 +526,13 @@ function runSelfCheck() {
     null,
   );
   check('delete alone fails', [{ kind: 'D', from: md, to: md }], { [`old:${md}`]: plain }, 'delete');
+  const orphan = '91917bd9526e77c95a487c35f626882e6c0e2cc8';
+  const dropped = choosePushBefore(orphan, false);
+  if (dropped.before !== null) errors.push('missing push before should be treated as a new branch');
+  const zeros = choosePushBefore('0'.repeat(40), false);
+  if (zeros.before !== null || zeros.why !== 'new branch') errors.push('all-zero push before should be a new branch');
+  const kept = choosePushBefore(orphan, true);
+  if (kept.before !== orphan) errors.push('reachable push before should be kept');
   check(
     'public path rename fails',
     [{ kind: 'R100', from: md, to: other }],
