@@ -5,67 +5,148 @@ description: "Precision and recall convert four confusion counts into the mistak
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-28
+updatedAt: 2026-12-04
 tags: [evaluation, metrics]
 prerequisites:
-  - Separate training error from error on rows the fit never saw.
+  - What a supervised learning problem is
 objectives:
-  - Compute precision, recall, and accuracy from four counts.
-  - Build a split the fitting procedure does not see.
-  - Name two ways the answer leaks into the training rows.
+  - Compute precision and recall from one list of labels.
+  - Leave precision undefined when no row was predicted positive.
 furtherReading:
   - title: "When accuracy rises while rare-class recall falls"
     href: /knowledge/accuracy-can-hide-recall
-  - title: "Data leakage: how to spot and prevent it"
-    href: /knowledge/data-leakage
 ---
 
-The earlier chapters produce a rule and a loss. A loss is the number the search tries to make small. A metric is the number you will quote when you decide whether the rule is good enough to use. They can be the same formula. Often they should not be. The search can chase a smooth stand-in, while the decision cares about a particular kind of mistake. Writing the metric down before you look is what makes the comparison defensible.
+Eight rows, one positive class. Precision uses the predicted positives. Recall uses the actual positives. The same four counts produce both rates, and they answer different questions.
 
-## Four counts
+$$
+\mathrm{precision}=\frac{tp}{tp+fp}
+$$
 
-Take a yes-or-no prediction, such as “this message is spam.” Each row falls in one of four cells.
+$$
+\mathrm{recall}=\frac{tp}{tp+fn}
+$$
 
-|  | Predicted yes | Predicted no |
+```mermaid
+flowchart TB
+  Counts[tp fp fn tn] --> Prec[Precision uses tp and fp]
+  Counts --> Rec[Recall uses tp and fn]
+```
+
+<StepFigure id="confusion-rates" kicker="Eight rows" title="Precision and recall on one matrix">
+  <Step caption="Actual labels are 1, 1, 1, 1, 0, 0, 0, 0. Predictions are 1, 1, 0, 0, 1, 0, 0, 0.">
+    <div class="grid gap-2 text-sm text-ink">
+      <p class="rounded-md border border-line px-3 py-2">Actual 1 1 1 1 0 0 0 0</p>
+      <p class="rounded-md border border-line px-3 py-2">Predicted 1 1 0 0 1 0 0 0</p>
+    </div>
+  </Step>
+  <Step caption="That is 2 true positives, 1 false positive, 2 false negatives, and 3 true negatives.">
+    <div class="grid grid-cols-2 gap-2 text-sm text-ink">
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">True positive</p><p class="num text-lg">2</p></div>
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">False positive</p><p class="num text-lg">1</p></div>
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">False negative</p><p class="num text-lg">2</p></div>
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">True negative</p><p class="num text-lg">3</p></div>
+    </div>
+  </Step>
+  <Step caption="Precision is 2/3: true positives among the three predicted positives.">
+    <div class="grid grid-cols-2 gap-2 text-sm text-ink">
+      <div class="rounded-md border border-accent bg-raised px-3 py-2"><p class="mono-label text-ink-faint">True positive</p><p class="num text-lg">2</p></div>
+      <div class="rounded-md border border-accent bg-raised px-3 py-2"><p class="mono-label text-ink-faint">False positive</p><p class="num text-lg">1</p></div>
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">False negative</p><p class="num text-lg">2</p></div>
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">True negative</p><p class="num text-lg">3</p></div>
+    </div>
+  </Step>
+  <Step caption="Recall is 1/2: true positives among the four actual positives.">
+    <div class="grid grid-cols-2 gap-2 text-sm text-ink">
+      <div class="rounded-md border border-accent bg-raised px-3 py-2"><p class="mono-label text-ink-faint">True positive</p><p class="num text-lg">2</p></div>
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">False positive</p><p class="num text-lg">1</p></div>
+      <div class="rounded-md border border-accent bg-raised px-3 py-2"><p class="mono-label text-ink-faint">False negative</p><p class="num text-lg">2</p></div>
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">True negative</p><p class="num text-lg">3</p></div>
+    </div>
+  </Step>
+</StepFigure>
+
+## Code
+
+Positive is `1`. When a denominator is zero the script prints `undefined`. Standard library only.
+
+```python
+import sys
+from fractions import Fraction
+
+print("python", sys.version.split()[0])
+
+def show(value):
+    value = Fraction(value)
+    if value.denominator == 1:
+        return str(value.numerator)
+    return f"{value.numerator}/{value.denominator}"
+
+def rates(name, actual, predicted):
+    pairs = list(zip(actual, predicted))
+    tp = sum(a == 1 and p == 1 for a, p in pairs)
+    fp = sum(a == 0 and p == 1 for a, p in pairs)
+    fn = sum(a == 1 and p == 0 for a, p in pairs)
+    tn = sum(a == 0 and p == 0 for a, p in pairs)
+    n = len(pairs)
+    print("case", name)
+    print("n", n)
+    print("tp", tp)
+    print("fp", fp)
+    print("fn", fn)
+    print("tn", tn)
+    print("accuracy", show(Fraction(tp + tn, n)))
+    print("precision", "undefined" if tp + fp == 0 else show(Fraction(tp, tp + fp)))
+    print("recall", "undefined" if tp + fn == 0 else show(Fraction(tp, tp + fn)))
+
+rates("matrix", [1, 1, 1, 1, 0, 0, 0, 0], [1, 1, 0, 0, 1, 0, 0, 0])
+rates("no_positive_prediction", [1, 1, 0, 0], [0, 0, 0, 0])
+```
+
+Printed:
+
+```text
+python 3.12.3
+case matrix
+n 8
+tp 2
+fp 1
+fn 2
+tn 3
+accuracy 5/8
+precision 2/3
+recall 1/2
+case no_positive_prediction
+n 4
+tp 0
+fp 0
+fn 2
+tn 2
+accuracy 1/2
+precision undefined
+recall 0
+```
+
+Tested with Python 3.12.3. No extra packages. A second run printed the same lines.
+
+## Check
+
+On `matrix`, precision is `2/3` because `tp` is 2 and `tp + fp` is 3. Recall is `1/2` because `tp + fn` is 4. Accuracy on the same counts is `5/8`. On `no_positive_prediction`, `tp + fp` is 0 and the script prints `precision undefined`.
+
+## Pitfalls
+
+| What I watch | What this run shows | What I do |
 | --- | --- | --- |
-| Actually yes | true positive | false negative |
-| Actually no | false positive | true negative |
+| Quoting `5/8` alone | Precision is `2/3` and recall is `1/2` on the same rows | Keep all three lines |
+| Filling a zero denominator | `no_positive_prediction` prints `undefined` | Leave that word in the report |
+| Calling these eight rows a sealed test | They are the worked counts | A split that the fit never saw is a separate check |
 
-Call the counts <Equation tex="TP" display={false} />, <Equation tex="FN" display={false} />, <Equation tex="FP" display={false} />, and <Equation tex="TN" display={false} />. Three rates answer three questions.
+## Sources
 
-<Equation tex="\text{accuracy} = \frac{TP + TN}{TP + TN + FP + FN}" />
+- [precision_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html). scikit-learn 1.9.1. "The precision is the ratio tp / (tp + fp)."
+- [recall_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html). scikit-learn 1.9.1. "The recall is the ratio tp / (tp + fn)."
+- [Precision, recall and F-measures](https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-f-measure-metrics). scikit-learn user guide, section 3.4.4.9.
 
-Accuracy asks how often the prediction matches the label, yes and no together.
+## Next
 
-<Equation tex="\text{precision} = \frac{TP}{TP + FP}" />
-
-Precision asks, among the rows you called yes, how many truly are yes. It is the rate you care about when a false yes is expensive: a spam filter that hides real mail, a screen that flags a healthy patient.
-
-<Equation tex="\text{recall} = \frac{TP}{TP + FN}" />
-
-Recall asks, among the rows that truly are yes, how many you found. It is the rate you care about when a missed yes is expensive.
-
-Work a small table. <Equation tex="TP = 8" display={false} />, <Equation tex="FP = 2" display={false} />, <Equation tex="FN = 8" display={false} />, <Equation tex="TN = 82" display={false} />. Accuracy is <Equation tex="90 / 100 = 0.90" display={false} />. Precision is <Equation tex="8 / 10 = 0.80" display={false} />. Recall is <Equation tex="8 / 16 = 0.50" display={false} />. A report that quotes only the 0.90 has hidden the fact that half of the real yeses were missed. If the yeses are the rare class, accuracy can look strong while the rule never predicts yes at all: <Equation tex="TP = 0" display={false} />, <Equation tex="FN" display={false} /> equal to every actual yes, and a large <Equation tex="TN" display={false} />. Precision is then undefined, because the denominator <Equation tex="TP + FP" display={false} /> is zero. “Undefined” is the honest output. Inventing a 1 or a 0 there hides the empty prediction.
-
-## The picture of those rates
-
-<Viz id="confusion" />
-
-Move the four counts. Precision uses the yes predictions as its denominator. Recall uses the actual yeses. Set the predicted yeses to zero and read that precision is undefined. Set the actual yeses to zero and recall is undefined for the same reason: the question has nothing to divide by. The figure does not train a model. It only shows which count enters which rate, so a single accuracy cannot stand in for both questions.
-
-## A split that stays sealed
-
-Decide the metric, then split the rows, then fit. The fit, and every choice that depends on a score, may use the training rows only. Choices include the depth of a tree, the penalty <Equation tex="\lambda" display={false} />, the number of trees, and which of three model families you keep. If a held-out score is what made you keep this family, that score is part of the fitting procedure. Report a further set of rows that none of those choices saw, or say plainly that the number was used for selection and is no longer a sealed measurement.
-
-A time-ordered table needs a split that respects time. Training on March and testing on January lets the rule see the future of the test rows. A random shuffle does that quietly. The sealed set is “rows from after the last row the procedure was allowed to use,” not “a random 20 percent.”
-
-## Two leaks
-
-A leak is a path by which the target, or a stand-in computed from the target, reaches the inputs.
-
-The first path is a column. Suppose one column is “refund issued,” and the target is “this order was fraudulent,” and refunds are decided after the fraud review. At the moment you would have to predict, the refund column does not exist yet. In the export it does. The model can learn “refund implies fraud” and look excellent on the export. It will not have that column in production. Any column built with the target inside the formula has the same problem: a future average, a label smoothed onto the row, an identifier that appears only in the positive class because of how the export was joined.
-
-The second path is a choice. You try five feature sets, look at the test score each time, and keep the best. The test rows have entered the choice. The number you quote is the best of five looks at those rows, which is smaller than the error you should expect on a fresh batch. The same thing happens when you stop training at the epoch where the test loss was lowest, and then report that lowest number.
-
-The short notes [Accuracy can rise while rare-class recall falls](/knowledge/accuracy-can-hide-recall) and [Data leakage: how to spot and prevent it](/knowledge/data-leakage) cover those two failures on their own. Together with this chapter they are the standard the earlier models have to meet: a metric that matches the mistake you care about, on rows the procedure did not use, with no column that contains the answer.
-
-The network path starts from this same loss and this same split. It adds a graph you can no longer read as one line.
+A threshold can raise accuracy while rare-class recall falls: [When accuracy rises while rare-class recall falls](/knowledge/accuracy-can-hide-recall).

@@ -1,0 +1,174 @@
+---
+title: "Accuracy can rise while rare-class recall falls"
+metaTitle: "Accuracy can hide rare-class recall"
+description: "Watch rare-class recall whenever accuracy climbs, because a majority-heavy table lets a model raise the overall hit rate by neglecting the scarce rows."
+topic: machine-learning
+maturity: budding
+publishedAt: 2026-11-27
+updatedAt: 2026-12-04
+tags: [metrics, evaluation]
+prerequisites:
+  - Precision and recall from a confusion matrix
+objectives:
+  - Show one threshold change, on ten rows, where accuracy rises and rare-class recall falls.
+furtherReading:
+  - title: "Always report a baseline next to the model score"
+    href: /knowledge/always-report-a-baseline
+---
+
+Ten rows. Three of them are the rare label `1`. Raising the threshold from 40 to 70 marks fewer of those three, and the accuracy on the same ten rows goes up. Recall, the rare-class rate defined on [Precision and recall from a confusion matrix](/knowledge/precision-and-recall), goes down. Scores in the script are hundredths: 40 means a score of at least 40.
+
+$$
+\hat{y}_i(t)=\mathbf{1}[s_i\ge t]
+$$
+
+$$
+\mathrm{accuracy}(t)=\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}[\hat{y}_i(t)=y_i]
+$$
+
+```mermaid
+flowchart TB
+  Raise[Raise the threshold] --> Acc[Accuracy can rise]
+  Raise --> Rec[Rare recall can fall]
+```
+
+<StepFigure id="threshold-split" kicker="Ten rows" title="Accuracy up, rare recall down">
+  <Step caption="Ten scores. The rare label 1 is on 95, 62, and 41.">
+    <ul class="flex flex-wrap gap-1 text-sm text-ink">
+      <li class="rounded-md border border-accent px-2 py-1">95 · 1</li>
+      <li class="rounded-md border border-accent px-2 py-1">62 · 1</li>
+      <li class="rounded-md border border-accent px-2 py-1">41 · 1</li>
+      <li class="rounded-md border border-line px-2 py-1">58 · 0</li>
+      <li class="rounded-md border border-line px-2 py-1">55 · 0</li>
+      <li class="rounded-md border border-line px-2 py-1">52 · 0</li>
+      <li class="rounded-md border border-line px-2 py-1">20 · 0</li>
+      <li class="rounded-md border border-line px-2 py-1">15 · 0</li>
+      <li class="rounded-md border border-line px-2 py-1">10 · 0</li>
+      <li class="rounded-md border border-line px-2 py-1">5 · 0</li>
+    </ul>
+  </Step>
+  <Step caption="At threshold 40 the accuracy is 7/10 and the rare-class recall is 1.">
+    <div class="grid grid-cols-2 gap-2 text-sm text-ink">
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">Accuracy</p><p class="num text-lg">7/10</p></div>
+      <div class="rounded-md border border-accent bg-raised px-3 py-2"><p class="mono-label text-ink-faint">Recall</p><p class="num text-lg">1</p></div>
+      <div class="col-span-2 rounded-md border border-line px-3 py-2">tp 3, fp 3, fn 0, tn 4</div>
+    </div>
+  </Step>
+  <Step caption="At threshold 70 the accuracy is 4/5 and the rare-class recall is 1/3.">
+    <div class="grid grid-cols-2 gap-2 text-sm text-ink">
+      <div class="rounded-md border border-accent bg-raised px-3 py-2"><p class="mono-label text-ink-faint">Accuracy</p><p class="num text-lg">4/5</p></div>
+      <div class="rounded-md border border-line px-3 py-2"><p class="mono-label text-ink-faint">Recall</p><p class="num text-lg">1/3</p></div>
+      <div class="col-span-2 rounded-md border border-line px-3 py-2">tp 1, fp 0, fn 2, tn 7</div>
+    </div>
+  </Step>
+  <Step caption="The script prints accuracy_rose True and recall_fell True.">
+    <div class="grid gap-2 text-sm text-ink">
+      <p class="rounded-md border border-accent bg-raised px-3 py-2">accuracy_rose True</p>
+      <p class="rounded-md border border-accent bg-raised px-3 py-2">recall_fell True</p>
+    </div>
+  </Step>
+</StepFigure>
+
+## Code
+
+Label `1` is the rare class. A row is predicted `1` when its score is at least the threshold. Standard library only.
+
+```python
+import sys
+from fractions import Fraction
+
+print("python", sys.version.split()[0])
+
+def show(value):
+    value = Fraction(value)
+    if value.denominator == 1:
+        return str(value.numerator)
+    return f"{value.numerator}/{value.denominator}"
+
+# score is hundredths. The rare label is 1.
+rows = [
+    (95, 1),
+    (62, 1),
+    (41, 1),
+    (58, 0),
+    (55, 0),
+    (52, 0),
+    (20, 0),
+    (15, 0),
+    (10, 0),
+    (5, 0),
+]
+print("n", len(rows))
+print("rare", sum(label == 1 for _, label in rows))
+
+results = {}
+for threshold in (40, 70):
+    actual = [label for _, label in rows]
+    predicted = [1 if score >= threshold else 0 for score, _ in rows]
+    pairs = list(zip(actual, predicted))
+    tp = sum(a == 1 and p == 1 for a, p in pairs)
+    fp = sum(a == 0 and p == 1 for a, p in pairs)
+    fn = sum(a == 1 and p == 0 for a, p in pairs)
+    tn = sum(a == 0 and p == 0 for a, p in pairs)
+    accuracy = Fraction(tp + tn, len(rows))
+    recall = None if tp + fn == 0 else Fraction(tp, tp + fn)
+    results[threshold] = (accuracy, recall)
+    print("threshold", threshold)
+    print("tp", tp)
+    print("fp", fp)
+    print("fn", fn)
+    print("tn", tn)
+    print("accuracy", show(accuracy))
+    print("recall", "undefined" if recall is None else show(recall))
+
+low, high = results[40], results[70]
+print("accuracy_rose", high[0] > low[0])
+print("recall_fell", high[1] < low[1])
+```
+
+Printed:
+
+```text
+python 3.12.3
+n 10
+rare 3
+threshold 40
+tp 3
+fp 3
+fn 0
+tn 4
+accuracy 7/10
+recall 1
+threshold 70
+tp 1
+fp 0
+fn 2
+tn 7
+accuracy 4/5
+recall 1/3
+accuracy_rose True
+recall_fell True
+```
+
+Tested with Python 3.12.3. No extra packages. A second run printed the same lines.
+
+## Check
+
+`4/5` is greater than `7/10`, so `accuracy_rose` is `True`. `1/3` is less than `1`, so `recall_fell` is `True`. Both lines are comparisons of the two blocks above them, on these ten rows.
+
+## Pitfalls
+
+| What I watch | What this run shows | What I do |
+| --- | --- | --- |
+| Reading `4/5` as a better rare-class detector | Recall moved from `1` to `1/3` | Keep the recall line next to the accuracy |
+| Choosing the threshold on these same ten rows | Both thresholds are scored on the whole worked set | This pair is a comparison on this set |
+| Letting the seven majority rows decide the story | At 70, `tn` is 7 and `tp` is 1 | Count the rare label before quoting accuracy |
+
+## Sources
+
+- [Accuracy score](https://scikit-learn.org/stable/modules/model_evaluation.html#accuracy-score). scikit-learn user guide, section 3.4.4.2. Accuracy is the fraction of correct predictions.
+- Recall is the ratio on [Precision and recall from a confusion matrix](/knowledge/precision-and-recall). This page uses that ratio and does not re-derive it.
+
+## Next
+
+Put a most-frequent score beside whatever accuracy you quote: [Always report a baseline next to the model score](/knowledge/always-report-a-baseline).

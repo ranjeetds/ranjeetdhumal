@@ -1,0 +1,239 @@
+---
+title: "K-means clustering when there is no target column"
+metaTitle: "K-means clustering without a target"
+description: "K-means puts nearby rows in groups when you have no target column yet, and the groups depend on the features and the method, not on a purpose you named."
+topic: machine-learning
+maturity: budding
+publishedAt: 2026-11-27
+updatedAt: 2026-12-04
+tags: [unsupervised]
+objectives:
+  - Assign six unlabeled points to the nearest center and replace that center with the mean.
+  - Read a cluster index as this run's assignment, with k, the init, and the scale written down.
+furtherReading:
+  - title: "A representation is a choice of what to write down"
+    href: /knowledge/representation-is-a-choice
+---
+
+Six points, no labels. k-means alternates two moves: give each point the nearer center, then replace that center with the mean of its members. The labels are indexes from the centers I chose.
+
+$$
+c(i)=\arg\min_j \lVert x_i-\mu_j\rVert^2
+$$
+
+$$
+\mu_j=\frac{1}{\lvert S_j\rvert}\sum_{i\in S_j}x_i
+$$
+
+$$
+J=\sum_i \lVert x_i-\mu_{c(i)}\rVert^2
+$$
+
+```mermaid
+flowchart TB
+  Init[Initial centers] --> Assign[Nearest center]
+  Assign --> Update[Mean of the members]
+  Update --> Halt[Stop when the labels repeat]
+```
+
+<StepFigure id="kmeans-six" kicker="Six points" title="Assign, then move the centers">
+  <Step caption="Six unlabeled points. The centers start at (0, 0) and (8, 8).">
+    <svg viewBox="0 0 320 180" width="100%" class="h-auto w-full text-ink" role="img" aria-label="Six points and two starting centers">
+      <circle cx="28" cy="150" r="5" fill="currentColor"></circle>
+      <circle cx="28" cy="136" r="5" fill="currentColor"></circle>
+      <circle cx="56" cy="150" r="5" fill="currentColor"></circle>
+      <circle cx="252" cy="38" r="5" fill="currentColor"></circle>
+      <circle cx="252" cy="24" r="5" fill="currentColor"></circle>
+      <circle cx="280" cy="38" r="5" fill="currentColor"></circle>
+      <circle cx="28" cy="150" r="11" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
+      <circle cx="252" cy="38" r="11" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
+    </svg>
+  </Step>
+  <Step caption="Each point takes the nearer center. The labels are 0, 0, 0, 1, 1, 1.">
+    <svg viewBox="0 0 320 180" width="100%" class="h-auto w-full text-ink" role="img" aria-label="Three points near the origin labeled 0, three near the far center labeled 1">
+      <circle cx="28" cy="150" r="5" fill="var(--accent)"></circle>
+      <circle cx="28" cy="136" r="5" fill="var(--accent)"></circle>
+      <circle cx="56" cy="150" r="5" fill="var(--accent)"></circle>
+      <circle cx="252" cy="38" r="5" fill="var(--raised)" stroke="currentColor"></circle>
+      <circle cx="252" cy="24" r="5" fill="var(--raised)" stroke="currentColor"></circle>
+      <circle cx="280" cy="38" r="5" fill="var(--raised)" stroke="currentColor"></circle>
+      <circle cx="28" cy="150" r="11" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
+      <circle cx="252" cy="38" r="11" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
+    </svg>
+  </Step>
+  <Step caption="Each center moves to the mean of its members: (1/3, 1/3) and (25/3, 25/3).">
+    <svg viewBox="0 0 320 180" width="100%" class="h-auto w-full text-ink" role="img" aria-label="Centers moved to the two group means">
+      <circle cx="28" cy="150" r="5" fill="var(--accent)"></circle>
+      <circle cx="28" cy="136" r="5" fill="var(--accent)"></circle>
+      <circle cx="56" cy="150" r="5" fill="var(--accent)"></circle>
+      <circle cx="252" cy="38" r="5" fill="var(--raised)" stroke="currentColor"></circle>
+      <circle cx="252" cy="24" r="5" fill="var(--raised)" stroke="currentColor"></circle>
+      <circle cx="280" cy="38" r="5" fill="var(--raised)" stroke="currentColor"></circle>
+      <circle cx="37.3" cy="145.3" r="11" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
+      <circle cx="261.3" cy="33.3" r="11" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
+    </svg>
+  </Step>
+  <Step caption="The labels repeat, so the run stops. Inertia is 8/3.">
+    <svg viewBox="0 0 320 180" width="100%" class="h-auto w-full text-ink" role="img" aria-label="The same two groups after the labels repeat">
+      <circle cx="28" cy="150" r="5" fill="var(--accent)"></circle>
+      <circle cx="28" cy="136" r="5" fill="var(--accent)"></circle>
+      <circle cx="56" cy="150" r="5" fill="var(--accent)"></circle>
+      <circle cx="252" cy="38" r="5" fill="var(--raised)" stroke="currentColor"></circle>
+      <circle cx="252" cy="24" r="5" fill="var(--raised)" stroke="currentColor"></circle>
+      <circle cx="280" cy="38" r="5" fill="var(--raised)" stroke="currentColor"></circle>
+      <circle cx="37.3" cy="145.3" r="11" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
+      <circle cx="261.3" cy="33.3" r="11" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
+      <text x="16" y="20" fill="currentColor" font-size="14">J = 8/3</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+Filled dots are label 0. Open dots are label 1. Rings are the centers. On a distance tie the script keeps the lower center index.
+
+## Code
+
+`J` is the printed `inertia`. The run named `six` is the figure. `unscaled` and `x_times_10` are the same four points with `x` multiplied by 10, and the centers are the first and last point of that list. `far_center` starts a center that receives no point. Standard library only.
+
+```python
+import sys
+from fractions import Fraction
+
+print("python", sys.version.split()[0])
+
+def show(value):
+    value = Fraction(value)
+    if value.denominator == 1:
+        return str(value.numerator)
+    return f"{value.numerator}/{value.denominator}"
+
+def pair(point):
+    return "(" + show(point[0]) + ", " + show(point[1]) + ")"
+
+def run(name, raw_points, raw_centers):
+    points = [(Fraction(x), Fraction(y)) for x, y in raw_points]
+    centers = [(Fraction(x), Fraction(y)) for x, y in raw_centers]
+    print("run", name)
+    print("n", len(points))
+    print("k", len(centers))
+    print("init", " ".join(pair(c) for c in centers))
+    previous = None
+    for step in range(1, 8):
+        labels = []
+        for point in points:
+            distances = [
+                (point[0] - center[0]) ** 2 + (point[1] - center[1]) ** 2
+                for center in centers
+            ]
+            labels.append(distances.index(min(distances)))
+        print("assign", step, labels)
+        groups = []
+        for cluster in range(len(centers)):
+            members = [points[i] for i, label in enumerate(labels) if label == cluster]
+            if not members:
+                print("empty", cluster)
+                return
+            groups.append(members)
+        centers = [
+            (
+                sum((point[0] for point in members), Fraction(0)) / len(members),
+                sum((point[1] for point in members), Fraction(0)) / len(members),
+            )
+            for members in groups
+        ]
+        print("centers", step, " ".join(pair(c) for c in centers))
+        if labels == previous:
+            inertia = Fraction(0)
+            for point, label in zip(points, labels):
+                center = centers[label]
+                inertia += (point[0] - center[0]) ** 2 + (point[1] - center[1]) ** 2
+            print("stopped", step)
+            print("inertia", show(inertia))
+            return
+        previous = labels
+    print("not_stopped")
+
+run(
+    "six",
+    [(0, 0), (0, 1), (1, 0), (8, 8), (8, 9), (9, 8)],
+    [(0, 0), (8, 8)],
+)
+raw = [(0, 0), (0, 8), (2, 0), (2, 8)]
+run("unscaled", raw, [raw[0], raw[-1]])
+scaled = [(x * 10, y) for x, y in raw]
+run("x_times_10", scaled, [scaled[0], scaled[-1]])
+run(
+    "far_center",
+    [(0, 0), (1, 0)],
+    [(0, 0), (50, 50)],
+)
+```
+
+Printed:
+
+```text
+python 3.12.3
+run six
+n 6
+k 2
+init (0, 0) (8, 8)
+assign 1 [0, 0, 0, 1, 1, 1]
+centers 1 (1/3, 1/3) (25/3, 25/3)
+assign 2 [0, 0, 0, 1, 1, 1]
+centers 2 (1/3, 1/3) (25/3, 25/3)
+stopped 2
+inertia 8/3
+run unscaled
+n 4
+k 2
+init (0, 0) (2, 8)
+assign 1 [0, 1, 0, 1]
+centers 1 (1, 0) (1, 8)
+assign 2 [0, 1, 0, 1]
+centers 2 (1, 0) (1, 8)
+stopped 2
+inertia 4
+run x_times_10
+n 4
+k 2
+init (0, 0) (20, 8)
+assign 1 [0, 0, 1, 1]
+centers 1 (0, 4) (20, 4)
+assign 2 [0, 0, 1, 1]
+centers 2 (0, 4) (20, 4)
+stopped 2
+inertia 64
+run far_center
+n 2
+k 2
+init (0, 0) (50, 50)
+assign 1 [0, 0]
+empty 1
+```
+
+Tested with Python 3.12.3. No extra packages. A second run printed the same lines.
+
+| Run | Final labels | Centers |
+| --- | --- | --- |
+| six | 0, 0, 0, 1, 1, 1 | (1/3, 1/3) and (25/3, 25/3) |
+| unscaled | 0, 1, 0, 1 | (1, 0) and (1, 8) |
+| x_times_10 | 0, 0, 1, 1 | (0, 4) and (20, 4) |
+
+## Check
+
+On `six`, `assign 2` matches `assign 1`, so the script prints `stopped 2` and `inertia 8/3`. On the four-point pair, multiplying `x` by 10 changes the labels from `0, 1, 0, 1` to `0, 0, 1, 1`. The inertias `4` and `64` sit on different scales of `x`. The comparison I keep is the label list.
+
+## Pitfalls
+
+| What I watch | What this run shows | What I do |
+| --- | --- | --- |
+| Reading the index as a class | The labels are center indexes from this init | Write `k`, the init, and the features next to the picture |
+| Scaling one column | `unscaled` and `x_times_10` stop on different labels | Put both columns in the same units before the first assign |
+| An empty center | `far_center` prints `empty 1` and returns | There is no mean to take. The script stops |
+
+## Sources
+
+- [K-means](https://scikit-learn.org/stable/modules/clustering.html#k-means). scikit-learn user guide, section 2.3.2. The inertia is the within-cluster sum of squares, and the loop is assign-then-mean. The guide calls that loop Lloyd's algorithm.
+
+## Next
+
+The scale that changed the labels is a choice of what to write down: [A representation is a choice of what to write down](/knowledge/representation-is-a-choice).
