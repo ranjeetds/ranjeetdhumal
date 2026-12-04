@@ -64,7 +64,9 @@ flowchart TD
   V --> Y
 ```
 
-Notice the order. Projections first. Scores are <Equation tex="n \times n" display={false} />. Softmax fixes each row. Values enter only at the sum.
+<AttentionFill />
+
+Each designed row fills in turn. The last two frames are one row before and after softmax: those scores sum to 4.2, then the weights sum to 1.
 
 Four scores, 0, 0, 0, and 2, with the scale already inside them. Float64 softmax, rounded to 6 decimals:
 

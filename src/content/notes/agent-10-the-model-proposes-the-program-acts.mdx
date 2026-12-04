@@ -57,7 +57,9 @@ sequenceDiagram
   Program-->>Model: next observation
 ```
 
-A refusal is still the next observation. Drop it, and the next call is about a world the model was not shown.
+<ToolLoop />
+
+The first call is allowed and runs. The second name fails the allow-list, so Act refuses and nothing is sent.
 
 ## Code
 
