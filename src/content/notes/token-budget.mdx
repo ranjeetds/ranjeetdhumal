@@ -26,11 +26,13 @@ furtherReading:
 
 Count the messages, then refuse the call when the count is over the budget. What the window is allowed to mean is [The context window is the only input an LLM sees](/knowledge/context-window). This page is only the counter.
 
-For `gpt-4o-mini-2024-07-18`, the [token-counting notebook](https://developers.openai.com/cookbook/examples/how_to_count_tokens_with_tiktoken) adds 3 tokens per message, encodes each string field, adds 1 if a message has a `name`, then adds 3 for the reply primer. It calls the result an estimate, and says tool definitions cost extra tokens this function does not count. I did not call the API, so the number below is tiktoken on this machine, not a `usage` field.
+For `gpt-4o-mini-2024-07-18`, the [token-counting notebook](https://developers.openai.com/cookbook/examples/how_to_count_tokens_with_tiktoken) adds 3 tokens per message, encodes every string field, and when a message has a `name` adds 1 on top of that string. Then it adds 3 for the reply primer. It calls the count an estimate, not a timeless guarantee, and says requests that use the optional `functions` input will consume extra tokens on top of the estimates calculated below. I did not call the API, so the numbers below are tiktoken on this machine, not a `usage` field.
 
-<Equation tex="n(M) = 3 + \sum_{m \in M} \bigl(3 + \lvert \mathrm{encode}(m_{\mathrm{role}}) \rvert + \lvert \mathrm{encode}(m_{\mathrm{content}}) \rvert \bigr)" />
+<Equation tex="n(M) = 3 + \sum_{m \in M} \bigl(3 + \lvert \mathrm{encode}(m_{\mathrm{role}}) \rvert + \lvert \mathrm{encode}(m_{\mathrm{content}}) \rvert + \delta_m \bigr)" />
 
-A `name` adds one more. These messages have no `name`, so that branch does not run. Refuse when <Equation tex="n(M) \gt B" display={false} />.
+<Equation tex="\delta_m = \begin{cases} \lvert \mathrm{encode}(m_{\mathrm{name}}) \rvert + 1 & \text{when } m \text{ has a name} \\ 0 & \text{otherwise.} \end{cases}" />
+
+The three messages in the meter have no `name`, so <Equation tex="\delta_m = 0" display={false} />. Refuse when <Equation tex="n(M) \gt B" display={false} />.
 
 <Figure caption="Count, then return the count or refuse it.">
 
@@ -111,7 +113,10 @@ def count_messages(msgs, model=MODEL):
                 raise TypeError(f"{key} must be a string")
             total += len(encoding.encode(value))
         if "name" in message:
-            total += 1
+            name = message["name"]
+            if not isinstance(name, str):
+                raise TypeError("name must be a string")
+            total += len(encoding.encode(name)) + 1
     total += 3  # reply primer from the cookbook
     return total
 
@@ -143,6 +148,13 @@ except ValueError as exc:
     print("budget 27", exc)
 shorter = messages[:2]
 print("no assistant", count_messages(shorter), "budget 27", enforce_budget(shorter, 27))
+named = [
+    {"role": "developer", "name": "policy", "content": "Answer with one tool name."},
+    messages[1],
+    messages[2],
+]
+print("policy tokens", len(encoding.encode("policy")))
+print("name policy", count_messages(named))
 ```
 
 Tested with Python 3.12.3 and tiktoken 0.14.0. Install with `pip install tiktoken`.
@@ -156,12 +168,14 @@ primer 3 total 28
 budget 28 28
 budget 27 28 tokens exceeds budget 27
 no assistant 23 budget 27 23
+policy tokens 1
+name policy 30
 ```
 
-`encoding_for_model` picked `o200k_base`. The three messages sum to 25 before the primer. A budget of 28 returns 28. A budget of 27 raises. Dropping the assistant message leaves 23, which a budget of 27 accepts.
+`encoding_for_model` picked `o200k_base`. The three messages sum to 25 before the primer. A budget of 28 returns 28. A budget of 27 raises. Dropping the assistant message leaves 23, which a budget of 27 accepts. Naming the developer message `policy` adds that string's 1 token plus 1, so 28 becomes 30.
 
 ## How I'd learn it
 
-Add a `name` to the developer message and rerun. The total should rise by the tokens in that string, plus the extra 1 in the `name` branch. Then point the model string at something else and read the `ValueError`. The pin is there because the notebook uses different snapshots for other names, and I did not re-check those.
+Change `policy` to a longer word and rerun. The `name policy` line should move by the new string's token count plus 1, not by 1 alone. Then point the model string at something else and read the `ValueError`. The pin is there because the notebook uses different snapshots for other names, and I did not re-check those.
 
 Next: [How system, user, and assistant messages are ordered](/knowledge/chat-message-roles).
