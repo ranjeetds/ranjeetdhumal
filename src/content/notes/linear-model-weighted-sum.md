@@ -6,21 +6,92 @@ topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27
 tags: [linear-models]
+prerequisites:
+  - "What a supervised learning problem is"
 objectives:
-  - Write a linear prediction as a weighted sum plus a bias.
-  - Say what shape of boundary that family cannot make.
+  - "Compute a prediction as a weighted sum plus a bias."
+  - "Point at the bias as a term that does not multiply a feature."
+furtherReading:
+  - title: "Linear decision boundaries and why logistic regression stays flat"
+    href: /knowledge/linear-decision-boundary
 ---
 
-A linear model takes each feature, multiplies it by a weight, and adds the products, plus a bias. The prediction is that sum, or a fixed function of that sum if you need a probability or a class. There is one weight per feature. The weight is the change in the sum when that feature moves by one and the others stay put.
+A linear model multiplies each feature by its own weight, adds those products, and adds a bias. One feature is the line in [What a supervised learning problem is](/knowledge/supervised-learning-problem). Here there are two.
 
-That is the whole family. It is small, which is why it is the right first model and often the right last one. You can read a weight. You can say which feature the fit used. You can notice a weight that only makes sense if a column was scaled in a way you did not intend. A larger model can hide the same mistake inside a shape you cannot read.
+$$
+\hat{y} = w \cdot x + b = \sum_j w_j x_j + b
+$$
 
-## What the sum cannot bend around
+<figure>
+<svg viewBox="0 0 360 168" class="h-auto w-full text-ink" role="img" aria-label="Products 6 and -4 sum with bias 1 to prediction 3">
+  <rect x="16" y="28" width="72" height="36" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+  <rect x="16" y="100" width="72" height="36" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+  <rect x="124" y="64" width="88" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+  <rect x="248" y="64" width="96" height="40" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+  <line x1="88" y1="46" x2="124" y2="76" stroke="var(--accent)" stroke-width="1.5"></line>
+  <line x1="88" y1="118" x2="124" y2="92" stroke="var(--accent)" stroke-width="1.5"></line>
+  <line x1="212" y1="84" x2="248" y2="84" stroke="var(--accent)" stroke-width="1.5"></line>
+  <text x="52" y="52" text-anchor="middle" fill="currentColor" font-size="14">6</text>
+  <text x="52" y="124" text-anchor="middle" fill="currentColor" font-size="14">−4</text>
+  <text x="168" y="89" text-anchor="middle" fill="currentColor" font-size="14">sum 2</text>
+  <text x="296" y="80" text-anchor="middle" fill="currentColor" font-size="13">+ bias 1</text>
+  <text x="296" y="96" text-anchor="middle" fill="currentColor" font-size="13">predict 3</text>
+</svg>
+<figcaption>Weights 2 and −1 times features 3 and 4. The products are 6 and −4. Bias 1 makes the prediction 3.</figcaption>
+</figure>
 
-Because the sum is linear, a level set of it is flat. In a plane, the boundary between two classes is a line. [Decision boundaries](/studio/decision-boundaries) draws that line against a cloud of points. If the classes wrap around each other, no setting of the weights will separate them. The failure is the family, not the optimiser. Adding a bend between weighted sums is how a network leaves this family, which is the point of [How neural networks learn: forward pass, then one step](/knowledge/how-neural-networks-learn).
+## Two features
 
-[When to use a linear model](/guides/when-to-use-a-linear-model) is the checklist for when the sum is enough.
+Weights (2, −1), features (3, 4), bias 1.
 
-## What this does not say
+```python
+import sys
 
-A linear model is not a claim that the world is linear. It is a claim that, on these features, a weighted sum is a good enough guess. Change the features — a product, a bin, a distance — and the same sum can express a boundary that looks curved in the original coordinates. The linearity is in the weights, not in the story you tell about the raw columns.
+def predict(weights, features, bias):
+    if len(weights) != len(features):
+        raise ValueError("weights and features must have the same length")
+    total = bias
+    products = []
+    for weight, feature in zip(weights, features):
+        product = weight * feature
+        products.append(product)
+        total += product
+    return products, total
+
+print("python", sys.version.split()[0])
+products, prediction = predict((2, -1), (3, 4), 1)
+print("products", products)
+print("prediction", prediction)
+```
+
+Printed:
+
+```text
+python 3.12.3
+products [6, -4]
+prediction 3
+```
+
+Tested with Python 3.12.3.
+
+The level set of this sum is flat. A logistic function of the same sum stays on that flat cut. That picture is [Linear decision boundaries and why logistic regression stays flat](/knowledge/linear-decision-boundary).
+
+## Check
+
+I multiply 2 by 3 and −1 by 4, add the bias 1, and get 3.
+
+## Pitfalls
+
+| Pitfall | What I watch |
+| --- | --- |
+| Comparing weights in different units | Each weight is the change in the sum when its feature moves by one. The units are the feature's units. |
+| Folding the bias into a feature by mistake | The bias is added once. It does not multiply x1 or x2. |
+| Expecting the sum to bend | Products of features, or a later nonlinearity, are a different family. |
+
+## Sources
+
+Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/), MIT Press, 2016. Chapter 5, section 5.1.4, Example: Linear Regression, in [Machine Learning Basics](https://www.deeplearningbook.org/contents/ml.html).
+
+## Next
+
+[Linear decision boundaries and why logistic regression stays flat](/knowledge/linear-decision-boundary)

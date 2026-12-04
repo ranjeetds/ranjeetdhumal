@@ -7,58 +7,159 @@ maturity: budding
 publishedAt: 2026-11-28
 tags: [linear-models]
 prerequisites:
-  - Write a prediction as a weighted sum plus a bias.
+  - "A linear model is a weighted sum plus a bias"
 objectives:
-  - Fit the idea of a linear classifier by hand on two features.
-  - Read a weight as the change in the score when one feature moves by one.
-  - Recognise a layout of points that no straight cut can separate.
+  - "Compute a logistic probability from a weighted sum."
+  - "Show a flat cut that misses one of four corner points."
 furtherReading:
-  - title: "A linear model is a weighted sum plus a bias"
-    href: /knowledge/linear-model-weighted-sum
-  - title: Decision boundaries
-    href: /studio/decision-boundaries
+  - title: "How neural networks learn: forward pass, then one step"
+    href: /knowledge/how-neural-networks-learn
 ---
 
-A linear model is the last common model you can read in full. Every feature has one number, the weight. Add a bias and you have the whole rule. That smallness is the reason to start here, and often the reason to stop here. When the rule fails, the failure is visible: the boundary is flat, and the points are not.
+Logistic regression turns a weighted sum into a probability with a logistic function, then thresholds that probability. The sum itself is [A linear model is a weighted sum plus a bias](/knowledge/linear-model-weighted-sum). The level set where the probability is one half is the same flat line as the sum being zero, because the logistic function of zero is one half.
 
-## The score
+<Equation tex="\sigma(z) = \frac{1}{1 + e^{-z}}, \qquad \hat{p} = \sigma(w \cdot x + b)" />
 
-Two features, <Equation tex="x_1" display={false} /> and <Equation tex="x_2" display={false} />. A linear score is
+<Figure caption="The logistic function is applied to the weighted sum. One half sits where that sum is zero.">
 
-<Equation tex="s = w_1 x_1 + w_2 x_2 + b" />
+```mermaid
+flowchart LR
+  S[weighted sum] --> G[logistic]
+  G --> H[one half on the same line]
+```
 
-Predict a class by the sign of <Equation tex="s" display={false} />. Positive means one class, negative means the other. The boundary is the set of points where the score is zero:
+</Figure>
 
-<Equation tex="w_1 x_1 + w_2 x_2 + b = 0" />
+<StepFigure title="A flat cut, then four corners">
+  <Step caption="Weights (1, 1) and bias -1 score (0, 0) at -1 and (1, 1) at 1. The line between them is where the score is 0.">
+    <svg viewBox="0 0 300 200" class="h-auto w-full text-ink" role="img" aria-label="Two points separated by the line x plus y equals 1">
+      <line x1="36" y1="168" x2="270" y2="168" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="36" y1="168" x2="36" y2="16" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="76" y1="33" x2="236" y2="133" stroke="var(--accent)" stroke-width="1.5"></line>
+      <circle cx="76" cy="133" r="5" fill="var(--signal)"></circle>
+      <circle cx="236" cy="33" r="5" fill="var(--accent)"></circle>
+      <text x="84" y="152" fill="currentColor" font-size="12">(0, 0)</text>
+      <text x="176" y="28" fill="currentColor" font-size="12">(1, 1)</text>
+    </svg>
+  </Step>
+  <Step caption="The logistic function maps those scores to 0.268941 and 0.731059. At score 0 it prints 0.500000, on the line.">
+    <svg viewBox="0 0 300 200" class="h-auto w-full text-ink" role="img" aria-label="Probabilities 0.268941 and 0.731059 on either side of the line, 0.5 on the line">
+      <line x1="36" y1="168" x2="270" y2="168" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="36" y1="168" x2="36" y2="16" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="76" y1="33" x2="236" y2="133" stroke="var(--accent)" stroke-width="1.5"></line>
+      <circle cx="76" cy="133" r="5" fill="var(--signal)"></circle>
+      <circle cx="236" cy="33" r="5" fill="var(--accent)"></circle>
+      <text x="88" y="150" fill="currentColor" font-size="12">0.268941</text>
+      <text x="150" y="24" fill="currentColor" font-size="12">0.731059</text>
+      <text x="148" y="96" fill="var(--accent)" font-size="12">0.500000</text>
+    </svg>
+  </Step>
+  <Step caption="On the four corners, weights (1, 1) and bias -0.5 score (1, 1) at 1.5. That point stays on the positive side of the cut.">
+    <svg viewBox="0 0 300 200" class="h-auto w-full text-ink" role="img" aria-label="Four corner points and a line that leaves (1, 1) on the positive side">
+      <line x1="36" y1="168" x2="270" y2="168" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="36" y1="168" x2="36" y2="16" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="76" y1="83" x2="236" y2="183" stroke="var(--accent)" stroke-width="1.5"></line>
+      <circle cx="76" cy="33" r="5" fill="var(--accent)"></circle>
+      <rect x="231" y="128" width="10" height="10" fill="var(--signal)"></rect>
+      <rect x="71" y="128" width="10" height="10" fill="var(--signal)"></rect>
+      <circle cx="236" cy="33" r="8" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 2"></circle>
+      <circle cx="236" cy="33" r="5" fill="var(--signal)"></circle>
+      <text x="88" y="30" fill="currentColor" font-size="12">(0, 1) +</text>
+      <text x="168" y="128" fill="currentColor" font-size="12">(1, 0) +</text>
+      <text x="88" y="156" fill="currentColor" font-size="12">(0, 0)</text>
+      <text x="188" y="22" fill="currentColor" font-size="12">(1, 1) score 1.5</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-In a plane that equation is a straight line. In three features it is a flat sheet. The family never grows a bend. A weight does not depend on the value of another feature, so the model cannot say “<Equation tex="x_1" display={false} /> matters only when <Equation tex="x_2" display={false} /> is large.” That sentence is an interaction. A linear score does not contain one.
+## A flat cut
 
-Read <Equation tex="w_1" display={false} /> this way. Hold <Equation tex="x_2" display={false} /> still and increase <Equation tex="x_1" display={false} /> by 1. The score changes by <Equation tex="w_1" display={false} />. If the features are in different units, the weights are in different units too. A weight of 10 on a column measured in metres is not “larger” than a weight of 0.1 on a column measured in millimetres until you have put them on a scale you chose. The number is the change in the score per unit of that column, nothing more.
+Want the score positive at <Equation tex="(0,1)" display={false} /> and <Equation tex="(1,0)" display={false} />, and negative at <Equation tex="(0,0)" display={false} /> and <Equation tex="(1,1)" display={false} />:
 
-## Two points you can separate
+<Equation tex="w_2 + b > 0, \quad w_1 + b > 0, \quad b < 0, \quad w_1 + w_2 + b < 0" />
 
-Class A at <Equation tex="(0, 0)" display={false} />, class B at <Equation tex="(1, 1)" display={false} />. The weights <Equation tex="w_1 = 1" display={false} />, <Equation tex="w_2 = 1" display={false} />, <Equation tex="b = -1" display={false} /> give
+Add the first two: <Equation tex="w_1 + w_2 + 2b > 0" display={false} />. The last inequality says <Equation tex="w_1 + w_2 < -b" display={false} />, so <Equation tex="w_1 + w_2 + 2b < b" display={false} />. Combined with <Equation tex="b < 0" display={false} />, that sum is negative. It cannot also be positive. No weights put those four points on opposite sides of a flat cut.
 
-<Equation tex="s(0,0) = -1, \qquad s(1,1) = 1" />
+```python
+import math
+import sys
 
-The line <Equation tex="x_1 + x_2 = 1" display={false} /> sits between them. Many other lines would too. “The” linear separator is not unique when the points do not pin it down. A fitting procedure picks one of them by the loss you chose. Reading the weights still works: each weight is the change in the score for that feature.
+def weighted_sum(weights, features, bias):
+    total = bias
+    for weight, feature in zip(weights, features):
+        total += weight * feature
+    return total
 
-## Four points you cannot
+def sigmoid(score):
+    return 1.0 / (1.0 + math.exp(-score))
 
-Place two classes in opposite corners. Class A at <Equation tex="(0, 1)" display={false} /> and <Equation tex="(1, 0)" display={false} />. Class B at <Equation tex="(0, 0)" display={false} /> and <Equation tex="(1, 1)" display={false} />. This layout is called exclusive-or when the features are bits: the label is “on” when the two bits differ.
+def separates(positive, negative, weights, bias):
+    for features in positive:
+        if weighted_sum(weights, features, bias) <= 0:
+            return False
+    for features in negative:
+        if weighted_sum(weights, features, bias) >= 0:
+            return False
+    return True
 
-Suppose a line could put both A points on the positive side and both B points on the negative side. Adding the two A scores and adding the two B scores leads to a contradiction: the same sum of weights would need to be both positive and negative. No choice of <Equation tex="w_1" display={false} />, <Equation tex="w_2" display={false} />, and <Equation tex="b" display={false} /> works. Turning the learning rate up will not find them. They are not in the family.
+print("python", sys.version.split()[0])
+weights = (1.0, 1.0)
+bias = -1.0
+for features in ((0.0, 0.0), (1.0, 1.0)):
+    score = weighted_sum(weights, features, bias)
+    print("separable", features, score, format(sigmoid(score), ".6f"))
+print("at_zero", format(sigmoid(0.0), ".6f"))
 
-You can leave the family in two honest ways. Add a feature you compute yourself, such as the product <Equation tex="x_1 x_2" display={false} />, and the new three-number score can separate these corners. Or put a bend between weighted sums, which is what a later network does without asking you to name the product. Both moves change the family. Neither is a different setting of the same three numbers.
+positive = ((0.0, 1.0), (1.0, 0.0))
+negative = ((0.0, 0.0), (1.0, 1.0))
+trial_weights = (1.0, 1.0)
+trial_bias = -0.5
+for features in positive + negative:
+    print("corners", features, weighted_sum(trial_weights, features, trial_bias))
+for trial in (((1.0, 1.0), -0.5), ((1.0, -1.0), 0.0), ((0.0, 0.0), 1.0)):
+    print("flat_cut", trial[0], trial[1], separates(positive, negative, trial[0], trial[1]))
+```
 
-## The picture
+Printed:
 
-<Viz id="decision-boundaries" />
+```text
+python 3.12.3
+separable (0.0, 0.0) -1.0 0.268941
+separable (1.0, 1.0) 1.0 0.731059
+at_zero 0.500000
+corners (0.0, 1.0) 0.5
+corners (1.0, 0.0) 0.5
+corners (0.0, 0.0) -0.5
+corners (1.0, 1.0) 1.5
+flat_cut (1.0, 1.0) -0.5 False
+flat_cut (1.0, -1.0) 0.0 False
+flat_cut (0.0, 0.0) 1.0 False
+```
 
-The eight points are fixed, in opposite corners. They are a designed layout, not a dataset from a measurement. Switch to the linear cut and move Fit from the start of the slider to the end. The cut stays straight. A dashed ring is a point the rule still gets wrong. Switch to the tree. The boundary is allowed to turn a corner, because a tree is a different family. The probe lets you read which class the current rule calls one location. The linear rule’s leftover mistakes are the point of this chapter, not a reason to keep sliding.
+Tested with Python 3.12.3.
 
-## What a weight is allowed to mean
+The three `flat_cut` lines are three attempts. The algebra above is what covers every weight. Any monotone function <Equation tex="g" display={false} /> of the same sum is constant on the line <Equation tex="w \cdot x + b = 0" display={false} />, because every point on that line feeds <Equation tex="g" display={false} /> the same number.
 
-A fitted weight is the number that made the loss small on the rows you showed it, inside this family. It is not a cause, and it is not a licence to change the feature in the world and expect the target to move by <Equation tex="w" display={false} />. If two columns move together, the fit can put the weight on either of them. The score on the training rows can look the same.
+<Equation tex="g(w \cdot x + b) = g(0)" />
 
-The short note [A linear model is a weighted sum plus a bias](/knowledge/linear-model-weighted-sum) is the same claim in fewer pages. The next chapter is what happens when a richer family fits the rows you have and still fails on the next batch.
+For the logistic function that number is zero, and <Equation tex="\sigma(0) = \tfrac{1}{2}" display={false} />. A different monotone link is constant on the same line and is not one half there.
+
+## Check
+
+I add <Equation tex="1 + 1 - 1" display={false} /> for the point <Equation tex="(1, 1)" display={false} /> on the first cut, and I evaluate the logistic function at 0. The score is 1 and the probability at 0 is 0.500000.
+
+## Pitfalls
+
+| Pitfall | What I watch |
+| --- | --- |
+| A cut that is right on three corners | The trial with bias −0.5 scores three corners on the wanted side and scores <Equation tex="(1, 1)" display={false} /> at 1.5. |
+| Moving the threshold off one half | The default in the scikit-learn note below is 0.5, which is score 0. A different threshold is a parallel line, still flat. |
+| Asking the same three numbers to bend | The family has one weight per feature and one bias. A product feature, or a later nonlinearity, is a different family. |
+
+## Sources
+
+scikit-learn documentation, [1.1. Linear Models](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression), section 1.1.11, Logistic regression. The page title when checked was “1.1. Linear Models — scikit-learn 1.9.1 documentation”. In the binary case the predicted probability is the logistic function of <Equation tex="X_i w + w_0" display={false} />, and the default threshold on that probability is 0.5.
+
+## Next
+
+[How neural networks learn: forward pass, then one step](/knowledge/how-neural-networks-learn)
