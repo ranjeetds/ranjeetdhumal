@@ -6,13 +6,15 @@
  * `github.event.pull_request.base.sha...HEAD`. That sha is the base commit
  * GitHub merged, including when the checkout is the synthetic merge commit.
  * A branch ref can point somewhere else and then the diff walks back through
- * renames that already landed on the base. Push runs fall back to
- * `github.event.before` when it is a real commit. A branch, title, or label
- * containing `url-migration` skips the rename check.
+ * renames that already landed on the base. A push inspects only non-merge
+ * commits in that push which are not already on another remote, so merging
+ * the base does not recount its renames. A branch, title, or label containing
+ * `url-migration` skips the rename check.
  */
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { appendFileSync, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -21,7 +23,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const contentRoot = path.join(root, 'src', 'content');
 
-const FIXED_PAGES = ['/knowledge/how-to-read-this-notebook', '/knowledge/supervised-learning-problem'];
+const FIXED_PAGES = ['/knowledge/how-to-read-this-notebook', '/knowledge/what-a-learning-problem-is'];
 const SAMPLE_COUNT = 2;
 const VIEWPORT = { width: 390, height: 844 };
 
@@ -38,8 +40,8 @@ function fail(rule, text) {
   note(`FAIL  ${rule}: ${text}`);
 }
 
-function git(args) {
-  return spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+function git(args, cwd = root) {
+  return spawnSync('git', args, { cwd, encoding: 'utf8' });
 }
 
 function walkHtml(dir, out = []) {
@@ -123,11 +125,6 @@ function resolveBaseSha() {
     if (commitExists(prSha)) return { sha: prSha, why: 'pull_request.base.sha' };
     fail('renames', `PR base commit ${prSha} is not in this checkout`);
     return null;
-  }
-
-  const before = event?.before;
-  if (typeof before === 'string' && /^[0-9a-f]{40}$/i.test(before) && !/^0+$/.test(before) && commitExists(before)) {
-    return { sha: before, why: 'push event before' };
   }
 
   const name = process.env.GITHUB_BASE_REF;
@@ -363,37 +360,131 @@ function reportRenameProblems(problems) {
   return unique.length;
 }
 
+function otherOriginRefs(cwd, branchName) {
+  const listed = git(['for-each-ref', '--format=%(refname)', 'refs/remotes/origin'], cwd);
+  if (listed.status !== 0) return [];
+  const self = branchName ? `refs/remotes/origin/${branchName}` : '';
+  return listed.stdout
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((ref) => ref && ref !== self);
+}
+
+function parseCommitLog(text) {
+  const commits = [];
+  let current = null;
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim();
+    if (/^[0-9a-f]{40}$/.test(trimmed)) {
+      current = { sha: trimmed, entries: [] };
+      commits.push(current);
+      continue;
+    }
+    if (!trimmed || !current) continue;
+    current.entries.push(parseStatus(line));
+  }
+  return commits;
+}
+
+/** Non-merge commits in this push that no other remote already has. */
+function authoredCommits(cwd, { before, branchName, head = 'HEAD' }) {
+  const others = otherOriginRefs(cwd, branchName);
+  const args = ['log', '--no-merges', '--name-status', '-M', '--format=%H'];
+  if (before) args.push(`${before}..${head}`);
+  else args.push(head);
+  if (others.length > 0) args.push('--not', ...others);
+  const result = git(args, cwd);
+  if (result.status !== 0) return { error: result.stderr.trim() || result.stdout.trim(), commits: [] };
+  return { error: null, commits: parseCommitLog(result.stdout) };
+}
+
+function problemsForCommits(cwd, commits) {
+  const problems = [];
+  for (const commit of commits) {
+    const readOld = (file) => {
+      const shown = git(['show', `${commit.sha}^:${file}`], cwd);
+      return shown.status === 0 ? shown.stdout : null;
+    };
+    const readNew = (file) => {
+      const shown = git(['show', `${commit.sha}:${file}`], cwd);
+      return shown.status === 0 ? shown.stdout : null;
+    };
+    problems.push(...classifyArticleChanges(commit.entries, readOld, readNew));
+  }
+  return problems;
+}
+
+function isPushEvent() {
+  if (process.env.GITHUB_EVENT_NAME === 'push') return true;
+  const event = readEvent();
+  return Boolean(event && !event.pull_request && typeof event.before === 'string');
+}
+
+function pushBefore() {
+  const before = readEvent()?.before;
+  if (typeof before !== 'string') return { before: null, why: 'new branch' };
+  if (/^0+$/.test(before)) return { before: null, why: 'new branch' };
+  if (!/^[0-9a-f]{40}$/i.test(before) || !commitExists(before)) {
+    return { error: `push before ${before} is not in this checkout` };
+  }
+  return { before, why: `since ${before.slice(0, 12)}` };
+}
+
+function branchRefName() {
+  return process.env.GITHUB_REF_NAME || process.env.GITHUB_HEAD_REF || '';
+}
+
+function problemsForRange(cwd, range, oldRev) {
+  const entries = diffNameStatus(range).map(parseStatus);
+  const readOld = (file) => showFile(`${oldRev}:${file}`);
+  const readNew = (file) => {
+    if (oldRev === 'HEAD') {
+      const current = path.join(cwd, file);
+      if (existsSync(current)) return readFileSync(current, 'utf8');
+    }
+    return showFile(`HEAD:${file}`);
+  };
+  return classifyArticleChanges(entries, readOld, readNew);
+}
+
+function finishRenames(problems) {
+  const count = reportRenameProblems(problems);
+  if (count === 0 && !failures.some((item) => item.rule === 'renames')) {
+    note('pass  renames: no article rename, delete, or slug change');
+  }
+}
+
 function checkRenames(base) {
   const reason = skipRenames();
   if (reason) {
     note(`pass  renames: skipped (${reason} marks a URL migration)`);
     return;
   }
-  const ranges = [];
+  const problems = [];
   if (base) {
     note(`note  renames: diff ${base.sha.slice(0, 12)}...HEAD (${base.why})`);
-    ranges.push({ range: `${base.sha}...HEAD`, oldRev: base.sha });
+    problems.push(...problemsForRange(root, `${base.sha}...HEAD`, base.sha));
+  } else if (isPushEvent()) {
+    const prior = pushBefore();
+    if (prior.error) {
+      fail('renames', prior.error);
+      return;
+    }
+    const branchName = branchRefName();
+    const found = authoredCommits(root, { before: prior.before, branchName });
+    if (found.error) {
+      fail('renames', `git log failed. ${found.error}`);
+      return;
+    }
+    note(
+      `note  renames: ${found.commits.length} commit(s) authored on this push (${prior.why}), excluding other remotes`,
+    );
+    problems.push(...problemsForCommits(root, found.commits));
   } else {
     note('note  renames: no pull request base sha; comparing uncommitted changes only');
   }
-  ranges.push({ range: 'HEAD', oldRev: 'HEAD' });
-  const problems = [];
-  for (const spec of ranges) {
-    const entries = diffNameStatus(spec.range).map(parseStatus);
-    const readOld = (file) => showFile(`${spec.oldRev}:${file}`);
-    const readNew = (file) => {
-      if (spec.oldRev === 'HEAD') {
-        const current = path.join(root, file);
-        if (existsSync(current)) return readFileSync(current, 'utf8');
-      }
-      return showFile(`HEAD:${file}`);
-    };
-    problems.push(...classifyArticleChanges(entries, readOld, readNew));
-  }
-  const count = reportRenameProblems(problems);
-  if (count === 0 && !failures.some((item) => item.rule === 'renames')) {
-    note('pass  renames: no article rename, delete, or slug change');
-  }
+  problems.push(...problemsForRange(root, 'HEAD', 'HEAD'));
+  finishRenames(problems);
 }
 
 function runSelfCheck() {
@@ -433,6 +524,64 @@ function runSelfCheck() {
     { [`old:${md}`]: plain, [`new:${other}`]: plain },
     'rename',
   );
+  errors.push(...pushHistorySelfCheck());
+  return errors;
+}
+
+function runGit(dir, args) {
+  const result = spawnSync('git', ['-c', 'user.email=check@example.com', '-c', 'user.name=check', ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+  });
+  if (result.status !== 0) throw new Error(result.stderr || result.stdout || `git ${args[0]} failed`);
+  return result.stdout.trim();
+}
+
+/** A push that merges another remote's renames must pass; a rename made on this branch must fail. */
+function pushHistorySelfCheck() {
+  const dir = mkdtempSync(path.join(tmpdir(), 'check-build-'));
+  const errors = [];
+  try {
+    const noteDir = path.join(dir, 'src', 'content', 'notes');
+    mkdirSync(noteDir, { recursive: true });
+    const body = '---\ntitle: T\n---\n\nBody.\n';
+    writeFileSync(path.join(noteDir, 'moved.md'), body);
+    writeFileSync(path.join(noteDir, 'keep.md'), body);
+    runGit(dir, ['init', '-b', 'feature']);
+    runGit(dir, ['add', '.']);
+    runGit(dir, ['commit', '-m', 'start']);
+    runGit(dir, ['checkout', '-b', 'migration']);
+    runGit(dir, ['mv', 'src/content/notes/moved.md', 'src/content/notes/relocated.md']);
+    runGit(dir, ['commit', '-m', 'rename on the base']);
+    runGit(dir, ['update-ref', 'refs/remotes/origin/migration', 'HEAD']);
+    runGit(dir, ['checkout', 'feature']);
+    writeFileSync(path.join(noteDir, 'keep.md'), `${body}\nEdited.\n`);
+    runGit(dir, ['add', '.']);
+    runGit(dir, ['commit', '-m', 'edit on the branch']);
+    const before = runGit(dir, ['rev-parse', 'HEAD']);
+    runGit(dir, ['merge', 'migration', '-m', 'merge the base']);
+    const merged = authoredCommits(dir, { before, branchName: 'feature' });
+    const mergedProblems = merged.error ? [merged.error] : problemsForCommits(dir, merged.commits);
+    if (mergedProblems.length > 0) {
+      errors.push(`push merge of a renamed base should pass: ${mergedProblems.join('; ')}`);
+    }
+    const fresh = authoredCommits(dir, { before: null, branchName: 'feature' });
+    const freshProblems = fresh.error ? [fresh.error] : problemsForCommits(dir, fresh.commits);
+    if (freshProblems.length > 0) {
+      errors.push(`new branch that only merged remote renames should pass: ${freshProblems.join('; ')}`);
+    }
+    runGit(dir, ['mv', 'src/content/notes/keep.md', 'src/content/notes/kept.md']);
+    runGit(dir, ['commit', '-m', 'rename on this branch']);
+    const own = authoredCommits(dir, { before, branchName: 'feature' });
+    const ownProblems = own.error ? [] : problemsForCommits(dir, own.commits);
+    if (own.error || !ownProblems.some((problem) => problem.includes('rename'))) {
+      errors.push(`push of this branch's own rename should fail: ${own.error || ownProblems.join('; ') || 'passed'}`);
+    }
+  } catch (error) {
+    errors.push(`push history self-check: ${error instanceof Error ? error.message : String(error)}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   return errors;
 }
 
