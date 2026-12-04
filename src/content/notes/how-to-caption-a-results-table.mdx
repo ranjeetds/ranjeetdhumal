@@ -17,24 +17,24 @@ $$
 \mathrm{caption}(D, f) = \big(|D|,\; \mathrm{name}(D),\; \mathrm{Acc}(f, D)\big)
 $$
 
-[The data split is part of the result](/knowledge/split-changes-the-score) is why the split is in that triple. Two rows below share a rule and differ in the holdout, so a sentence about the rule being the cause is ahead of what the columns show.
+[The data split is part of the result](/knowledge/split-changes-the-score) is why the split is in that triple. The two captions below score one labeled table on two folds. The six pairs do not change, and the rule does not change. The fold does.
 
 [HELM](https://arxiv.org/abs/2211.09110) scores metrics on named scenarios. The abstract lists accuracy, calibration, robustness, fairness, bias, toxicity, and efficiency. A bare number has dropped the scenario and the metric. The captions below are this script's fields, and the accuracies are this script's counts.
 
 ## The picture
 
-<Figure caption="Each accuracy keeps its own n, split, and metric. Both rows use the same rule.">
-  <svg viewBox="0 0 360 210" class="h-auto w-full text-ink" role="img" aria-label="holdout-1 accuracy 5/6 with n=6 and metric accuracy. holdout-2 accuracy 1 with n=6 and metric accuracy.">
+<Figure caption="Each accuracy keeps its own n, fold, and metric. Both folds use the same six labeled pairs and the same rule.">
+  <svg viewBox="0 0 360 210" class="h-auto w-full text-ink" role="img" aria-label="fold-A accuracy 1 with n=3. fold-B accuracy 2/3 with n=3. Same six labeled pairs.">
     <rect x="12" y="12" width="336" height="186" rx="8" fill="var(--surface)" stroke="var(--line-strong)"></rect>
-    <text x="28" y="40" fill="currentColor" font-size="14">rule, holdout-1</text>
-    <text x="280" y="40" fill="currentColor" font-size="14">5/6</text>
-    <text x="28" y="64" fill="var(--accent)" font-size="13">n=6 · split=holdout-1 · accuracy</text>
+    <text x="28" y="40" fill="currentColor" font-size="14">rule, fold-A</text>
+    <text x="300" y="40" fill="currentColor" font-size="14">1</text>
+    <text x="28" y="64" fill="var(--accent)" font-size="13">n=3 · split=fold-A · accuracy</text>
     <line x1="28" y1="84" x2="332" y2="84" stroke="var(--line)"></line>
-    <text x="28" y="114" fill="currentColor" font-size="14">rule, holdout-2</text>
-    <text x="300" y="114" fill="currentColor" font-size="14">1</text>
-    <text x="28" y="138" fill="var(--accent)" font-size="13">n=6 · split=holdout-2 · accuracy</text>
+    <text x="28" y="114" fill="currentColor" font-size="14">rule, fold-B</text>
+    <text x="280" y="114" fill="currentColor" font-size="14">2/3</text>
+    <text x="28" y="138" fill="var(--accent)" font-size="13">n=3 · split=fold-B · accuracy</text>
     <line x1="28" y1="156" x2="332" y2="156" stroke="var(--line)"></line>
-    <text x="28" y="180" fill="currentColor" font-size="13">same rule · the split is the column that moved</text>
+    <text x="28" y="180" fill="currentColor" font-size="13">same six pairs · only the fold changed</text>
   </svg>
 </Figure>
 
@@ -62,27 +62,26 @@ def caption(fields):
         return "reject " + " ".join(missing)
     return f"n={fields['n']}; split={fields['split']}; metric={fields['metric']}"
 
-holdouts = {
-    "holdout-1": [(0, 0), (1, 0), (2, 1), (3, 0), (4, 1), (5, 1)],
-    "holdout-2": [(0, 0), (1, 0), (2, 1), (3, 1), (4, 1), (5, 1)],
-}
-for name, pairs in holdouts.items():
+rows = [(0, 0), (1, 0), (2, 1), (3, 0), (4, 1), (5, 1)]
+folds = {"fold-A": (0, 1, 2), "fold-B": (3, 4, 5)}
+for name, idxs in folds.items():
+    pairs = [rows[i] for i in idxs]
     hits, n, acc = accuracy(pairs)
     fields = {"n": n, "split": name, "metric": "accuracy"}
-    print(name, "correct", hits, "n", n, "acc", acc)
+    print(name, "rows", ",".join(str(i) for i in idxs), "correct", hits, "n", n, "acc", acc)
     print("caption", caption(fields))
 
-print("missing_metric", caption({"n": 6, "split": "holdout-1", "metric": ""}))
-print("missing_split", caption({"n": 6, "split": "", "metric": "accuracy"}))
-print("missing_n", caption({"n": None, "split": "holdout-1", "metric": "accuracy"}))
+print("missing_metric", caption({"n": 3, "split": "fold-A", "metric": ""}))
+print("missing_split", caption({"n": 3, "split": "", "metric": "accuracy"}))
+print("missing_n", caption({"n": None, "split": "fold-A", "metric": "accuracy"}))
 ```
 
 ```text
 python 3.12.3
-holdout-1 correct 5 n 6 acc 5/6
-caption n=6; split=holdout-1; metric=accuracy
-holdout-2 correct 6 n 6 acc 1
-caption n=6; split=holdout-2; metric=accuracy
+fold-A rows 0,1,2 correct 3 n 3 acc 1
+caption n=3; split=fold-A; metric=accuracy
+fold-B rows 3,4,5 correct 2 n 3 acc 2/3
+caption n=3; split=fold-B; metric=accuracy
 missing_metric reject metric
 missing_split reject split
 missing_n reject n
@@ -92,14 +91,14 @@ Tested with Python 3.12.3.
 
 ## Check
 
-Cover the caption and read the cell `5/6`. Put back `n=6`, `split=holdout-1`, and `metric=accuracy` before you compare it with `1` on holdout-2. The rule is the part that matched.
+Cover the caption and read the cell `1`. Put back `n=3`, `split=fold-A`, and `metric=accuracy` before you compare it with `2/3` on fold-B. The six labels are the part that matched.
 
 ## Pitfalls
 
 | Mistake | What the reader is handed | What to add |
 | --- | --- | --- |
 | A cell with the metric in the column header and nowhere else | The header scrolls away | Repeat n, the split, and the metric in the caption |
-| "The rule caused the gap" when the split also changed | A cause the columns do not isolate | Name the column that moved. Here it is the split |
+| "The rule caused the gap" when the fold also changed | A cause the columns do not isolate | Name what moved. Here the labels match and the fold changes, from fold-A to fold-B |
 | A mean with the runs hidden | One number standing in for several | Write the count next to the mean, or print the runs |
 
 ## Sources
