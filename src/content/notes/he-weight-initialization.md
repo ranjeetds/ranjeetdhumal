@@ -5,22 +5,156 @@ description: "He initialization and the first slope of a layer, covering He vers
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27
+updatedAt: 2026-12-04
 tags: [initialization, training]
 objectives:
-  - Treat the initial weights as a scale, not as a detail.
-  - Say what goes wrong when that scale is far too large or far too small.
+  - Draw one ReLU layer at the He scale and at standard deviation 0.01.
+  - Compare the input gradient of the two draws.
+furtherReading:
+  - title: "Delving Deep into Rectifiers"
+    href: https://arxiv.org/abs/1502.01852
+  - title: "Understanding the difficulty of training deep feedforward neural networks"
+    href: https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf
+  - title: "A neuron: weighted sum, bias, and activation"
+    href: /knowledge/neuron-weighted-sum
+  - title: "Dead ReLU: a negative input and a zero local slope"
+    href: /knowledge/dead-relu
 ---
 
-Before any step, the weights are a guess. The usual guess is small random numbers, with a scale chosen so that a weighted sum of many inputs does not explode and does not vanish. That scale is the initialization. It decides the size of the activations on the first pass and, through them, the size of the first gradient.
+The first slope of a layer is the scale of the weights you drew, before any update. [He, Zhang, Ren, and Sun](https://arxiv.org/abs/1502.01852) set a ReLU layer's weights to a zero-mean Gaussian with standard deviation $$\sqrt{2 / n_{\mathrm{in}}}$$, and the bias to 0. The 2 is there because a symmetric pre-activation is negative about half the time, and a negative ReLU contributes nothing forward or backward.
 
-If the weights are far too large, a bend that saturates is already flat, and the first slope is nearly zero. If they are far too small, the network is a tiny perturbation of zero and the signal the loss can see is tiny too. In both cases the optimiser is not "slow to learn." It was handed a point where the local slope has little to say. [Training loss curves and what the learning rate does](/knowledge/training-loss-curves) starts from that point. The surface it walks is shaped by where you stood at step zero.
+$$
+\mathrm{std}(W) = \sqrt{\frac{2}{n_{\mathrm{in}}}}
+$$
 
-## What the random part is for
+[Glorot and Bengio](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf) had already set the variance to $$2 / (n_{\mathrm{in}} + n_{\mathrm{out}})$$ for a symmetric activation whose derivative at 0 is 1. A ReLU is a different bend. The unit itself is [A neuron: weighted sum, bias, and activation](/knowledge/neuron-weighted-sum).
 
-The random part breaks symmetry. If every unit in a layer starts equal, and they see the same input, they receive the same gradient and they stay equal. Distinct initial values let them move apart. The values still have to share a scale. Randomness without a scale is just a different way to start in the wrong region.
+He et al. also point at a fixed standard deviation of 0.01 as a scale that stalls deeper rectifier networks. On one layer the effect is a smaller slope, which you can measure.
 
-[A checklist for keeping neural network training stable](/guides/stable-training-checklist) lists initialization next to the bends and the normalizations that assume a sane incoming scale.
+Fan-in 8 makes the He standard deviation $$\sqrt{2/8} = 0.5$$. The comparison draw uses standard deviation 0.01 and the same seed, so each small weight is the He weight times 0.02. Thirty-two units, 256 weights. The bins run from -1.5 to 1.5 in the steps the script prints.
 
-## What this does not say
+<figure class="not-prose" style="margin:1.25rem 0;max-width:100%">
+<svg viewBox="0 0 360 268" role="img" aria-label="Histograms of 256 weights on one vertical scale. He counts are 4, 34, 33, 46, 52, 43, 39, and 5. The standard deviation 0.01 draw has 117 and 139 in the two central bins and 0 elsewhere." style="width:100%;height:auto;display:block">
+<text x="16" y="16" fill="currentColor" font-size="13">He, std 0.5</text>
+<rect x="28" y="86.6" width="32" height="1.4" rx="2" fill="var(--accent)"></rect>
+<text x="44" y="82" text-anchor="middle" fill="currentColor" font-size="11">4</text>
+<rect x="68" y="75.8" width="32" height="12.2" rx="2" fill="var(--accent)"></rect>
+<text x="84" y="71" text-anchor="middle" fill="currentColor" font-size="11">34</text>
+<rect x="108" y="76.1" width="32" height="11.9" rx="2" fill="var(--accent)"></rect>
+<text x="124" y="72" text-anchor="middle" fill="currentColor" font-size="11">33</text>
+<rect x="148" y="71.5" width="32" height="16.5" rx="2" fill="var(--accent)"></rect>
+<text x="164" y="67" text-anchor="middle" fill="currentColor" font-size="11">46</text>
+<rect x="188" y="69.3" width="32" height="18.7" rx="2" fill="var(--accent)"></rect>
+<text x="204" y="65" text-anchor="middle" fill="currentColor" font-size="11">52</text>
+<rect x="228" y="72.5" width="32" height="15.5" rx="2" fill="var(--accent)"></rect>
+<text x="244" y="68" text-anchor="middle" fill="currentColor" font-size="11">43</text>
+<rect x="268" y="74.0" width="32" height="14.0" rx="2" fill="var(--accent)"></rect>
+<text x="284" y="70" text-anchor="middle" fill="currentColor" font-size="11">39</text>
+<rect x="308" y="86.2" width="32" height="1.8" rx="2" fill="var(--accent)"></rect>
+<text x="324" y="82" text-anchor="middle" fill="currentColor" font-size="11">5</text>
+<line x1="28" y1="88" x2="340" y2="88" stroke="var(--line-strong)"></line>
+<text x="28" y="102" fill="currentColor" font-size="11">-1.5</text>
+<text x="188" y="102" text-anchor="middle" fill="currentColor" font-size="11">0</text>
+<text x="340" y="102" text-anchor="end" fill="currentColor" font-size="11">1.5</text>
+<text x="16" y="132" fill="currentColor" font-size="13">std 0.01, same seed</text>
+<rect x="148" y="187.9" width="32" height="42.1" rx="2" fill="var(--signal)"></rect>
+<text x="164" y="183" text-anchor="middle" fill="currentColor" font-size="11">117</text>
+<rect x="188" y="180" width="32" height="50" rx="2" fill="var(--signal)"></rect>
+<text x="204" y="176" text-anchor="middle" fill="currentColor" font-size="11">139</text>
+<line x1="28" y1="230" x2="340" y2="230" stroke="var(--line-strong)"></line>
+<text x="28" y="246" fill="currentColor" font-size="11">-1.5</text>
+<text x="188" y="246" text-anchor="middle" fill="currentColor" font-size="11">0</text>
+<text x="340" y="246" text-anchor="end" fill="currentColor" font-size="11">1.5</text>
+</svg>
+<figcaption style="margin-top:0.4rem;color:var(--ink-muted);font-size:0.875rem">Both panels use the same bins and the same count scale, with 139 at full height. The small draw's other six bins are 0.</figcaption>
+</figure>
 
-A careful initialization does not choose the function you will end at. It chooses the neighbourhood of the first steps. Two runs from different seeds, at a good scale, can still finish in different places when the surface has more than one basin. The seed is part of the result. Report it when a comparison depends on it.
+The probe is the sum of the ReLU outputs, so the upstream derivative on every unit is 1. The mean absolute input gradient is then the scale of the active weights. Two hundred standard-normal inputs.
+
+```python
+import math
+import random
+
+fan_in = 8
+fan_out = 32
+n_inputs = 200
+edges = [-1.5, -1.0, -0.5, -0.25, 0.0, 0.25, 0.5, 1.0, 1.5]
+
+def relu(z):
+    return z if z > 0.0 else 0.0
+
+def gate(z):
+    return 1.0 if z > 0.0 else 0.0
+
+def draw(std, seed):
+    rng = random.Random(seed)
+    return [[rng.gauss(0.0, std) for _ in range(fan_in)] for _ in range(fan_out)]
+
+def histogram(values):
+    counts = [0] * (len(edges) - 1)
+    for value in values:
+        for i in range(len(edges) - 1):
+            last = i == len(edges) - 2
+            if edges[i] <= value < edges[i + 1] or (last and value == edges[i + 1]):
+                counts[i] += 1
+                break
+    return counts
+
+def probe(weights, seed):
+    rng = random.Random(seed)
+    sq_z = sq_h = dead = abs_dx = 0.0
+    units = 0
+    coords = 0
+    for _ in range(n_inputs):
+        x = [rng.gauss(0.0, 1.0) for _ in range(fan_in)]
+        dx = [0.0] * fan_in
+        for row in weights:
+            z = sum(w * xi for w, xi in zip(row, x))
+            sq_z += z * z
+            sq_h += relu(z) ** 2
+            open_gate = gate(z)
+            dead += 1.0 - open_gate
+            units += 1
+            for j, w in enumerate(row):
+                dx[j] += open_gate * w
+        abs_dx += sum(abs(v) for v in dx)
+        coords += fan_in
+    return sq_z / units, sq_h / units, dead / units, abs_dx / coords
+
+def sample_std(weights):
+    flat = [w for row in weights for w in row]
+    mu = sum(flat) / len(flat)
+    var = sum((w - mu) ** 2 for w in flat) / len(flat)
+    return flat, math.sqrt(var)
+
+he_std = math.sqrt(2.0 / fan_in)
+print(f"he std {he_std:.4f}")
+for name, std in (("he", he_std), ("small", 0.01)):
+    weights = draw(std, seed=1)
+    flat, std_hat = sample_std(weights)
+    sq_z, sq_h, dead_frac, mean_abs = probe(weights, seed=2)
+    counts = " ".join(str(c) for c in histogram(flat))
+    print(
+        f"{name} sample_std={std_hat:.4f} mean_sq_z={sq_z:.4f} "
+        f"mean_sq_h={sq_h:.4f} dead_frac={dead_frac:.4f} "
+        f"mean_abs_dx={mean_abs:.4f}"
+    )
+    print(f"{name} hist {counts}")
+
+he_dx = probe(draw(he_std, 1), 2)[3]
+small_dx = probe(draw(0.01, 1), 2)[3]
+print(f"dx ratio {he_dx / small_dx:.4f}")
+```
+
+Tested with Python 3.12.3.
+
+| Draw | Sample std | Mean square of z | Mean square of ReLU(z) | Fraction at slope 0 | Mean absolute input gradient |
+| --- | --- | --- | --- | --- | --- |
+| He, std 0.5 | 0.4867 | 1.8761 | 0.9297 | 0.4997 | 2.3008 |
+| std 0.01 | 0.0097 | 0.0008 | 0.0004 | 0.4997 | 0.0460 |
+
+The formula's mean square for the pre-activation is $$n_{\mathrm{in}} \times (2 / n_{\mathrm{in}}) = 2$$ when the input variance is 1. This run prints 1.8761. The fraction of non-positive pre-activations is 0.4997 for both draws: multiplying every weight by 0.02 does not flip a sign. The gradient ratio prints `50.0000`, which is $$0.5 / 0.01$$.
+
+A negative unit is a separate stop. Its slope is zero at either of these scales. That case is [Dead ReLU: a negative input and a zero local slope](/knowledge/dead-relu).
+
+Before the first update I would print the weight standard deviation and the mean square of the pre-activations on one batch. A tiny mean square is this page. The learning rate comes after the scale is in range.

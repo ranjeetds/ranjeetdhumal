@@ -5,64 +5,185 @@ description: "How to keep a deep stack trainable, covering one block that uses r
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-28
+updatedAt: 2026-12-04
 tags: [optimization, normalization]
 prerequisites:
-  - Multiply local slopes along one edge of a small graph.
+  - Read a residual step as the input plus a branch.
 objectives:
-  - Recognise a product of slopes that vanishes or explodes.
-  - Say what a residual connection does to that product.
-  - Read a centered vector as a change of scale, not as a new fact.
+  - Multiply four slopes, then multiply the same slopes with a skip of 1 added.
+  - Run one block that uses a He scale, a ReLU branch, a residual add, and layer norm.
 furtherReading:
-  - title: "Dead ReLU: a negative input and a zero local slope"
-    href: /knowledge/dead-relu
+  - title: "Deep Residual Learning for Image Recognition"
+    href: https://arxiv.org/abs/1512.03385
   - title: "Residual connections: y equals x plus f(x)"
     href: /knowledge/residual-connection
+  - title: "He initialization and the first slope of a layer"
+    href: /knowledge/he-weight-initialization
   - title: "Layer normalization: mean zero and variance one"
     href: /knowledge/layer-normalization
+  - title: "Dead ReLU: a negative input and a zero local slope"
+    href: /knowledge/dead-relu
 ---
 
-A correct graph can still be untrainable. The forward pass produces a number. The backward pass multiplies one local slope per layer. Depth is that product getting longer. If each slope is 0.5, ten layers contribute a factor of about 0.001, and the early weights barely move. If each slope is 2, ten layers contribute about 1024, and one step flings the weights. The architecture’s last job is to keep this product in a range where a step means something.
+A deep stack multiplies one local slope per layer. Four factors of one half leave a small product. A residual add contributes a one beside the branch, so the same four factors become one plus one half. [Residual connections: y equals x plus f(x)](/knowledge/residual-connection) owns that derivative. [He, Zhang, Ren, and Sun](https://arxiv.org/abs/1512.03385) write the block as the branch plus the input.
 
-## A product
+<Equation tex="\prod_{k=1}^{4} \frac{1}{2} \qquad \prod_{k=1}^{4}\left(1 + \frac{1}{2}\right)" />
 
-Write the loss’s sensitivity to an early activation as a chain:
+The halves are an illustration the script evaluates. They are not a measurement from a trained network.
 
-<Equation tex="\frac{\partial L}{\partial h_0} = \frac{\partial L}{\partial h_L} \cdot \frac{\partial h_L}{\partial h_{L-1}} \cdots \frac{\partial h_1}{\partial h_0}" />
+One block uses three mechanisms, each defined on its own page. The weight scale is [He initialization and the first slope of a layer](/knowledge/he-weight-initialization). The rewrite of the sum is [Layer normalization: mean zero and variance one](/knowledge/layer-normalization). The add is the residual note.
 
-Each fraction is the slope of one layer at the current point. For a sigmoid, the slope is at most 1/4, and it is near zero when the pre-activation is large and positive or large and negative. Stack those and the early gradient vanishes: the product is so small that a step of ordinary size does not change the early weights by a visible amount. The loss can still move, because the last layer’s slope was not multiplied as many times. People then swap optimisers while the first layers are effectively frozen.
+<Equation tex="y = \mathrm{LN}\!\left(x + \mathrm{ReLU}(Wx)\right)" />
 
-The other failure is a product that grows. A linear layer whose weights are too large multiplies activations by that scale at every step. Forward values overflow, or the gradient does, and the update is noise. Initialization is the choice of the starting scale so that, before any training, a layer’s outputs have a tame size. It is not a ritual. A different activation has a different typical slope, so it wants a different starting scale. The short note [He initialization and the first slope of a layer](/knowledge/he-weight-initialization) is that choice. This chapter is what happens to the product after the choice.
+<Figure caption="He scale on the branch, the skip added back, then layer norm.">
 
-## What a residual add changes
+```mermaid
+flowchart TD
+  X[input x] --> F[He weights, then ReLU]
+  X --> S[add the skip]
+  F --> S
+  S --> Y[layer norm]
+```
 
-A residual layer writes
+</Figure>
 
-<Equation tex="h_{\ell+1} = h_\ell + F(h_\ell)" />
+```python
+import math
+import random
 
-<Equation tex="F" display={false} /> is the attention block or the feed-forward block, the interesting part. Differentiate with respect to <Equation tex="h_\ell" display={false} />. The derivative of the first term is 1. The derivative of the second term is whatever <Equation tex="F" display={false} /> contributes. The sum of those is
+def relu(z):
+    return z if z > 0.0 else 0.0
 
-<Equation tex="\frac{\partial h_{\ell+1}}{\partial h_\ell} = 1 + \frac{\partial F}{\partial h_\ell}" />
+def gate(z):
+    return 1.0 if z > 0.0 else 0.0
 
-Along a stack, there is a path that multiplies by 1 at every residual add. That path does not shrink just because <Equation tex="F" display={false} /> has a small slope. The gradient can still travel. <Equation tex="F" display={false} /> can specialise in a correction, and if the correction’s slope is small the skip path carries the signal anyway. This is why the previous chapter insisted on the add, not only on the attention weights.
+def matvec(weights, vector):
+    return [sum(w * x for w, x in zip(row, vector)) for row in weights]
 
-The path is not magic. If you multiply the residual branch by a number much smaller than 1, or if a later operation rescales the sum into a sigmoid’s flat tail, the 1 gets cancelled by something else. The residual is one factor in the product. It is the factor that defaults to a slope you can train through.
+def layer_norm(values):
+    width = len(values)
+    mu = sum(values) / width
+    var = sum((v - mu) ** 2 for v in values) / width
+    if var == 0.0:
+        return [0.0] * width
+    sigma = math.sqrt(var)
+    return [(v - mu) / sigma for v in values]
 
-## Centering is a change of scale
+def fmt(values):
+    return "[" + ", ".join(f"{v:.4f}" for v in values) + "]"
 
-Normalization looks at a vector, subtracts its mean, and divides by its spread:
+plain = 1.0
+with_skip = 1.0
+for _ in range(4):
+    plain *= 0.5
+    with_skip *= 1.5
+print(f"plain product {plain:.4f}")
+print(f"residual product {with_skip:.4f}")
 
-<Equation tex="\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i, \qquad z_i = \frac{x_i - \bar{x}}{\sigma}" />
+fan = 4
+he_std = math.sqrt(2.0 / fan)
+rng = random.Random(7)
+weights = [[rng.gauss(0.0, he_std) for _ in range(fan)] for _ in range(fan)]
+flat = [w for row in weights for w in row]
+mu = sum(flat) / len(flat)
+sample_std = math.sqrt(sum((w - mu) ** 2 for w in flat) / len(flat))
+print(f"he std {he_std:.4f} sample std {sample_std:.4f}")
 
-Here <Equation tex="\sigma" display={false} /> is the spread of these <Equation tex="n" display={false} /> numbers. After this map, the entries sit on a fixed scale: their mean is 0, and their spread is 1, unless every entry was equal and <Equation tex="\sigma" display={false} /> is 0. In that case there is nothing to divide by, and the honest result is a vector of zeros. A later learned scale and shift can stretch <Equation tex="z" display={false} /> again. The point of the centering step is that the stretch starts from a known size instead of from whatever the previous layer happened to emit.
+x = [0.4, -0.2, 0.8, 0.1]
+pre = matvec(weights, x)
+branch = [relu(z) for z in pre]
+added = [a + b for a, b in zip(x, branch)]
+normed = layer_norm(added)
+n_mu = sum(normed) / len(normed)
+n_var = sum((v - n_mu) ** 2 for v in normed) / len(normed)
+print(f"x {fmt(x)}")
+print(f"pre {fmt(pre)}")
+print(f"F {fmt(branch)}")
+print(f"x+F {fmt(added)}")
+print(f"y {fmt(normed)}")
+print(f"y mean {n_mu:.6e} y var {n_var:.6f}")
+for i, z in enumerate(pre):
+    partial = 1.0 + gate(z) * weights[i][i]
+    print(f"i={i} slope={gate(z):.0f} W_ii={weights[i][i]:.4f} partial={partial:.4f}")
 
-Change one entry and the mean moves, so every <Equation tex="z_i" display={false} /> moves, including the ones you did not touch. The operation mixes the coordinates through the mean and the spread. It is not a private bend on each entry.
+dead_w = [[-0.2] * fan for _ in range(fan)]
+dead_x = [0.5] * fan
+dead_pre = matvec(dead_w, dead_x)
+print(f"dead pre {fmt(dead_pre)}")
+hidden = dead_x
+for _ in range(4):
+    hidden = [relu(z) for z in matvec(dead_w, hidden)]
+print(f"plain stack {fmt(hidden)}")
+dead_partials = [1.0 + gate(z) * dead_w[i][i] for i, z in enumerate(dead_pre)]
+print(f"dead skip partials {fmt(dead_partials)}")
+```
 
-<Viz id="normalization" />
+Tested with Python 3.12.3.
 
-The bars are these <Equation tex="z_i" display={false} /> for six numbers. The spread in the figure divides by the count of the six, not by five. Select a number and move it. The other bars move because the mean and the spread moved. Make all six equal and every bar is 0, with a spread of 0. That is the whole mechanism. A training run is this map applied inside a layer, plus a learned scale, repeated at every block so the product of slopes keeps seeing inputs of a similar size.
+The script prints `plain product 0.0625` and `residual product 5.0625`. The He target prints `0.7071`. The 16 weights in this draw have sample standard deviation `0.4953`. Sixteen draws are too few to sit on the formula. The block still uses that draw.
 
-## What still fails
+<StepFigure title="One block on the printed vectors">
+  <Step caption="He targets 0.7071. This draw of 16 weights has sample standard deviation 0.4953.">
+    <svg viewBox="0 0 360 88" class="h-16 w-full text-ink" role="img" aria-label="He target standard deviation 0.7071 and sample standard deviation 0.4953">
+      <rect x="16" y="16" width="150" height="56" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="194" y="16" width="150" height="56" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="91" y="40" text-anchor="middle" fill="currentColor" font-size="12">target std</text>
+      <text x="91" y="58" text-anchor="middle" fill="currentColor" font-size="14">0.7071</text>
+      <text x="269" y="40" text-anchor="middle" fill="currentColor" font-size="12">16-weight sample</text>
+      <text x="269" y="58" text-anchor="middle" fill="currentColor" font-size="14">0.4953</text>
+    </svg>
+  </Step>
+  <Step caption="ReLU zeros the two negative pre-activations.">
+    <svg viewBox="0 0 360 88" class="h-16 w-full text-ink" role="img" aria-label="ReLU outputs 0, 0.4261, 0.4945, and 0">
+      <rect x="12" y="24" width="78" height="40" rx="6" fill="var(--surface)" stroke="var(--danger)"></rect>
+      <rect x="98" y="24" width="78" height="40" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="184" y="24" width="78" height="40" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="270" y="24" width="78" height="40" rx="6" fill="var(--surface)" stroke="var(--danger)"></rect>
+      <text x="51" y="48" text-anchor="middle" fill="currentColor" font-size="13">0</text>
+      <text x="137" y="48" text-anchor="middle" fill="currentColor" font-size="13">0.4261</text>
+      <text x="223" y="48" text-anchor="middle" fill="currentColor" font-size="13">0.4945</text>
+      <text x="309" y="48" text-anchor="middle" fill="currentColor" font-size="13">0</text>
+    </svg>
+  </Step>
+  <Step caption="The skip adds x. A zero branch leaves that coordinate equal to x.">
+    <svg viewBox="0 0 360 88" class="h-16 w-full text-ink" role="img" aria-label="Skip sum 0.4000, 0.2261, 1.2945, and 0.1000">
+      <rect x="12" y="24" width="78" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="98" y="24" width="78" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="184" y="24" width="78" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="270" y="24" width="78" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="51" y="48" text-anchor="middle" fill="currentColor" font-size="12">0.4000</text>
+      <text x="137" y="48" text-anchor="middle" fill="currentColor" font-size="12">0.2261</text>
+      <text x="223" y="48" text-anchor="middle" fill="currentColor" font-size="12">1.2945</text>
+      <text x="309" y="48" text-anchor="middle" fill="currentColor" font-size="12">0.1000</text>
+    </svg>
+  </Step>
+  <Step caption="Layer norm sets the mean to 0 and the variance to 1.">
+    <svg viewBox="0 0 360 88" class="h-16 w-full text-ink" role="img" aria-label="Normalized outputs -0.2247, -0.5962, 1.6866, and -0.8657">
+      <rect x="12" y="24" width="78" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="98" y="24" width="78" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="184" y="24" width="78" height="40" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="270" y="24" width="78" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="51" y="48" text-anchor="middle" fill="currentColor" font-size="12">-0.2247</text>
+      <text x="137" y="48" text-anchor="middle" fill="currentColor" font-size="12">-0.5962</text>
+      <text x="223" y="48" text-anchor="middle" fill="currentColor" font-size="12">1.6866</text>
+      <text x="309" y="48" text-anchor="middle" fill="currentColor" font-size="12">-0.8657</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-A residual path and a centered vector do not choose a good minimum. They make the gradient usable so that a step can move. The loss can remain the wrong loss. The data can remain a sample the model memorises. A flat slope from a closed ReLU is still a flat slope; normalization does not open a gate that the forward pass shut. [Dead ReLU: a negative input and a zero local slope](/knowledge/dead-relu), [Residual connections: y equals x plus f(x)](/knowledge/residual-connection), and [Layer normalization: mean zero and variance one](/knowledge/layer-normalization) each hold one of these mechanisms.
+The diagonal partial of <Equation tex="s_i = x_i + F_i" display={false} /> with respect to <Equation tex="x_i" display={false} /> is <Equation tex="1 + g_i W_{ii}" display={false} />. The gate <Equation tex="g_i" display={false} /> is 1 when the pre-activation is positive and 0 when it is not. That partial is one diagonal entry, not the whole Jacobian. The script prints:
 
-The language-model path takes a block you can now read, and asks what happens when the thing you sample is the next token.
+| i | slope | W_ii | partial |
+| --- | --- | --- | --- |
+| 0 | 0 | -0.1809 | 1.0000 |
+| 1 | 1 | -0.1508 | 0.8492 |
+| 2 | 1 | 0.2791 | 1.2791 |
+| 3 | 0 | 0.3527 | 1.0000 |
+
+Where the branch is off, the partial is 1. Where it is on, the unit's own weight is added: 1 plus -0.1508 is 0.8492, and 1 plus 0.2791 is 1.2791.
+
+An all-negative matrix on a positive input makes every pre-activation -0.4. Four plain ReLU layers then print a zero vector, because the first gate is already shut. The skip partials on that same input print `1.0000` four times. [Dead ReLU: a negative input and a zero local slope](/knowledge/dead-relu) is the shut gate inside the branch. Layer norm does not open it.
+
+The normalized output prints mean `-6.938894e-17` and variance `1.000000`.
+
+[A checklist for keeping neural network training stable](/guides/stable-training-checklist) is the list of checks. I would run this block, then read the note for whichever of the three numbers looks wrong: the sample standard deviation, a partial that is not 1 where the branch is off, or a normalized variance that is not 1.
