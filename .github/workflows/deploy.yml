@@ -68,6 +68,9 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
 
+      - name: Test redirects when the script exists
+        run: npm run --if-present test:redirects
+
       - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v3
         with:
