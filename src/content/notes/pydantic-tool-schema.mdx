@@ -5,105 +5,139 @@ description: "JSON Schema validation turns away a tool proposal that adds a fiel
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
-tags: [agents, course]
+updatedAt: 2026-12-04
+tags: [agents, tools]
 prerequisites:
-  - "How system, user, and assistant messages are ordered"
+  - "How to parse JSON from a model response"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Write one valid object and one invalid object for lookup_policy."
+  - "Validate a tool-argument dict with TypeAdapter and a strict model."
+  - "Reject a string where an int is required, and reject an extra key."
+  - "See a non-strict model coerce the string 1 into the integer 1."
 furtherReading:
+  - title: "TypeAdapter"
+    href: https://pydantic.dev/docs/validation/latest/concepts/type_adapter/
+  - title: "JSON Schema"
+    href: https://pydantic.dev/docs/validation/latest/concepts/json_schema/
+  - title: "JSON Schema objects"
+    href: https://json-schema.org/understanding-json-schema/reference/object
   - title: "How to return a tool error the model can read"
     href: /knowledge/tool-error-result
-  - title: "How system, user, and assistant messages are ordered"
-    href: /knowledge/chat-message-roles
 ---
 
-A schema names the tool and the arguments, with types.
+The arguments are already a dict. Turning the model’s text into that dict is [How to parse JSON from a model response](/knowledge/parse-model-json). This page checks the dict.
 
-The desk is mid-task. A proposal object is unvalidated. This lesson asks you to do one thing and leave the rest of the card alone. A schema names the tool and the arguments, with types. lookup_policy takes one path. draft_reply takes the draft path and the quote. A proposal that adds a field, or omits the path, fails the schema. The failure is a result you can log.
+<Equation tex="\mathrm{accept}(x) \iff x \models S" />
 
-This is lesson 16 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="S" display={false} /> is the schema below: an object whose keys are exactly `path`, `limit`, and `mode`, with `limit` an integer and `mode` one of `exact` or `prefix`. Blocking a bad token during decoding is [Structured outputs that block ill-typed tool arguments](/knowledge/structured-outputs). A missing key, on its own, is [Required JSON fields in tool argument schemas](/knowledge/required-json-fields).
 
-## The mechanism
+<Figure caption="A dict either becomes a Lookup or a validation error.">
 
-A schema names the tool and the arguments, with types. lookup_policy takes one path. draft_reply takes the draft path and the quote. A proposal that adds a field, or omits the path, fails the schema. The failure is a result you can log.
+```mermaid
+flowchart TD
+  D[argument dict] --> V[validate_python]
+  V -->|fits| L[Lookup]
+  V -->|does not| E[ValidationError]
+```
 
-Suppose you ignore the rule and still accepts the object only when the name and the path type match, and otherwise logs schema-reject. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: A proposal object is unvalidated. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+</Figure>
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+<StepFigure id="lookup-form" kicker="Three fields" title="limit fails while the other two are fine">
+  <Step caption="path, limit, and mode. Nothing filled in.">
+    <svg viewBox="0 0 340 120" class="h-auto w-full text-ink" role="img" aria-label="Three empty fields">
+      <text x="8" y="28" fill="currentColor" font-size="13">path</text>
+      <rect x="64" y="12" width="260" height="24" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="8" y="64" fill="currentColor" font-size="13">limit</text>
+      <rect x="64" y="48" width="260" height="24" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="8" y="100" fill="currentColor" font-size="13">mode</text>
+      <rect x="64" y="84" width="260" height="24" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+    </svg>
+  </Step>
+  <Step caption="A string path, an integer limit, and mode exact.">
+    <svg viewBox="0 0 340 120" class="h-auto w-full text-ink" role="img" aria-label="Valid path, limit 1, and mode exact">
+      <text x="8" y="28" fill="currentColor" font-size="13">path</text>
+      <rect x="64" y="12" width="260" height="24" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="74" y="29" fill="currentColor" font-size="13">policies/hours.md</text>
+      <text x="8" y="64" fill="currentColor" font-size="13">limit</text>
+      <rect x="64" y="48" width="260" height="24" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="74" y="65" fill="currentColor" font-size="13">1</text>
+      <text x="8" y="100" fill="currentColor" font-size="13">mode</text>
+      <rect x="64" y="84" width="260" height="24" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="74" y="101" fill="currentColor" font-size="13">exact</text>
+    </svg>
+  </Step>
+  <Step caption="The string 1 is not an integer when strict is on.">
+    <svg viewBox="0 0 340 120" class="h-auto w-full text-ink" role="img" aria-label="The limit field outlined because the value is a string">
+      <text x="8" y="28" fill="currentColor" font-size="13">path</text>
+      <rect x="64" y="12" width="260" height="24" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="74" y="29" fill="currentColor" font-size="13">policies/hours.md</text>
+      <text x="8" y="64" fill="currentColor" font-size="13">limit</text>
+      <rect x="64" y="48" width="260" height="24" rx="4" fill="var(--surface)" stroke="var(--signal)" stroke-width="2"></rect>
+      <text x="74" y="65" fill="currentColor" font-size="13">string 1</text>
+      <text x="8" y="100" fill="currentColor" font-size="13">mode</text>
+      <rect x="64" y="84" width="260" height="24" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="74" y="101" fill="currentColor" font-size="13">exact</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+```python
+import json
+from typing import Literal
 
-## Words worth keeping
+from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 
-Schema is a word you should be able to point at on the card. Reject On this step the proposal is lookup_policy with path policies/guest-parking.md, or a broken cousin of that object. The act is: accepts the object only when the name and the path type match, and otherwise logs schema-reject.
 
-## The desk card
+class Lookup(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    path: str
+    limit: int
+    mode: Literal["exact", "prefix"]
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
 
-What the model is shown this step: A candidate proposal object.
+class Loose(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    limit: int
 
-What is on the card and is not shown: The disk.
 
-The proposal we want, or the proposal we are prepared to refuse: lookup_policy with path policies/guest-parking.md, or a broken cousin of that object.
+adapter = TypeAdapter(Lookup)
+print(json.dumps(adapter.json_schema(), sort_keys=True))
 
-What your code does with it: accepts the object only when the name and the path type match, and otherwise logs schema-reject.
 
-Before the step the card reads: A proposal object is unvalidated.
+def check(adapter, args):
+    try:
+        value = adapter.validate_python(args)
+    except ValidationError as exc:
+        err = exc.errors()[0]
+        print("rejected", err["loc"], err["type"], err["msg"])
+        return
+    print("accepted", value.model_dump())
 
-After a correct step the card reads: The card says schema-accept or schema-reject. The file is unread if the schema rejected.
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+ok = {"path": "policies/hours.md", "limit": 1, "mode": "exact"}
+check(adapter, ok)
+check(adapter, {**ok, "limit": "1"})
+check(adapter, {**ok, "limit": True})
+check(adapter, {**ok, "note": "extra"})
+check(adapter, {**ok, "mode": "fuzzy"})
+check(TypeAdapter(Loose), {"limit": "1"})
+```
 
-## Walk the step
+Tested with Python 3.12.3 and Pydantic 2.14.4. Install with `pip install pydantic`. [`TypeAdapter.validate_python`](https://pydantic.dev/docs/validation/latest/concepts/type_adapter/) is the call. [`additionalProperties: false`](https://json-schema.org/understanding-json-schema/reference/object) is what the printed schema uses to refuse other keys. [Pydantic’s JSON Schema page](https://pydantic.dev/docs/validation/latest/concepts/json_schema/) is the generator behind `json_schema()`.
 
-1. Write today's card in one line: A proposal object is unvalidated.
-2. List what the model will actually see: A candidate proposal object.
-3. List what stays on the card and off the view: The disk.
-4. Say the proposal in the shape your schema expects: lookup_policy with path policies/guest-parking.md, or a broken cousin of that object.
-5. Say what your code will do, including the refusal: accepts the object only when the name and the path type match, and otherwise logs schema-reject.
-6. Write the card you expect afterward: The card says schema-accept or schema-reject. The file is unread if the schema rejected.
-7. Name the cheap way to get a fluent wrong card: A schema that lists path as optional. The model will omit it, and you will discover the omission in production.
-8. Do the paper check before you turn the page: Write one valid object and one invalid object for lookup_policy. Mark which one reaches the function.
+```text
+{"additionalProperties": false, "properties": {"limit": {"title": "Limit", "type": "integer"}, "mode": {"enum": ["exact", "prefix"], "title": "Mode", "type": "string"}, "path": {"title": "Path", "type": "string"}}, "required": ["path", "limit", "mode"], "title": "Lookup", "type": "object"}
+accepted {'path': 'policies/hours.md', 'limit': 1, 'mode': 'exact'}
+rejected ('limit',) int_type Input should be a valid integer
+rejected ('limit',) int_type Input should be a valid integer
+rejected ('note',) extra_forbidden Extra inputs are not permitted
+rejected ('mode',) literal_error Input should be 'exact' or 'prefix'
+accepted {'limit': 1}
+```
 
-## A smaller cousin of the same idea
+The two `int_type` lines are, in order, the string `"1"` and `True`. The `note` key is rejected even though the other three fields are valid. `fuzzy` is rejected. The last line is `Loose`, which is not strict: the input was the string `"1"`, and the printed value is the integer `1`.
 
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: A candidate proposal object. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+## How I'd learn it
 
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+Delete `strict=True` from `Lookup` and rerun the string limit. It should follow that last line. Put `strict=True` back before you trust the validator with a tool call.
 
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is lookup_policy with path policies/guest-parking.md, or a broken cousin of that object.. The program then accepts the object only when the name and the path type match, and otherwise logs schema-reject.. The card before the step: A proposal object is unvalidated. The card after the step: The card says schema-accept or schema-reject. The file is unread if the schema rejected.
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is lookup_policy with path policies/guest-parking.md, or a broken cousin of that object.. The program then accepts the object only when the name and the path type match, and otherwise logs schema-reject.. The card before the step: A proposal object is unvalidated. The card after the step: The card says schema-accept or schema-reject. The file is unread if the schema rejected.
-<AgentFigure id="schema-gate" />
-
-The proposal enters the schema before it enters the function. A shape the schema rejects becomes the next observation, and the function does not run. On this step the proposal is lookup_policy with path policies/guest-parking.md, or a broken cousin of that object.. The program then accepts the object only when the name and the path type match, and otherwise logs schema-reject.. The card before the step: A proposal object is unvalidated. The card after the step: The card says schema-accept or schema-reject. The file is unread if the schema rejected.
-
-## Where this breaks
-
-A schema that lists path as optional. The model will omit it, and you will discover the omission in production.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Write one valid object and one invalid object for lookup_policy. Mark which one reaches the function.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we treat a failed parse as a normal result, not as a crash.
-
-## Next
-
-Next we treat a failed parse as a normal result, not as a crash.
+Next: [How to return a tool error the model can read](/knowledge/tool-error-result).

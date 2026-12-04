@@ -5,105 +5,153 @@ description: "Use tool_choice to keep one writer when draft_reply and write_note
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
-tags: [agents, course]
+updatedAt: 2026-12-04
+tags: [agents, tools]
 prerequisites:
   - "How to return a tool error the model can read"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "List every tool that can create drafts/14.md."
+  - "Build a request whose tool_choice is auto or one function name."
+  - "Reject a proposal that names a different tool when the choice is forced."
+  - "Let auto accept an offered name or no tool at all."
 furtherReading:
+  - title: "Function calling"
+    href: https://developers.openai.com/api/docs/guides/function-calling
+  - title: "How overlapping tool descriptions hide the right tool"
+    href: /knowledge/tool-description-overlap
   - title: "How to rank tool-call candidates before acting"
     href: /knowledge/rank-tool-candidates
-  - title: "How to return a tool error the model can read"
-    href: /knowledge/tool-error-result
 ---
 
-If you offer both draft_reply and write_note, and both can create drafts/14.md, the model can pick either and your log will not tell you why.
+`auto` leaves the name open. A function object names one tool, and any other name fails the check before you dispatch it.
 
-The desk is mid-task. Two tools can create the same file. This lesson asks you to do one thing and leave the rest of the card alone. If you offer both draft_reply and write_note, and both can create drafts/14.md, the model can pick either and your log will not tell you why. Overlap is a second, quiet policy. Prefer one writer for the draft file.
+<StepFigure id="tool-choice" kicker="auto or one name" title="A forced name rejects the other tool">
+  <Step caption="auto keeps a proposal that names draft.">
+    <svg viewBox="0 0 320 108" class="h-auto w-full text-ink" role="img" aria-label="Auto selected, draft kept">
+      <rect x="24" y="16" width="120" height="32" rx="6" fill="var(--accent)"></rect>
+      <text x="84" y="37" text-anchor="middle" fill="var(--accent-ink)" font-size="14">auto</text>
+      <rect x="160" y="16" width="136" height="32" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="228" y="37" text-anchor="middle" fill="currentColor" font-size="14">lookup</text>
+      <text x="160" y="80" text-anchor="middle" fill="currentColor" font-size="14">draft kept</text>
+    </svg>
+  </Step>
+  <Step caption="Forcing lookup rejects a proposal that names draft.">
+    <svg viewBox="0 0 320 108" class="h-auto w-full text-ink" role="img" aria-label="Lookup forced, draft refused">
+      <rect x="24" y="16" width="120" height="32" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="84" y="37" text-anchor="middle" fill="currentColor" font-size="14">auto</text>
+      <rect x="160" y="16" width="136" height="32" rx="6" fill="var(--accent)"></rect>
+      <text x="228" y="37" text-anchor="middle" fill="var(--accent-ink)" font-size="14">lookup</text>
+      <text x="160" y="80" text-anchor="middle" fill="currentColor" font-size="14">draft refused</text>
+    </svg>
+  </Step>
+  <Step caption="The same forced choice accepts a proposal that names lookup.">
+    <svg viewBox="0 0 320 108" class="h-auto w-full text-ink" role="img" aria-label="Lookup forced, lookup kept">
+      <rect x="24" y="16" width="120" height="32" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="84" y="37" text-anchor="middle" fill="currentColor" font-size="14">auto</text>
+      <rect x="160" y="16" width="136" height="32" rx="6" fill="var(--accent)"></rect>
+      <text x="228" y="37" text-anchor="middle" fill="var(--accent-ink)" font-size="14">lookup</text>
+      <text x="160" y="80" text-anchor="middle" fill="currentColor" font-size="14">lookup kept</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-This is lesson 18 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+The [function calling guide](https://developers.openai.com/api/docs/guides/function-calling) says `tool_choice: "auto"` may call zero, one, or several functions, and a forced function uses `{"type": "function", "name": "get_weather"}` to call that one function. The script’s forced name is `lookup`, in that shape. I did not send the request, so this is the local gate, not a model trace. Two tools whose blurbs point at the same job are [How overlapping tool descriptions hide the right tool](/knowledge/tool-description-overlap).
 
-## The mechanism
+<Equation tex="\mathrm{name}(a) = f \quad \text{when tool\_choice names } f." />
 
-If you offer both draft_reply and write_note, and both can create drafts/14.md, the model can pick either and your log will not tell you why. Overlap is a second, quiet policy. Prefer one writer for the draft file.
+<Equation tex="\mathrm{name}(a) \in N \cup \lbrace \varepsilon \rbrace \quad \text{when tool\_choice is auto.}" />
 
-Suppose you ignore the rule and still this lesson deletes write_note from the list so the draft file has one writer. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Two tools can create the same file. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+<Equation tex="N" display={false} /> is the offered set, here `lookup` and `draft`. <Equation tex="\varepsilon" display={false} /> is no tool. The script uses `None` for that.
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+| `tool_choice` | What `accepted_name` does with a proposal |
+| --- | --- |
+| `"auto"` | Returns `draft`, or `None` if there is no name |
+| `{"type": "function", "name": "lookup"}` | Returns `lookup`. `draft` raises |
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+<Figure caption="auto can name either tool. A function choice has one name.">
 
-## Words worth keeping
+```mermaid
+flowchart LR
+  A[auto] --> G[offered name or none]
+  F[forced name] --> H[that name only]
+```
 
-Overlap is a word you should be able to point at on the card. One writer On this step the proposal is Either draft_reply or write_note. The act is: this lesson deletes write_note from the list so the draft file has one writer.
+</Figure>
 
-## The desk card
+```python
+TOOLS = ("lookup", "draft")
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
 
-What the model is shown this step: Both tool names, if you were careless enough to register both.
+def request_tools(choice):
+    tools = [
+        {
+            "type": "function",
+            "name": name,
+            "description": "Read a file." if name == "lookup" else "Write a draft.",
+            "parameters": {
+                "type": "object",
+                "properties": {"path": {"type": "string"}},
+                "required": ["path"],
+                "additionalProperties": False,
+            },
+        }
+        for name in TOOLS
+    ]
+    if choice == "auto":
+        pass
+    elif (
+        isinstance(choice, dict)
+        and choice.get("type") == "function"
+        and choice.get("name") in TOOLS
+    ):
+        pass
+    else:
+        raise ValueError("choice must be auto or a function in the tool list")
+    return {"tools": tools, "tool_choice": choice}
 
-What is on the card and is not shown: The reason the model picked one.
 
-The proposal we want, or the proposal we are prepared to refuse: Either draft_reply or write_note.
+def accepted_name(choice, proposed):
+    """Local stand-in for the constraint. Not a model response."""
+    if choice == "auto":
+        if proposed is not None and proposed not in TOOLS:
+            raise ValueError(f"{proposed} is not offered")
+        return proposed
+    forced = choice["name"]
+    if proposed != forced:
+        raise ValueError(f"forced {forced}, got {proposed}")
+    return forced
 
-What your code does with it: this lesson deletes write_note from the list so the draft file has one writer.
 
-Before the step the card reads: Two tools can create the same file.
+auto = request_tools("auto")
+forced = request_tools({"type": "function", "name": "lookup"})
+print("auto", auto["tool_choice"])
+print("forced", forced["tool_choice"])
+print("forced lookup", accepted_name(forced["tool_choice"], "lookup"))
+try:
+    accepted_name(forced["tool_choice"], "draft")
+except ValueError as exc:
+    print("forced draft", exc)
+print("auto draft", accepted_name(auto["tool_choice"], "draft"))
+print("auto none", accepted_name(auto["tool_choice"], None))
+try:
+    request_tools({"type": "function", "name": "send"})
+except ValueError as exc:
+    print("send", exc)
+```
 
-After a correct step the card reads: One tool can create the file. The other name is gone.
+Tested with Python 3.12.3.
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+```text
+auto auto
+forced {'type': 'function', 'name': 'lookup'}
+forced lookup lookup
+forced draft forced lookup, got draft
+auto draft draft
+auto none None
+send choice must be auto or a function in the tool list
+```
 
-## Walk the step
+`send` never enters the tools array. Forcing `lookup` rejects `draft` and accepts `lookup`. `auto` accepts `draft` and accepts `None`.
 
-1. Write today's card in one line: Two tools can create the same file.
-2. List what the model will actually see: Both tool names, if you were careless enough to register both.
-3. List what stays on the card and off the view: The reason the model picked one.
-4. Say the proposal in the shape your schema expects: Either draft_reply or write_note.
-5. Say what your code will do, including the refusal: this lesson deletes write_note from the list so the draft file has one writer.
-6. Write the card you expect afterward: One tool can create the file. The other name is gone.
-7. Name the cheap way to get a fluent wrong card: Keeping both because they 'feel different' in the prompt. The file cannot feel the difference.
-8. Do the paper check before you turn the page: List every tool that can create drafts/14.md. The honest list has one name.
+## How I'd learn it
 
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: Both tool names, if you were careless enough to register both. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="schema-gate" />
-
-The proposal enters the schema before it enters the function. A shape the schema rejects becomes the next observation, and the function does not run. On this step the proposal is Either draft_reply or write_note.. The program then this lesson deletes write_note from the list so the draft file has one writer.. The card before the step: Two tools can create the same file. The card after the step: One tool can create the file. The other name is gone.
-<AgentFigure id="context-budget" />
-
-Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is Either draft_reply or write_note.. The program then this lesson deletes write_note from the list so the draft file has one writer.. The card before the step: Two tools can create the same file. The card after the step: One tool can create the file. The other name is gone.
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is Either draft_reply or write_note.. The program then this lesson deletes write_note from the list so the draft file has one writer.. The card before the step: Two tools can create the same file. The card after the step: One tool can create the file. The other name is gone.
-
-## Where this breaks
-
-Keeping both because they 'feel different' in the prompt. The file cannot feel the difference.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-List every tool that can create drafts/14.md. The honest list has one name.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we remember that sampling several proposals still does not act.
-
-## Next
-
-Next we remember that sampling several proposals still does not act.
+Change the forced name to `draft` and rerun. The `ValueError` is the miss; with `draft` forced, that line goes away. Then propose `send` under `auto` and read the error from `accepted_name`. Ranking several calls before any of them runs is [How to rank tool-call candidates before acting](/knowledge/rank-tool-candidates).
