@@ -15,8 +15,13 @@ Requires **Node 24** (Astro 7 needs Node 22.23.4 or newer; `.nvmrc` pins 24) and
 ```sh
 nvm use          # reads .nvmrc
 npm install
+npx playwright install chromium   # once; notes render Mermaid with this browser
 npm run dev      # http://localhost:4321
 ```
+
+Mermaid fences are drawn to SVG while the site builds, using the Chromium that command
+installs. `npm install` does not download it. On Linux, if that browser will not start,
+run `npx playwright install-deps chromium` once as well.
 
 | Command           | What it does                                                          |
 | ----------------- | --------------------------------------------------------------------- |
@@ -267,15 +272,17 @@ caching for fingerprinted assets under `/_astro/`. Email leaves only after the s
 domain is onboarded and the destination address is verified. Those steps are in the
 pull request, not in this file.
 
-A push to `main` runs `.github/workflows/deploy.yml`: type-check, build, then
-`wrangler deploy`. The same command works locally after one login:
+A push to `main` runs `.github/workflows/deploy.yml`: install Chromium (cached by
+Playwright version), type-check, build, then `wrangler deploy`. Pull requests, and
+pushes to any other branch, run `.github/workflows/ci.yml`, which stops after the build
+and does not deploy. The same deploy command works locally after one login:
 
 ```sh
 npx wrangler login     # once
 npm run deploy         # astro build && wrangler deploy
 ```
 
-The workflow reads two repository secrets:
+Only the deploy workflow reads repository secrets:
 
 | Secret | Where to get it |
 | --- | --- |

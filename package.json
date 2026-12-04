@@ -9,10 +9,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "postinstall": "playwright install chromium",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "check:build": "node scripts/check-build.mjs",
     "deploy": "astro build && wrangler deploy",
     "og": "node scripts/generate-og.ts",
     "astro": "astro"
