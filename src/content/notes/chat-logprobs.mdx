@@ -5,105 +5,135 @@ description: "Read logprobs as weights on each next piece a chat model might emi
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "How tool calling works in LLM agents"
+  - "How softmax turns scores into probabilities"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Write two different strings the same view could have produced."
+  - "Read token and logprob pairs from the first content token."
+  - "Exponentiate those logprobs and add them."
+  - "See that a top-three list can leave probability mass out."
 furtherReading:
-  - title: "How to parse JSON from a model response"
-    href: /knowledge/parse-model-json
-  - title: "How tool calling works in LLM agents"
-    href: /knowledge/llm-tool-calling
+  - title: "OpenAI chat completions"
+    href: "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create"
+  - title: "How softmax turns scores into probabilities"
+    href: /knowledge/softmax
 ---
 
-Given the view, the model does not return a deed.
+A chat completion can carry the log probability of the tokens it considered. Reading that field is a lookup. The weights that add to one are a different page.
 
-The desk is mid-task. No draw yet. Card waiting. This lesson asks you to do one thing and leave the rest of the card alone. Given the view, the model does not return a deed. It returns a weight for each next piece it might emit. The tallest weight is the greedy piece. The other weights are still there. A reply you read is one draw from that distribution, then another, until a stop.
+The API calls the number a log probability:
 
-This is lesson 11 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="\ell(w) = \log p(w \mid \mathrm{prefix})" />
 
-## The mechanism
+On a choice it sits at `logprobs.content[i].top_logprobs`, a list of `token` and `logprob` for one position. The docs say the list can be shorter than the number you requested. [How softmax turns scores into probabilities](/knowledge/softmax) is where a full set of scores becomes weights that add to one. This page does not derive that map.
 
-Given the view, the model does not return a deed. It returns a weight for each next piece it might emit. The tallest weight is the greedy piece. The other weights are still there. A reply you read is one draw from that distribution, then another, until a stop.
+I did not call the API. I picked four probabilities that add to 1, stored <Equation tex="\log p" display={false} /> for the first three in the documented shape, and left `later` out. The bars are those three logprobs. A taller bar is closer to zero.
 
-Suppose you ignore the rule and still records the draw it accepted and, if you can, the fact that other draws were possible. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: No draw yet. Card waiting. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+<StepFigure title="Top logprobs at one position">
+  <Step caption="yes, no, and maybe are names. The heights are still empty.">
+    <svg viewBox="0 0 360 140" class="h-auto w-full text-ink" role="img" aria-label="Three token labels and an empty baseline">
+      <line x1="40" y1="100" x2="320" y2="100" stroke="var(--line-strong)"></line>
+      <text x="80" y="122" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">yes</text>
+      <text x="180" y="122" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">no</text>
+      <text x="280" y="122" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">maybe</text>
+    </svg>
+  </Step>
+  <Step caption="yes has logprob -0.693, the least negative of the three.">
+    <svg viewBox="0 0 360 140" class="h-auto w-full text-ink" role="img" aria-label="A tall bar for yes labeled -0.693">
+      <line x1="40" y1="100" x2="320" y2="100" stroke="var(--line-strong)"></line>
+      <rect x="56" y="18" width="48" height="82" rx="3" fill="var(--accent)"></rect>
+      <text x="80" y="14" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">-0.693</text>
+      <text x="80" y="122" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">yes</text>
+      <text x="180" y="122" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">no</text>
+      <text x="280" y="122" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">maybe</text>
+    </svg>
+  </Step>
+  <Step caption="The top three sum in probability to 0.95. later is absent.">
+    <svg viewBox="0 0 360 140" class="h-auto w-full text-ink" role="img" aria-label="Bars for yes, no, and maybe with logprobs -0.693, -1.204, and -1.897">
+      <line x1="40" y1="100" x2="320" y2="100" stroke="var(--line-strong)"></line>
+      <rect x="56" y="18" width="48" height="82" rx="3" fill="var(--accent)"></rect>
+      <rect x="156" y="45" width="48" height="55" rx="3" fill="var(--signal)"></rect>
+      <rect x="256" y="82" width="48" height="18" rx="3" fill="var(--line-strong)"></rect>
+      <text x="80" y="14" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">-0.693</text>
+      <text x="180" y="40" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">-1.204</text>
+      <text x="280" y="76" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">-1.897</text>
+      <text x="80" y="122" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">yes</text>
+      <text x="180" y="122" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">no</text>
+      <text x="280" y="122" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">maybe</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-<Equation tex="p(a \mid o)" />
+```python
+import math
+import sys
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+print("python", sys.version.split()[0])
 
-## Words worth keeping
+def top_logprobs(choice):
+    content = choice["logprobs"]["content"]
+    if not content:
+        return []
+    return [(row["token"], row["logprob"]) for row in content[0]["top_logprobs"]]
 
-Distribution is a word you should be able to point at on the card. Draw On this step the proposal is A string that your parser hopes is lookup_policy. The act is: records the draw it accepted and, if you can, the fact that other draws were possible.
+# Probabilities I chose. log(p) is stored in the documented shape.
+# The fourth token is omitted, as a top-3 list would omit it.
+mass = [("yes", 0.5), ("no", 0.3), ("maybe", 0.15), ("later", 0.05)]
+print("mass_sum", sum(prob for _, prob in mass))
+top = mass[:3]
+choice = {
+    "logprobs": {
+        "content": [
+            {
+                "token": top[0][0],
+                "logprob": math.log(top[0][1]),
+                "top_logprobs": [
+                    {"token": token, "logprob": math.log(prob)} for token, prob in top
+                ],
+            }
+        ]
+    }
+}
 
-## The desk card
+rows = top_logprobs(choice)
+print("rows", rows)
+total = 0.0
+for token, logprob in rows:
+    probability = math.exp(logprob)
+    total += probability
+    print(f"{token} {logprob:.6f} {probability:.6f}")
+print("exp_sum", total)
+print("left_out", 1 - total)
+print("empty", top_logprobs({"logprobs": {"content": []}}))
+```
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+Tested with Python 3.12.3.
 
-What the model is shown this step: The question and the tool names, as token pieces.
+```text
+python 3.12.3
+mass_sum 1.0
+rows [('yes', -0.6931471805599453), ('no', -1.2039728043259361), ('maybe', -1.8971199848858813)]
+yes -0.693147 0.500000
+no -1.203973 0.300000
+maybe -1.897120 0.150000
+exp_sum 0.9500000000000001
+left_out 0.04999999999999993
+empty []
+```
 
-What is on the card and is not shown: The weights themselves, unless your program records them.
+| Token | logprob printed | exp(logprob) |
+| --- | --- | --- |
+| yes | -0.693147 | 0.500000 |
+| no | -1.203973 | 0.300000 |
+| maybe | -1.897120 | 0.150000 |
+| sum of those three |  | 0.9500000000000001 |
+| left out |  | 0.04999999999999993 |
 
-The proposal we want, or the proposal we are prepared to refuse: A string that your parser hopes is lookup_policy.
+`later` had probability 0.05 in the list I wrote, and it is not in `rows`. The script prints `exp_sum 0.9500000000000001` and `left_out 0.04999999999999993`. An empty `content` list returns `[]`. These numbers are the fixture. They are not a completion from a model.
 
-What your code does with it: records the draw it accepted and, if you can, the fact that other draws were possible.
+Drop `maybe` from `top` and run it again. `exp_sum` moves, and the missing mass is whatever you left out. The height of a bar is not a rate of being correct.
 
-Before the step the card reads: No draw yet. Card waiting.
+OpenAI’s chat completions reference documents `logprobs.content[].top_logprobs[]` with `token` and `logprob`. The field text calls `logprob` the log probability of that token, and it says the list may be shorter than requested. [Create chat completion](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create). The older URL `https://platform.openai.com/docs/api-reference/chat/create` redirects to the [chat reference](https://developers.openai.com/api/reference/resources/chat), which documents the same `top_logprobs` fields.
 
-After a correct step the card reads: One proposal string is stored as a proposal, not as a completed lookup.
-
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
-
-## Walk the step
-
-1. Write today's card in one line: No draw yet. Card waiting.
-2. List what the model will actually see: The question and the tool names, as token pieces.
-3. List what stays on the card and off the view: The weights themselves, unless your program records them.
-4. Say the proposal in the shape your schema expects: A string that your parser hopes is lookup_policy.
-5. Say what your code will do, including the refusal: records the draw it accepted and, if you can, the fact that other draws were possible.
-6. Write the card you expect afterward: One proposal string is stored as a proposal, not as a completed lookup.
-7. Name the cheap way to get a fluent wrong card: Reading the greedy string as the only thing the model could have said. Tomorrow a different draw picks draft, or a malformed name, from the same view.
-8. Do the paper check before you turn the page: Write two different strings the same view could have produced. Only one of them should be the tool you wanted.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question and the tool names, as token pieces. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="context-budget" />
-
-Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is A string that your parser hopes is lookup_policy.. The program then records the draw it accepted and, if you can, the fact that other draws were possible.. The card before the step: No draw yet. Card waiting. The card after the step: One proposal string is stored as a proposal, not as a completed lookup.
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is A string that your parser hopes is lookup_policy.. The program then records the draw it accepted and, if you can, the fact that other draws were possible.. The card before the step: No draw yet. Card waiting. The card after the step: One proposal string is stored as a proposal, not as a completed lookup.
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is A string that your parser hopes is lookup_policy.. The program then records the draw it accepted and, if you can, the fact that other draws were possible.. The card before the step: No draw yet. Card waiting. The card after the step: One proposal string is stored as a proposal, not as a completed lookup.
-
-## Where this breaks
-
-Reading the greedy string as the only thing the model could have said. Tomorrow a different draw picks draft, or a malformed name, from the same view.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Write two different strings the same view could have produced. Only one of them should be the tool you wanted.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we refuse to treat that string as a tool call until it parses.
-
-## Next
-
-Next we refuse to treat that string as a tool call until it parses.
+Next: [How to parse JSON from a model response](/knowledge/parse-model-json).
