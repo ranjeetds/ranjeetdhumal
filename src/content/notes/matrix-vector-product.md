@@ -101,4 +101,4 @@ The product is not an element-wise product. Goodfellow separates that Hadamard p
 
 ## Next
 
-[When a weight matrix is the map you meant](/guides/weight-matrix-as-a-map)
+[A weight matrix is a linear map](/guides/weight-matrix-as-a-map)

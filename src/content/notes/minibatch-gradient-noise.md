@@ -82,4 +82,4 @@ Tested with Python 3.12.3.
 
 The script prints `full 1.5000` and the same number as the mean of the row gradients. Row 4's gradient is 8 against that mean of 1.5. A learning rate chosen for the mean is a long step on that row.
 
-[How to compute a sample mean and what it says](/knowledge/sample-mean) is this average with the rows left unnamed. Averaging more of these rows makes a quieter estimate of these four gradients. It still estimates these four rows. I would print one row gradient beside the four-row mean before I pick the learning rate, and I would change row 4's target and watch only that arrow move.
+[How to compute a sample mean](/knowledge/sample-mean) is this average with the rows left unnamed. Averaging more of these rows makes a quieter estimate of these four gradients. It still estimates these four rows. I would print one row gradient beside the four-row mean before I pick the learning rate, and I would change row 4's target and watch only that arrow move.

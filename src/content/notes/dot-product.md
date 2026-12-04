@@ -96,4 +96,4 @@ A positive dot is not equal length. The overlap of (3, 0, 0) with itself is 3.0.
 
 ## Next
 
-[When to compare vectors with a dot product](/guides/when-to-use-a-dot-product)
+[How a dot product compares two vectors](/guides/when-to-use-a-dot-product)
