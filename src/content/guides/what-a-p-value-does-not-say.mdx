@@ -1,0 +1,146 @@
+---
+title: "What a p-value does not say"
+metaTitle: "What a p-value does not say"
+description: "What a p-value does not say, covering the limits of a p-value, which pass^k links to, with a diagram, the formula, and a short example you can run yourself."
+field: statistics
+order: 7
+publishedAt: 2026-11-21
+useWhen: Two models were scored on the same test rows, and you want a check of the story that they err equally often on the disagreements.
+avoidWhen: You want the size of the accuracy gap, or the probability that one model is the better one.
+check: The accuracy gap is 1/3. The exact two-sided p-value is 1/16. The continuity-corrected statistic 16/5 does not reject at 0.05.
+---
+
+A p-value says how often a result at least this extreme appears if a stated model of pure chance is true. It does not say how large the effect is. [What pass^k lets you claim about an agent](/knowledge/pass-at-k) is a different limit, on a green suite. [A held-out set is still a sample, not the population](/knowledge/held-out-set-is-a-sample) puts an interval on one accuracy. This page compares two models on one shared test set.
+
+McNemar's test is the paired comparison. Dietterich, section 3.1, puts two classifiers on one test set and builds the 2 by 2 table of who was wrong. Under the null, the off-diagonal counts are equal. The continuity-corrected statistic is approximately chi-square with 1 degree of freedom:
+
+$$
+\frac{\left(\lvert n_{01} - n_{10} \rvert - 1\right)^2}{n_{01} + n_{10}}
+$$
+
+n01 is the count A got wrong and B got right. n10 is the reverse. Given those disagreements, each one can fall either way. That assignment is the exact test of the same null. For five disagreements there are 32 assignments.
+
+$$
+p = \frac{\#\{\text{assignments at least as extreme}\}}{2^{n_{01}+n_{10}}}
+$$
+
+<figure class="not-prose my-8">
+  <svg viewBox="0 0 360 210" class="h-auto w-full text-ink" role="img" aria-label="Accuracy gap 1/3 beside exact p-value 1/16, which is not the size of the gap. The test does not reject at 0.05.">
+    <rect x="16" y="16" width="156" height="118" rx="8" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+    <rect x="188" y="16" width="156" height="118" rx="8" fill="var(--raised)" stroke="var(--accent)"></rect>
+    <text x="94" y="44" text-anchor="middle" fill="currentColor" font-size="13">accuracy gap</text>
+    <text x="94" y="82" text-anchor="middle" fill="currentColor" font-size="28">1/3</text>
+    <text x="94" y="110" text-anchor="middle" fill="currentColor" font-size="13">the effect</text>
+    <text x="266" y="44" text-anchor="middle" fill="currentColor" font-size="13">exact p-value</text>
+    <text x="266" y="82" text-anchor="middle" fill="currentColor" font-size="28">1/16</text>
+    <text x="266" y="110" text-anchor="middle" fill="currentColor" font-size="13">not the gap</text>
+    <text x="180" y="168" text-anchor="middle" fill="currentColor" font-size="14">statistic 16/5</text>
+    <text x="180" y="192" text-anchor="middle" fill="currentColor" font-size="14">reject at 0.05: False</text>
+  </svg>
+</figure>
+
+```mermaid
+flowchart LR
+  A[One paired test set] --> B[Accuracy gap]
+  A --> C[McNemar p-value]
+  B --> D[The effect]
+  C --> E[Not the effect]
+```
+
+The table below is the whole test set: 8 both right, 5 only B right, 0 only A right, 2 both wrong.
+
+```python
+import math
+import sys
+from fractions import Fraction
+
+def chi1_sf(stat):
+    return math.erfc(math.sqrt(stat / 2.0))
+
+def chi1_quantile(prob):
+    lo, hi = 0.0, 40.0
+    for _ in range(80):
+        mid = (lo + hi) / 2.0
+        if chi1_sf(mid) > 1.0 - prob:
+            lo = mid
+        else:
+            hi = mid
+    return hi
+
+n00, n01, n10, n11 = 2, 5, 0, 8
+n = n00 + n01 + n10 + n11
+dis = n01 + n10
+stat = Fraction((abs(n01 - n10) - 1) ** 2, dis)
+observed_ways = math.comb(dis, n01)
+as_extreme = sum(math.comb(dis, k) for k in range(dis + 1) if math.comb(dis, k) <= observed_ways)
+exact = Fraction(as_extreme, 2 ** dis)
+critical = chi1_quantile(0.95)
+print("python", sys.version.split()[0])
+print("n", n)
+print("n00_both_wrong", n00)
+print("n01_a_wrong_b_right", n01)
+print("n10_a_right_b_wrong", n10)
+print("n11_both_right", n11)
+print("accuracy_a", Fraction(n10 + n11, n))
+print("accuracy_b", Fraction(n01 + n11, n))
+print("accuracy_gap", Fraction(n01 + n11, n) - Fraction(n10 + n11, n))
+print("mcnemar_stat", stat)
+print("chi1_0.95", critical)
+print("reject_at_0.05", float(stat) > critical)
+print("chi_square_p", chi1_sf(float(stat)))
+print("assignments", 2 ** dis)
+print("as_extreme_as_observed", as_extreme)
+print("exact_two_sided_p", exact)
+```
+
+Printed:
+
+```text
+python 3.12.3
+n 15
+n00_both_wrong 2
+n01_a_wrong_b_right 5
+n10_a_right_b_wrong 0
+n11_both_right 8
+accuracy_a 8/15
+accuracy_b 13/15
+accuracy_gap 1/3
+mcnemar_stat 16/5
+chi1_0.95 3.8414588206941245
+reject_at_0.05 False
+chi_square_p 0.07363827012030266
+assignments 32
+as_extreme_as_observed 2
+exact_two_sided_p 1/16
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+| Quantity | Print | What it is |
+| --- | --- | --- |
+| Accuracy of A, of B | 8/15, 13/15 | Correct counts over 15 rows |
+| Gap | 1/3 | The effect |
+| Exact two-sided p | 1/16 | 2 assignments out of 32 |
+| Continuity-corrected statistic | 16/5 | Compared with `chi1_0.95` |
+| Reject at 0.05 | False | 16/5 does not clear that quantile |
+
+## Pitfalls
+
+| Trap | What the print shows |
+| --- | --- |
+| Read 1/16 as the size of the win | The gap is 1/3. The ASA statement's fifth principle: a p-value does not measure the size of an effect or the importance of a result. |
+| Read 1/16 as the probability the models are equal | The second principle: a p-value does not measure the probability that the studied hypothesis is true. |
+| Treat the chi-square tail as the exact count | `chi_square_p` prints 0.07363827012030266. `exact_two_sided_p` prints 1/16. Dietterich states the critical value 3.841459. The script's own 0.95 quantile prints 3.8414588206941245. Neither tail probability is 1/3. |
+| This check survives a new training set | Dietterich notes that McNemar's test does not directly measure variation due to the choice of training set. Both models were scored on these 15 rows. |
+
+## Sources
+
+- American Statistical Association, [Statement on statistical significance and p-values](https://www.amstat.org/asa/files/pdfs/p-valuestatement.pdf), 7 March 2016. Principles 2 and 5 are the two limits above. The journal article is Ronald L. Wasserstein and Nicole A. Lazar, [The ASA Statement on p-Values: Context, Process, and Purpose](https://doi.org/10.1080/00031305.2016.1154108), The American Statistician 70(2), 129–133.
+- Quinn McNemar, [Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages](https://doi.org/10.1007/BF02295996), Psychometrika 12(2), 153–157, 1947.
+- Thomas G. Dietterich, [Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms](https://doi.org/10.1162/089976698300017197), Neural Computation 10(7), 1895–1923, 1998. Section 3.1 is McNemar's test on one test set, including the continuity correction and the chi-square critical value 3.841459. The abstract reports that, among the five tests in the paper, McNemar's test is the one with acceptable type I error when the learning algorithm can be executed only once.
+
+## Next
+
+[What pass^k lets you claim about an agent](/knowledge/pass-at-k)

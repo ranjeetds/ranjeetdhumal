@@ -1,0 +1,147 @@
+---
+title: "When not to replace a written rule with a learned one"
+metaTitle: "When not to replace a written rule"
+description: "When not to replace a written rule with a learned one, covering when estimating a rule from examples adds a way to be wrong, with one diagram and runnable code."
+field: machine-learning
+order: 9
+publishedAt: 2026-11-21
+useWhen: A fit looks better on the rows you trained on, and you are about to throw out a rule you already wrote.
+avoidWhen: The written rule's expected loss, on the population the next row comes from, is already the smaller one.
+check: The learned constant has training error 0 and expected risk 250/3. The written constant 0 has expected risk 50/3.
+---
+
+import Step from '../../components/figures/Step.astro';
+import StepFigure from '../../components/figures/StepFigure.astro';
+
+Replacing a written rule with a fit adds a way to be wrong. [What a supervised learning problem is](/knowledge/supervised-learning-problem) names the input, the target, and the loss. The square, rather than the absolute gap, is [Squared error versus absolute error on the same miss](/knowledge/squared-versus-absolute-error). This page is the difference between the loss on the rows you fit and the loss on a new draw.
+
+Goodfellow, Bengio, and Courville call the first the training error and the second the generalization error: the expected error on a new input. Those are the empirical risk and the expected risk.
+
+$$
+\hat{R}(c) = \frac{1}{n} \sum_{i=1}^{n} (y_i - c)^2
+$$
+
+$$
+R(c) = \mathbb{E}_{y \sim P}\left[(y - c)^2\right]
+$$
+
+Here P is uniform on six listed numbers, so the expectation is the average of those six squares. The written rule is the constant 0. The learned rule is the mean of a sample that contains only the last number.
+
+<StepFigure title="Training error against expected risk">
+  <Step caption="The population is five zeros and a ten. The written rule predicts 0.">
+    <svg viewBox="0 0 360 140" class="h-auto w-full text-ink" role="img" aria-label="Five zeros and one ten on a line, with the written prediction at zero">
+      <line x1="24" y1="78" x2="336" y2="78" stroke="var(--line-strong)" stroke-width="1"></line>
+      <circle cx="48" cy="78" r="6" fill="var(--accent)"></circle>
+      <circle cx="84" cy="78" r="6" fill="var(--accent)"></circle>
+      <circle cx="120" cy="78" r="6" fill="var(--accent)"></circle>
+      <circle cx="156" cy="78" r="6" fill="var(--accent)"></circle>
+      <circle cx="192" cy="78" r="6" fill="var(--accent)"></circle>
+      <circle cx="320" cy="78" r="6" fill="var(--signal)"></circle>
+      <text x="24" y="108" fill="currentColor" font-size="14">0, 0, 0, 0, 0</text>
+      <text x="304" y="58" fill="currentColor" font-size="14">10</text>
+      <text x="24" y="28" fill="currentColor" font-size="14">written constant 0</text>
+    </svg>
+  </Step>
+  <Step caption="The sample is the ten. Its mean is 10, so the training error is 0. The written constant has training error 100 on that same row.">
+    <svg viewBox="0 0 360 140" class="h-auto w-full text-ink" role="img" aria-label="The sample value 10, with training error 0 for the learned constant and 100 for the written constant">
+      <rect x="16" y="36" width="156" height="72" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="188" y="36" width="156" height="72" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="94" y="64" text-anchor="middle" fill="currentColor" font-size="14">written 0</text>
+      <text x="94" y="86" text-anchor="middle" fill="currentColor" font-size="14">training 100</text>
+      <text x="266" y="64" text-anchor="middle" fill="currentColor" font-size="14">learned 10</text>
+      <text x="266" y="86" text-anchor="middle" fill="currentColor" font-size="14">training 0</text>
+    </svg>
+  </Step>
+  <Step caption="Expected risk of the written constant is 50/3. Expected risk of the learned constant is 250/3. The training error prefers the learned constant. The expected risk does not.">
+    <svg viewBox="0 0 360 140" class="h-auto w-full text-ink" role="img" aria-label="Expected risk 50/3 for the written constant and 250/3 for the learned constant">
+      <rect x="16" y="28" width="156" height="84" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="188" y="28" width="156" height="84" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="94" y="58" text-anchor="middle" fill="currentColor" font-size="14">written 0</text>
+      <text x="94" y="82" text-anchor="middle" fill="currentColor" font-size="16">50/3</text>
+      <text x="266" y="58" text-anchor="middle" fill="currentColor" font-size="14">learned 10</text>
+      <text x="266" y="82" text-anchor="middle" fill="currentColor" font-size="16">250/3</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+```mermaid
+flowchart TD
+  A[Rule already written] --> B[Score its expected loss]
+  C[Rule estimated from rows] --> D[Training error on those rows]
+  D --> E[Expected loss on a new draw]
+  B --> E
+  E --> F[Replace the written rule only when the expected loss is smaller]
+```
+
+```python
+import sys
+from fractions import Fraction
+
+def mean_square(constant, rows):
+    return sum((row - constant) ** 2 for row in rows) / len(rows)
+
+population = [Fraction(value) for value in (0, 0, 0, 0, 0, 10)]
+sample = [population[-1]]
+written = Fraction(0)
+learned = sum(sample) / len(sample)
+population_mean = sum(population) / len(population)
+print("python", sys.version.split()[0])
+print("population", [str(value) for value in population])
+print("sample", [str(value) for value in sample])
+print("written_constant", written)
+print("empirical_risk_written", mean_square(written, sample))
+print("expected_risk_written", mean_square(written, population))
+print("learned_constant", learned)
+print("empirical_risk_learned", mean_square(learned, sample))
+print("expected_risk_learned", mean_square(learned, population))
+print("population_mean", population_mean)
+print("expected_risk_population_mean", mean_square(population_mean, population))
+print("empirical_prefers_learned", mean_square(learned, sample) < mean_square(written, sample))
+print("expected_prefers_learned", mean_square(learned, population) < mean_square(written, population))
+```
+
+Printed:
+
+```text
+python 3.12.3
+population ['0', '0', '0', '0', '0', '10']
+sample ['10']
+written_constant 0
+empirical_risk_written 100
+expected_risk_written 50/3
+learned_constant 10
+empirical_risk_learned 0
+expected_risk_learned 250/3
+population_mean 5/3
+expected_risk_population_mean 125/9
+empirical_prefers_learned True
+expected_prefers_learned False
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+| Constant | Where it came from | Training error on the sample | Expected risk |
+| --- | --- | --- | --- |
+| 0 | written | 100 | 50/3 |
+| 10 | sample mean | 0 | 250/3 |
+| 5/3 | mean of all six | not the sample | 125/9 |
+
+`empirical_prefers_learned` prints `True`. `expected_prefers_learned` prints `False`.
+
+## Pitfalls
+
+| Trap | What the print shows |
+| --- | --- |
+| The training error picked the replacement | It prefers 10. The expected risk prefers the written 0, 50/3 against 250/3. |
+| A written rule is always the best constant | The mean of all six is 5/3, and its expected risk is 125/9, which is smaller than 50/3. Seeing every row is not the same as seeing the sample. |
+| These six numbers are a process in the world | They are the population the expectation is over. The comparison is arithmetic on that list. |
+
+## Sources
+
+- Ian Goodfellow, Yoshua Bengio, and Aaron Courville, [Deep Learning, chapter 5](https://www.deeplearningbook.org/contents/ml.html). The training error is the error on the training set. The generalization error is the expected error on a new input. Equation (5.14) is the mean squared training error for a linear model.
+
+## Next
+
+[What a supervised learning problem is](/knowledge/supervised-learning-problem)

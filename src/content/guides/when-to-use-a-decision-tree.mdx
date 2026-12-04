@@ -1,0 +1,236 @@
+---
+title: "When a decision tree is the wrong shape of boundary"
+metaTitle: "When to use a decision tree"
+description: "When a decision tree is the wrong shape of boundary, covering when a flat cut is the wrong family, with a figure, the formula, and a snippet you can run."
+field: machine-learning
+order: 11
+publishedAt: 2026-11-21
+useWhen: You are about to draw a staircase of axis-aligned boxes where the classes already split on a straight line.
+avoidWhen: One threshold already purifies the node. That boundary is a box, and the squared-error version of one box is the other note.
+check: The best Gini gain on these six points is 1/4, tied across four cuts. The half-plane is correct on 6 of 6.
+---
+
+import Step from '../../components/figures/Step.astro';
+import StepFigure from '../../components/figures/StepFigure.astro';
+
+A tree is the wrong shape when the boundary you want is one flat cut and every axis-aligned split leaves a mixed child. [How a decision tree cuts a feature into boxes](/knowledge/decision-tree-splits) scores one threshold by squared error. [Decision trees and boosting: the split and the next tree](/knowledge/decision-trees-and-boosting) owns the boosting update. This page scores one classification cut by Gini and by entropy.
+
+scikit-learn writes the impurities of a node as
+
+$$
+H_{\mathrm{Gini}}(Q) = \sum_k p_k (1 - p_k)
+$$
+
+$$
+H_{\mathrm{entropy}}(Q) = -\sum_k p_k \log(p_k)
+$$
+
+When the proportions sum to 1, the two writings of Gini are the same number:
+
+$$
+\sum_k p_k (1 - p_k) = 1 - \sum_k p_k^2
+$$
+
+The gain is the parent impurity minus the weighted average of the children. The logarithm in the entropy line is the natural logarithm, which is what `math.log` computes.
+
+<StepFigure title="A box cut against a half-plane">
+  <Step caption="Class 1 sits at (0, 2), (1, 3), and (2, 4). Class 0 sits at (2, 0), (3, 1), and (4, 2). Parent Gini is 1/2.">
+    <svg viewBox="0 0 320 210" class="h-auto w-full text-ink" role="img" aria-label="Six points, three of each class, split along a diagonal">
+      <line x1="28" y1="176" x2="292" y2="176" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="28" y1="176" x2="28" y2="20" stroke="var(--line-strong)" stroke-width="1"></line>
+      <circle cx="48" cy="116" r="5" fill="var(--accent)"></circle>
+      <circle cx="98" cy="86" r="5" fill="var(--accent)"></circle>
+      <circle cx="148" cy="56" r="5" fill="var(--accent)"></circle>
+      <rect x="143" y="171" width="10" height="10" fill="var(--signal)"></rect>
+      <rect x="193" y="141" width="10" height="10" fill="var(--signal)"></rect>
+      <rect x="243" y="111" width="10" height="10" fill="var(--signal)"></rect>
+      <text x="40" y="24" fill="currentColor" font-size="13">parent Gini 1/2</text>
+    </svg>
+  </Step>
+  <Step caption="The cut x = 1.5 is one of four splits with Gini gain 1/4. The left child is pure. The right child is still mixed.">
+    <svg viewBox="0 0 320 210" class="h-auto w-full text-ink" role="img" aria-label="A vertical cut at x = 1.5 leaving a mixed right side">
+      <line x1="28" y1="176" x2="292" y2="176" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="28" y1="176" x2="28" y2="20" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="123" y1="28" x2="123" y2="176" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"></line>
+      <circle cx="48" cy="116" r="5" fill="var(--accent)"></circle>
+      <circle cx="98" cy="86" r="5" fill="var(--accent)"></circle>
+      <circle cx="148" cy="56" r="5" fill="var(--accent)"></circle>
+      <rect x="143" y="171" width="10" height="10" fill="var(--signal)"></rect>
+      <rect x="193" y="141" width="10" height="10" fill="var(--signal)"></rect>
+      <rect x="243" y="111" width="10" height="10" fill="var(--signal)"></rect>
+      <text x="128" y="24" fill="currentColor" font-size="13">x = 1.5, gain 1/4</text>
+    </svg>
+  </Step>
+  <Step caption="Predict class 1 when y is greater than x + 1/2. That half-plane is correct on 6 of 6.">
+    <svg viewBox="0 0 320 210" class="h-auto w-full text-ink" role="img" aria-label="The line y = x + 1/2 separating all six points">
+      <line x1="28" y1="176" x2="292" y2="176" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="28" y1="176" x2="28" y2="20" stroke="var(--line-strong)" stroke-width="1"></line>
+      <line x1="40" y1="161" x2="248" y2="36" stroke="var(--accent)" stroke-width="1.5"></line>
+      <circle cx="48" cy="116" r="5" fill="var(--accent)"></circle>
+      <circle cx="98" cy="86" r="5" fill="var(--accent)"></circle>
+      <circle cx="148" cy="56" r="5" fill="var(--accent)"></circle>
+      <rect x="143" y="171" width="10" height="10" fill="var(--signal)"></rect>
+      <rect x="193" y="141" width="10" height="10" fill="var(--signal)"></rect>
+      <rect x="243" y="111" width="10" height="10" fill="var(--signal)"></rect>
+      <text x="40" y="24" fill="currentColor" font-size="13">half-plane correct 6 of 6</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+```mermaid
+flowchart TD
+  A[Six labeled points] --> B[Best axis-aligned Gini gain is 1/4]
+  B --> C[A child stays mixed]
+  A --> D[Half-plane y greater than x + 1/2]
+  D --> E[Correct on every point]
+```
+
+```python
+import math
+import sys
+from fractions import Fraction
+
+rows = (
+    (0, 2, 1),
+    (1, 3, 1),
+    (2, 4, 1),
+    (2, 0, 0),
+    (3, 1, 0),
+    (4, 2, 0),
+)
+
+def gini(labels):
+    n = len(labels)
+    total = Fraction(0)
+    for k in (0, 1):
+        count = labels.count(k)
+        if count == 0:
+            continue
+        p = Fraction(count, n)
+        total += p * (1 - p)
+    return total
+
+def entropy(labels):
+    total = 0.0
+    n = len(labels)
+    for k in (0, 1):
+        count = labels.count(k)
+        if count == 0:
+            continue
+        p = count / n
+        total -= p * math.log(p)
+    return total
+
+def thresholds(index):
+    values = sorted({row[index] for row in rows})
+    for left_max, right_min in zip(values, values[1:]):
+        yield (left_max + right_min) / 2
+
+parent = [row[2] for row in rows]
+print("python", sys.version.split()[0])
+print("parent_gini", gini(parent))
+print("parent_entropy", entropy(parent))
+print("log_two", math.log(2))
+best_gain = None
+tied = []
+for feature, index in (("x", 0), ("y", 1)):
+    for threshold in thresholds(index):
+        left = [row[2] for row in rows if row[index] <= threshold]
+        right = [row[2] for row in rows if row[index] > threshold]
+        weighted = (len(left) * gini(left) + len(right) * gini(right)) / len(rows)
+        gain = gini(parent) - weighted
+        weighted_h = (len(left) * entropy(left) + len(right) * entropy(right)) / len(rows)
+        gain_h = entropy(parent) - weighted_h
+        print("split", feature, threshold)
+        print("left", left)
+        print("right", right)
+        print("gini_gain", gain)
+        print("entropy_gain", format(gain_h, ".12g"))
+        if best_gain is None or gain > best_gain:
+            best_gain = gain
+            tied = [(feature, threshold)]
+        elif gain == best_gain:
+            tied.append((feature, threshold))
+correct = 0
+for x, y, label in rows:
+    predicted = 1 if y > x + 0.5 else 0
+    correct += int(predicted == label)
+print("best_gini_gain", best_gain)
+print("tied_splits", tied)
+print("half_plane_correct", correct, "of", len(rows))
+```
+
+Printed:
+
+```text
+python 3.12.3
+parent_gini 1/2
+parent_entropy 0.6931471805599453
+log_two 0.6931471805599453
+split x 0.5
+left [1]
+right [1, 1, 0, 0, 0]
+gini_gain 1/10
+entropy_gain 0.132304124719
+split x 1.5
+left [1, 1]
+right [1, 0, 0, 0]
+gini_gain 1/4
+entropy_gain 0.318257084147
+split x 2.5
+left [1, 1, 1, 0]
+right [0, 0]
+gini_gain 1/4
+entropy_gain 0.318257084147
+split x 3.5
+left [1, 1, 1, 0, 0]
+right [0]
+gini_gain 1/10
+entropy_gain 0.132304124719
+split y 0.5
+left [0]
+right [1, 1, 1, 0, 0]
+gini_gain 1/10
+entropy_gain 0.132304124719
+split y 1.5
+left [0, 0]
+right [1, 1, 1, 0]
+gini_gain 1/4
+entropy_gain 0.318257084147
+split y 2.5
+left [1, 0, 0, 0]
+right [1, 1]
+gini_gain 1/4
+entropy_gain 0.318257084147
+split y 3.5
+left [1, 1, 0, 0, 0]
+right [1]
+gini_gain 1/10
+entropy_gain 0.132304124719
+best_gini_gain 1/4
+tied_splits [('x', 1.5), ('x', 2.5), ('y', 1.5), ('y', 2.5)]
+half_plane_correct 6 of 6
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+The parent is balanced, so its entropy print equals `log_two`. The best Gini gain is 1/4, on four cuts. Each of those cuts still has a mixed side: the `x = 1.5` right labels are `[1, 0, 0, 0]`. The half-plane is correct on 6 of 6.
+
+## Pitfalls
+
+| Trap | What the print shows |
+| --- | --- |
+| The largest gain is a pure tree | 1/4 is the largest Gini gain here, and it is tied. It is not the gain of a node whose children are both pure. |
+| One more cut is boosting | A second question inside the mixed child is a deeper tree. The boosting update is the other note. |
+| Entropy in bits | `parent_entropy` matches `math.log(2)`, the natural log. A base-2 entropy of a fair coin is 1, which this script does not print. |
+
+## Sources
+
+- scikit-learn user guide, [1.10.7. Decision trees](https://scikit-learn.org/stable/modules/tree.html). The classification criteria are the Gini sum and the entropy sum written above.
+- Leo Breiman, Jerome H. Friedman, Richard A. Olshen, and Charles J. Stone, [Classification and Regression Trees](https://doi.org/10.1201/9781315139470). Recursive axis-aligned partitions are the CART procedure.
+
+## Next
+
+[Decision trees and boosting: the split and the next tree](/knowledge/decision-trees-and-boosting)
