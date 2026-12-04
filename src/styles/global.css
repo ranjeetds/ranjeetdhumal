@@ -527,3 +527,48 @@ astro-island {
 .diagram svg .edgeLabel {
   background-color: var(--canvas) !important;
 }
+
+/* Step figures. The first frame is visible without JavaScript. Later frames
+   stay in the HTML and the `data-step` attribute reveals one of them. */
+.step-player [data-step-frame] {
+  display: none;
+}
+
+.step-player[data-step='0'] [data-step-frame]:nth-child(1),
+.step-player[data-step='1'] [data-step-frame]:nth-child(2),
+.step-player[data-step='2'] [data-step-frame]:nth-child(3),
+.step-player[data-step='3'] [data-step-frame]:nth-child(4),
+.step-player[data-step='4'] [data-step-frame]:nth-child(5),
+.step-player[data-step='5'] [data-step-frame]:nth-child(6),
+.step-player[data-step='6'] [data-step-frame]:nth-child(7),
+.step-player[data-step='7'] [data-step-frame]:nth-child(8),
+.step-player[data-step='8'] [data-step-frame]:nth-child(9),
+.step-player[data-step='9'] [data-step-frame]:nth-child(10),
+.step-player[data-step='10'] [data-step-frame]:nth-child(11),
+.step-player[data-step='11'] [data-step-frame]:nth-child(12) {
+  display: block;
+}
+
+.step-player:not(.is-ready) .step-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.step-player.is-ready .step-fallback {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-player,
+  .step-player * {
+    transition: none;
+    animation: none;
+  }
+}

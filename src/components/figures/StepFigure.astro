@@ -1,0 +1,19 @@
+---
+/**
+ * A stepped figure for MDX notes. Pass one `Step` per frame. Hydrates when
+ * scrolled into view. The first frame is in the server HTML.
+ */
+import StepPlayer from './StepPlayer.tsx';
+
+interface Props {
+  id?: string;
+  title?: string;
+  kicker?: string;
+}
+
+const { id, title, kicker } = Astro.props;
+---
+
+<StepPlayer client:visible id={id} title={title} kicker={kicker}>
+  <slot />
+</StepPlayer>
