@@ -90,7 +90,7 @@ I square 10 and take its absolute value. The scores are 100 and 10. For a gap of
 
 ## Sources
 
-Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/), MIT Press, 2016. Chapter 6, section 6.2.1, Cost Functions, in [Deep Feedforward Networks](https://www.deeplearningbook.org/contents/mlp.html), names mean squared error and mean absolute error.
+Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/), MIT Press, 2016. Chapter 6, section 6.2.1.2, Learning Conditional Statistics, in [Deep Feedforward Networks](https://www.deeplearningbook.org/contents/mlp.html): with a flexible enough function and enough data, the squared-error minimizer predicts the conditional mean, and the absolute-error minimizer predicts the conditional median.
 
 ## Next
 
