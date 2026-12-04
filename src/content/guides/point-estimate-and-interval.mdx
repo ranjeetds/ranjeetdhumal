@@ -1,0 +1,241 @@
+---
+title: "A point estimate needs an interval beside it"
+metaTitle: "A point estimate needs an interval"
+description: "A point estimate needs an interval beside it, covering a point estimate written next to an interval, with a figure, the formula, and a snippet you can run."
+field: statistics
+order: 5
+publishedAt: 2026-11-21
+useWhen: You are publishing one mean and a reader will treat it as the population mean.
+avoidWhen: The number is a proportion of correct-or-wrong rows. That interval is the Wilson interval.
+check: The mean 5.875 sits inside 4.697977887878485 and 7.052022112121515. The t quantile for 7 degrees of freedom rounds to 2.365.
+---
+
+import Step from '../../components/figures/Step.astro';
+import StepFigure from '../../components/figures/StepFigure.astro';
+
+The sample mean is one point. [How to compute a sample mean and what it says](/knowledge/sample-mean) is the sum divided by how many rows there are. Goodfellow's equation (5.30) uses that point as an estimator of a Gaussian mean, and section 5.5 defines a maximum likelihood estimator as a parameter that maximizes the likelihood. On these eight numbers the sum of (x − μ̂) is 0 at the sample mean and −8 one unit away, so the Gaussian score for the mean is zero only at that point.
+
+The interval beside it is not a Wilson interval. [A held-out set is still a sample, not the population](/knowledge/held-out-set-is-a-sample) builds a Wilson interval for a proportion. NIST's two-sided interval for a mean uses the standard error and a t critical value:
+
+$$
+\hat\mu+\frac{s}{\sqrt{n}}\,t_{0.025,\,n-1}
+\le
+\mu
+\le
+\hat\mu+\frac{s}{\sqrt{n}}\,t_{0.975,\,n-1}
+$$
+
+Here s is the square root of the sum of squared deviations divided by n − 1. Goodfellow's equation (5.46) is σ / √n with the true σ. Equation (5.40) is the unbiased estimate of σ² that this s comes from. Equation (5.36) divides by n instead, and he shows that version is biased. The positive 0.975 quantile is what the code multiplies, because the lower critical value is its negative.
+
+<StepFigure id="mean-interval" title="Eight rows, one point, one interval">
+  <Step caption="The eight values run from 4.0 to 8.0.">
+    <svg viewBox="0 0 320 120" class="h-auto w-full text-ink" role="img" aria-label="Eight observations between 4 and 8.">
+      <line x1="28" y1="70" x2="292" y2="70" stroke="var(--line-strong)"></line>
+      <circle cx="72" cy="70" r="5" fill="currentColor"></circle>
+      <circle cx="94" cy="58" r="5" fill="currentColor"></circle>
+      <circle cx="116" cy="82" r="5" fill="currentColor"></circle>
+      <circle cx="138" cy="70" r="5" fill="currentColor"></circle>
+      <circle cx="160" cy="58" r="5" fill="currentColor"></circle>
+      <circle cx="182" cy="82" r="5" fill="currentColor"></circle>
+      <circle cx="226" cy="70" r="5" fill="currentColor"></circle>
+      <circle cx="248" cy="70" r="5" fill="currentColor"></circle>
+      <text x="72" y="104" text-anchor="middle" fill="currentColor" font-size="12">4</text>
+      <text x="248" y="104" text-anchor="middle" fill="currentColor" font-size="12">8</text>
+    </svg>
+  </Step>
+  <Step caption="The maximum likelihood point for the mean is 5.875.">
+    <svg viewBox="0 0 320 120" class="h-auto w-full text-ink" role="img" aria-label="The same observations with the mean marked at 5.875.">
+      <line x1="28" y1="70" x2="292" y2="70" stroke="var(--line-strong)"></line>
+      <circle cx="72" cy="70" r="5" fill="currentColor"></circle>
+      <circle cx="94" cy="58" r="5" fill="currentColor"></circle>
+      <circle cx="116" cy="82" r="5" fill="currentColor"></circle>
+      <circle cx="138" cy="70" r="5" fill="currentColor"></circle>
+      <circle cx="160" cy="58" r="5" fill="currentColor"></circle>
+      <circle cx="182" cy="82" r="5" fill="currentColor"></circle>
+      <circle cx="226" cy="70" r="5" fill="currentColor"></circle>
+      <circle cx="248" cy="70" r="5" fill="currentColor"></circle>
+      <line x1="155" y1="28" x2="155" y2="96" stroke="var(--accent)" stroke-width="2"></line>
+      <text x="155" y="20" text-anchor="middle" fill="var(--accent)" font-size="12">5.875</text>
+    </svg>
+  </Step>
+  <Step caption="The 95 percent interval runs from 4.698 to 7.052. The point sits inside it.">
+    <svg viewBox="0 0 320 120" class="h-auto w-full text-ink" role="img" aria-label="An interval from 4.698 to 7.052 around the mean 5.875.">
+      <line x1="28" y1="64" x2="292" y2="64" stroke="var(--line-strong)"></line>
+      <line x1="103" y1="48" x2="103" y2="80" stroke="var(--signal)" stroke-width="2"></line>
+      <line x1="206" y1="48" x2="206" y2="80" stroke="var(--signal)" stroke-width="2"></line>
+      <line x1="103" y1="64" x2="206" y2="64" stroke="var(--signal)" stroke-width="4"></line>
+      <circle cx="155" cy="64" r="5" fill="var(--accent)"></circle>
+      <text x="103" y="104" text-anchor="middle" fill="var(--signal)" font-size="12">4.698</text>
+      <text x="206" y="104" text-anchor="middle" fill="var(--signal)" font-size="12">7.052</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+```mermaid
+flowchart TB
+  rows[Eight numbers] --> point[Sample mean]
+  point --> score[Gaussian score is zero there]
+  point --> se[Standard error from s]
+  se --> band[t interval around the point]
+```
+
+```python
+import math
+import sys
+
+print("python", sys.version.split()[0])
+
+
+def betacf(a, b, x):
+    max_iter = 200
+    eps = 3e-14
+    tiny = 1e-300
+    qab = a + b
+    qap = a + 1.0
+    qam = a - 1.0
+    c = 1.0
+    d = 1.0 - qab * x / qap
+    if abs(d) < tiny:
+        d = tiny
+    d = 1.0 / d
+    h = d
+    for m in range(1, max_iter + 1):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        if abs(d) < tiny:
+            d = tiny
+        c = 1.0 + aa / c
+        if abs(c) < tiny:
+            c = tiny
+        d = 1.0 / d
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        if abs(d) < tiny:
+            d = tiny
+        c = 1.0 + aa / c
+        if abs(c) < tiny:
+            c = tiny
+        d = 1.0 / d
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < eps:
+            return h
+    raise RuntimeError("betacf did not converge")
+
+
+def reg_inc_beta(a, b, x):
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    log_front = (
+        math.lgamma(a + b)
+        - math.lgamma(a)
+        - math.lgamma(b)
+        + a * math.log(x)
+        + b * math.log(1.0 - x)
+    )
+    front = math.exp(log_front)
+    if x < (a + 1.0) / (a + b + 2.0):
+        return front * betacf(a, b, x) / a
+    return 1.0 - front * betacf(b, a, 1.0 - x) / b
+
+
+def student_t_cdf(t, df):
+    x = df / (df + t * t)
+    upper = 0.5 * reg_inc_beta(df / 2.0, 0.5, x)
+    if t >= 0.0:
+        return 1.0 - upper
+    return upper
+
+
+def student_t_ppf(p, df):
+    lo, hi = -100.0, 100.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if student_t_cdf(mid, df) < p:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+observations = (4.0, 5.0, 5.5, 6.0, 7.5, 8.0, 4.5, 6.5)
+n = len(observations)
+mu_hat = sum(observations) / n
+variance_div_n = sum((x - mu_hat) ** 2 for x in observations) / n
+variance_div_nm1 = sum((x - mu_hat) ** 2 for x in observations) / (n - 1)
+s = variance_div_nm1 ** 0.5
+standard_error = s / n ** 0.5
+t_crit = student_t_ppf(0.975, n - 1)
+t_df9 = student_t_ppf(0.975, 9)
+low = mu_hat - standard_error * t_crit
+high = mu_hat + standard_error * t_crit
+
+print("n", n)
+print("df", n - 1)
+print("mle_mean", mu_hat)
+print("variance_div_n", variance_div_n)
+print("variance_div_n_minus_1", variance_div_nm1)
+print("s", s)
+print("standard_error", standard_error)
+print("centered_sum", sum(x - mu_hat for x in observations))
+print("centered_sum_off_by_1", sum(x - (mu_hat + 1.0) for x in observations))
+print("t_975_df7", t_crit)
+print("t_975_df7_rounded_3dp", round(t_crit, 3))
+print("t_975_df9_rounded_3dp", round(t_df9, 3))
+print("interval_low", low)
+print("interval_high", high)
+print("point_inside", low < mu_hat < high)
+```
+
+Printed:
+
+```text
+python 3.12.3
+n 8
+df 7
+mle_mean 5.875
+variance_div_n 1.734375
+variance_div_n_minus_1 1.9821428571428572
+s 1.407885953173359
+standard_error 0.4977628523130841
+centered_sum 0.0
+centered_sum_off_by_1 -8.0
+t_975_df7 2.3646242515927813
+t_975_df7_rounded_3dp 2.365
+t_975_df9_rounded_3dp 2.262
+interval_low 4.697977887878485
+interval_high 7.052022112121515
+point_inside True
+```
+
+Tested with Python 3.12.3. `math` is in the standard library.
+
+## Check
+
+The point is 5.875. The interval is 4.697977887878485 to 7.052022112121515. The standard error beside the point is 0.4977628523130841. Rounded to three decimals, the 0.975 quantile is 2.365 for 7 degrees of freedom and 2.262 for 9. Both match the NIST t table.
+
+## Pitfalls
+
+| Choice | What the script printed |
+| --- | --- |
+| Divide the variance by n | 1.734375. Goodfellow shows this estimator is biased. |
+| Divide by n − 1 | 1.9821428571428572. The interval uses this one. |
+| Move the mean by 1 | The centered sum goes from 0.0 to −8.0. |
+| Use a Wilson interval | These rows are not correct-or-wrong bits. The Wilson form is the held-out note. |
+
+The quantile is the positive critical value. NIST writes the lower end with the negative critical value, which is the same subtraction.
+
+## Sources
+
+- Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/contents/ml.html), chapter 5. MIT Press, 2016. Equation (5.30) is the sample mean. Equations (5.36) and (5.40) are the two variance estimators. Equation (5.46) is the standard error of the mean. Equation (5.56) defines the maximum likelihood estimator.
+- NIST/SEMATECH. [Section 7.2.2, Are the data consistent with the assumed process mean?](https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm). The sample standard deviation divides by N − 1.
+- NIST/SEMATECH. [Section 7.2.2.1, Confidence interval approach](https://www.itl.nist.gov/div898/handbook/prc/section2/prc221.htm). The two-sided interval adds the standard error times the t critical values to the sample mean.
+- NIST/SEMATECH. [Section 1.3.6.7.2, Critical Values of the Student's-t Distribution](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3672.htm). For a two-sided 95 percent interval the column is 0.975. Degrees of freedom 7 is 2.365, and 9 is 2.262.
+
+## Next
+
+[A held-out set is still a sample, not the population](/knowledge/held-out-set-is-a-sample)
