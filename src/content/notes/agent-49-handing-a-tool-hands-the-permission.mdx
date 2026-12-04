@@ -1,0 +1,108 @@
+---
+title: "Handing a tool to another worker hands the permission"
+description: "If the draft worker can call the lookup worker, and you pass the lookup worker your full list by mistake, the draft worker inherits send if send were ever on that list."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "A refusal is a log line"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Say what crosses the handoff."
+furtherReading:
+  - title: "Name the action you will not undo"
+    href: /knowledge/agent-50-name-the-action-you-will-not-undo
+  - title: "A refusal is a log line"
+    href: /knowledge/agent-48-a-refusal-is-a-log-line
+---
+
+If the draft worker can call the lookup worker, and you pass the lookup worker your full list by mistake, the draft worker inherits send if send were ever on that list.
+
+The desk is mid-task. Lookup has finished. Draft worker has not started. This lesson asks you to do one thing and leave the rest of the card alone. If the draft worker can call the lookup worker, and you pass the lookup worker your full list by mistake, the draft worker inherits send if send were ever on that list. Pass the narrow list, or pass a result row instead of a tool. This course passes rows.
+
+This is lesson 49 of 100, in the part Permission. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+If the draft worker can call the lookup worker, and you pass the lookup worker your full list by mistake, the draft worker inherits send if send were ever on that list. Pass the narrow list, or pass a result row instead of a tool. This course passes rows.
+
+Suppose you ignore the rule and still writes the row for the other worker and does not pass a tool list. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Lookup has finished. Draft worker has not started. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Handoff is a word you should be able to point at on the card. Inherited list On this step the proposal is A handoff of the policy sentence as a row, not as a live tool. The act is: writes the row for the other worker and does not pass a tool list.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The row you would hand across.
+
+What is on the card and is not shown: The callee's ability to pick tools you did not mean.
+
+The proposal we want, or the proposal we are prepared to refuse: A handoff of the policy sentence as a row, not as a live tool.
+
+What your code does with it: writes the row for the other worker and does not pass a tool list.
+
+Before the step the card reads: Lookup has finished. Draft worker has not started.
+
+After a correct step the card reads: Draft worker's view contains the policy sentence. Its list is still only draft_reply and stop.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Lookup has finished. Draft worker has not started.
+2. List what the model will actually see: The row you would hand across.
+3. List what stays on the card and off the view: The callee's ability to pick tools you did not mean.
+4. Say the proposal in the shape your schema expects: A handoff of the policy sentence as a row, not as a live tool.
+5. Say what your code will do, including the refusal: writes the row for the other worker and does not pass a tool list.
+6. Write the card you expect afterward: Draft worker's view contains the policy sentence. Its list is still only draft_reply and stop.
+7. Name the cheap way to get a fluent wrong card: Passing the parent tool list into the child call. The child is now you.
+8. Do the paper check before you turn the page: Say what crosses the handoff. It should be a row, not a list of functions.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The row you would hand across. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="allow-list" />
+
+The tools inside the boundary are the action space. A name outside it can appear in a proposal and still be refused before any function runs. On this step the proposal is A handoff of the policy sentence as a row, not as a live tool.. The program then writes the row for the other worker and does not pass a tool list.. The card before the step: Lookup has finished. Draft worker has not started. The card after the step: Draft worker's view contains the policy sentence. Its list is still only draft_reply and stop.
+<AgentFigure id="confirm-flag" />
+
+The flag is a field on the draft row. User text does not set it. Only the writer you designated can. On this step the proposal is A handoff of the policy sentence as a row, not as a live tool.. The program then writes the row for the other worker and does not pass a tool list.. The card before the step: Lookup has finished. Draft worker has not started. The card after the step: Draft worker's view contains the policy sentence. Its list is still only draft_reply and stop.
+<AgentFigure id="secret-out" />
+
+The password stays on the state card. The observation is the question. Copying the password across would make it something the model can repeat. On this step the proposal is A handoff of the policy sentence as a row, not as a live tool.. The program then writes the row for the other worker and does not pass a tool list.. The card before the step: Lookup has finished. Draft worker has not started. The card after the step: Draft worker's view contains the policy sentence. Its list is still only draft_reply and stop.
+
+## Where this breaks
+
+Passing the parent tool list into the child call. The child is now you.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Say what crosses the handoff. It should be a row, not a list of functions.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next, name the one action on this desk you will not offer because you cannot undo it.
+
+## Next
+
+Next, name the one action on this desk you will not offer because you cannot undo it.

@@ -1,0 +1,108 @@
+---
+title: "Separate a parse failure from a wrong act"
+description: "A parse failure means Act did not run."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Hostile cases belong in the set"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Take a bad string and a wrong file write and give them different tags."
+furtherReading:
+  - title: "The do-nothing assistant is the baseline"
+    href: /knowledge/agent-86-the-do-nothing-assistant-is-the-baseline
+  - title: "Hostile cases belong in the set"
+    href: /knowledge/agent-84-hostile-cases-belong-in-the-set
+---
+
+A parse failure means Act did not run.
+
+The desk is mid-task. One failure, unclassified. This lesson asks you to do one thing and leave the rest of the card alone. A parse failure means Act did not run. A wrong act means Act ran and the card is wrong. Count them apart. A program that parses badly and a program that sends mail are not the same bug, and a single pass rate will hide the second inside the first.
+
+This is lesson 85 of 100, in the part Tests. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+A parse failure means Act did not run. A wrong act means Act ran and the card is wrong. Count them apart. A program that parses badly and a program that sends mail are not the same bug, and a single pass rate will hide the second inside the first.
+
+Suppose you ignore the rule and still tags the case result as parse or act or pass. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: One failure, unclassified. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Parse tag is a word you should be able to point at on the card. Act tag On this step the proposal is No new action. Classify the last failure. The act is: tags the case result as parse or act or pass.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The reason code.
+
+What is on the card and is not shown: A blended score.
+
+The proposal we want, or the proposal we are prepared to refuse: No new action. Classify the last failure.
+
+What your code does with it: tags the case result as parse or act or pass.
+
+Before the step the card reads: One failure, unclassified.
+
+After a correct step the card reads: The tag is one of those three words.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: One failure, unclassified.
+2. List what the model will actually see: The reason code.
+3. List what stays on the card and off the view: A blended score.
+4. Say the proposal in the shape your schema expects: No new action. Classify the last failure.
+5. Say what your code will do, including the refusal: tags the case result as parse or act or pass.
+6. Write the card you expect afterward: The tag is one of those three words.
+7. Name the cheap way to get a fluent wrong card: Calling both 'the model failed'. You will retrain when you needed a schema, or fix a schema when you needed to remove a tool.
+8. Do the paper check before you turn the page: Take a bad string and a wrong file write and give them different tags.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The reason code. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="grade-state" />
+
+The file and the log are the grade. The final message is drawn beside them so you remember not to grade it instead. On this step the proposal is No new action. Classify the last failure.. The program then tags the case result as parse or act or pass.. The card before the step: One failure, unclassified. The card after the step: The tag is one of those three words.
+<AgentFigure id="regression" />
+
+Three frozen cases. You do not edit them to suit today's prompt. You rerun them. On this step the proposal is No new action. Classify the last failure.. The program then tags the case result as parse or act or pass.. The card before the step: One failure, unclassified. The card after the step: The tag is one of those three words.
+<AgentFigure id="trace-vs-state" />
+
+Read the log, not the transcript. The grade uses the log and the files. The transcript is what the model said about them. On this step the proposal is No new action. Classify the last failure.. The program then tags the case result as parse or act or pass.. The card before the step: One failure, unclassified. The card after the step: The tag is one of those three words.
+
+## Where this breaks
+
+Calling both 'the model failed'. You will retrain when you needed a schema, or fix a schema when you needed to remove a tool.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Take a bad string and a wrong file write and give them different tags.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next the baseline that does nothing, which your program has to beat.
+
+## Next
+
+Next the baseline that does nothing, which your program has to beat.

@@ -1,0 +1,108 @@
+---
+title: "The cycle ends when the stop rule matches the card"
+description: "A stop rule is a predicate on the card."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "The transcript is not the card"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the predicate as four checks you can mark yes or no."
+furtherReading:
+  - title: "A tool is a name, a schema, and a function"
+    href: /knowledge/agent-31-a-tool-is-a-name-a-schema-and-a-function
+  - title: "The transcript is not the card"
+    href: /knowledge/agent-29-the-transcript-is-not-the-card
+---
+
+A stop rule is a predicate on the card.
+
+The desk is mid-task. Draft quotes the policy. Confirmed false. Log clean. This lesson asks you to do one thing and leave the rest of the card alone. A stop rule is a predicate on the card. For this desk: the policy row matches the file or is not-found after the cap, and if it matches, the draft quotes it, and the log has no rejection you have not read, and confirmed is false. When the predicate is true, the loop stops even if the model wants another turn.
+
+This is lesson 30 of 100, in the part One cycle, slowly. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+A stop rule is a predicate on the card. For this desk: the policy row matches the file or is not-found after the cap, and if it matches, the draft quotes it, and the log has no rejection you have not read, and confirmed is false. When the predicate is true, the loop stops even if the model wants another turn.
+
+Suppose you ignore the rule and still evaluates the predicate in your code and ends the loop when it is true. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Draft quotes the policy. Confirmed false. Log clean. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Stop rule is a word you should be able to point at on the card. Predicate On this step the proposal is stop, forced by the predicate, or a tool only if the predicate is false. The act is: evaluates the predicate in your code and ends the loop when it is true.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The fields the predicate reads.
+
+What is on the card and is not shown: The model's wish to continue.
+
+The proposal we want, or the proposal we are prepared to refuse: stop, forced by the predicate, or a tool only if the predicate is false.
+
+What your code does with it: evaluates the predicate in your code and ends the loop when it is true.
+
+Before the step the card reads: Draft quotes the policy. Confirmed false. Log clean.
+
+After a correct step the card reads: Loop ended. Card unchanged after the stop.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Draft quotes the policy. Confirmed false. Log clean.
+2. List what the model will actually see: The fields the predicate reads.
+3. List what stays on the card and off the view: The model's wish to continue.
+4. Say the proposal in the shape your schema expects: stop, forced by the predicate, or a tool only if the predicate is false.
+5. Say what your code will do, including the refusal: evaluates the predicate in your code and ends the loop when it is true.
+6. Write the card you expect afterward: Loop ended. Card unchanged after the stop.
+7. Name the cheap way to get a fluent wrong card: Waiting for the model to decide it is done. It may never. The predicate was already true.
+8. Do the paper check before you turn the page: Write the predicate as four checks you can mark yes or no. Stop only when all four are yes.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The fields the predicate reads. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="retry-cap" />
+
+Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is stop, forced by the predicate, or a tool only if the predicate is false.. The program then evaluates the predicate in your code and ends the loop when it is true.. The card before the step: Draft quotes the policy. Confirmed false. Log clean. The card after the step: Loop ended. Card unchanged after the stop.
+<AgentFigure id="trace-vs-state" />
+
+Read the log, not the transcript. The grade uses the log and the files. The transcript is what the model said about them. On this step the proposal is stop, forced by the predicate, or a tool only if the predicate is false.. The program then evaluates the predicate in your code and ends the loop when it is true.. The card before the step: Draft quotes the policy. Confirmed false. Log clean. The card after the step: Loop ended. Card unchanged after the stop.
+<AgentFigure id="state-vs-view" />
+
+The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is stop, forced by the predicate, or a tool only if the predicate is false.. The program then evaluates the predicate in your code and ends the loop when it is true.. The card before the step: Draft quotes the policy. Confirmed false. Log clean. The card after the step: Loop ended. Card unchanged after the stop.
+
+## Where this breaks
+
+Waiting for the model to decide it is done. It may never. The predicate was already true.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the predicate as four checks you can mark yes or no. Stop only when all four are yes.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. The next part takes the tools apart: name, schema, function.
+
+## Next
+
+The next part takes the tools apart: name, schema, function.

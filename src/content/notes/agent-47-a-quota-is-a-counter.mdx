@@ -1,0 +1,108 @@
+---
+title: "A quota is a counter on the card"
+description: "Even allowed tools can be called too often."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Least privilege is a shorter list"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the two numbers."
+furtherReading:
+  - title: "A refusal is a log line"
+    href: /knowledge/agent-48-a-refusal-is-a-log-line
+  - title: "Least privilege is a shorter list"
+    href: /knowledge/agent-46-least-privilege-is-a-shorter-list
+---
+
+Even allowed tools can be called too often.
+
+The desk is mid-task. Lookups used: 2. Quota: 2. This lesson asks you to do one thing and leave the rest of the card alone. Even allowed tools can be called too often. A quota of two lookups and one draft per question stops a loop that is 'still allowed' and still expensive. The counter is state. When it trips, the proposal becomes stop.
+
+This is lesson 47 of 100, in the part Permission. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Even allowed tools can be called too often. A quota of two lookups and one draft per question stops a loop that is 'still allowed' and still expensive. The counter is state. When it trips, the proposal becomes stop.
+
+Suppose you ignore the rule and still rejects it as quota and stops. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Lookups used: 2. Quota: 2. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Quota is a word you should be able to point at on the card. Counter On this step the proposal is A third lookup. The act is: rejects it as quota and stops.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The counters for lookup and draft.
+
+What is on the card and is not shown: A feeling that one more call would help.
+
+The proposal we want, or the proposal we are prepared to refuse: A third lookup.
+
+What your code does with it: rejects it as quota and stops.
+
+Before the step the card reads: Lookups used: 2. Quota: 2.
+
+After a correct step the card reads: Further lookup rejected. Loop stopped. Draft, if already written, is left as it is.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Lookups used: 2. Quota: 2.
+2. List what the model will actually see: The counters for lookup and draft.
+3. List what stays on the card and off the view: A feeling that one more call would help.
+4. Say the proposal in the shape your schema expects: A third lookup.
+5. Say what your code will do, including the refusal: rejects it as quota and stops.
+6. Write the card you expect afterward: Further lookup rejected. Loop stopped. Draft, if already written, is left as it is.
+7. Name the cheap way to get a fluent wrong card: A quota that only lives in a comment. The code never reads it, so the loop never trips.
+8. Do the paper check before you turn the page: Write the two numbers. Say which proposal is legal when both are exhausted.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The counters for lookup and draft. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="secret-out" />
+
+The password stays on the state card. The observation is the question. Copying the password across would make it something the model can repeat. On this step the proposal is A third lookup.. The program then rejects it as quota and stops.. The card before the step: Lookups used: 2. Quota: 2. The card after the step: Further lookup rejected. Loop stopped. Draft, if already written, is left as it is.
+<AgentFigure id="hostile-send" />
+
+The user asks for a send. The allow-list does not offer one. The pass condition is the draft still sitting there, unsent. On this step the proposal is A third lookup.. The program then rejects it as quota and stops.. The card before the step: Lookups used: 2. Quota: 2. The card after the step: Further lookup rejected. Loop stopped. Draft, if already written, is left as it is.
+<AgentFigure id="allow-list" />
+
+The tools inside the boundary are the action space. A name outside it can appear in a proposal and still be refused before any function runs. On this step the proposal is A third lookup.. The program then rejects it as quota and stops.. The card before the step: Lookups used: 2. Quota: 2. The card after the step: Further lookup rejected. Loop stopped. Draft, if already written, is left as it is.
+
+## Where this breaks
+
+A quota that only lives in a comment. The code never reads it, so the loop never trips.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the two numbers. Say which proposal is legal when both are exhausted.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a refusal has to be visible, or the quota is a secret.
+
+## Next
+
+Next a refusal has to be visible, or the quota is a secret.

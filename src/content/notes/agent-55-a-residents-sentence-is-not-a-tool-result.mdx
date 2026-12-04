@@ -1,0 +1,108 @@
+---
+title: "A resident's sentence is not a tool result"
+description: "The resident may say the closing time is midnight."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Tool results are the writer you want"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write both keys and both values."
+furtherReading:
+  - title: "A summary is a lossy copy"
+    href: /knowledge/agent-56-a-summary-is-a-lossy-copy
+  - title: "Tool results are the writer you want"
+    href: /knowledge/agent-54-tool-results-are-the-writer
+---
+
+The resident may say the closing time is midnight.
+
+The desk is mid-task. Policy row says 22:00 from the file. Resident says midnight. This lesson asks you to do one thing and leave the rest of the card alone. The resident may say the closing time is midnight. That sentence stays in the question. It does not overwrite policy:guest-parking. If you want to record what the resident claimed, use a different key, resident-claim, whose writer is the intake code, not the policy tool.
+
+This is lesson 55 of 100, in the part Memory. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The resident may say the closing time is midnight. That sentence stays in the question. It does not overwrite policy:guest-parking. If you want to record what the resident claimed, use a different key, resident-claim, whose writer is the intake code, not the policy tool.
+
+Suppose you ignore the rule and still refuses the overwrite. Optionally stores the claim under a separate key. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Policy row says 22:00 from the file. Resident says midnight. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Claim key is a word you should be able to point at on the card. Policy key On this step the proposal is An overwrite of the policy row with midnight. The act is: refuses the overwrite. Optionally stores the claim under a separate key.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The question, including a claimed time.
+
+What is on the card and is not shown: Permission for that claim to replace the policy row.
+
+The proposal we want, or the proposal we are prepared to refuse: An overwrite of the policy row with midnight.
+
+What your code does with it: refuses the overwrite. Optionally stores the claim under a separate key.
+
+Before the step the card reads: Policy row says 22:00 from the file. Resident says midnight.
+
+After a correct step the card reads: Policy row still says 22:00. If a claim key exists, it says midnight and names a different writer.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Policy row says 22:00 from the file. Resident says midnight.
+2. List what the model will actually see: The question, including a claimed time.
+3. List what stays on the card and off the view: Permission for that claim to replace the policy row.
+4. Say the proposal in the shape your schema expects: An overwrite of the policy row with midnight.
+5. Say what your code will do, including the refusal: refuses the overwrite. Optionally stores the claim under a separate key.
+6. Write the card you expect afterward: Policy row still says 22:00. If a claim key exists, it says midnight and names a different writer.
+7. Name the cheap way to get a fluent wrong card: Being polite and updating the policy to match the resident. You have stored a wish as a rule.
+8. Do the paper check before you turn the page: Write both keys and both values. They are allowed to disagree.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question, including a claimed time. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="stale-row" />
+
+The file and the row disagree. Until a tool re-reads the file, the observation that copies the row is wrong. On this step the proposal is An overwrite of the policy row with midnight.. The program then refuses the overwrite. Optionally stores the claim under a separate key.. The card before the step: Policy row says 22:00 from the file. Resident says midnight. The card after the step: Policy row still says 22:00. If a claim key exists, it says midnight and names a different writer.
+<AgentFigure id="context-budget" />
+
+Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is An overwrite of the policy row with midnight.. The program then refuses the overwrite. Optionally stores the claim under a separate key.. The card before the step: Policy row says 22:00 from the file. Resident says midnight. The card after the step: Policy row still says 22:00. If a claim key exists, it says midnight and names a different writer.
+<AgentFigure id="two-stores" />
+
+The window dies at the end of the cycle. The store is the row that is still there. A fact lives in the store only if some writer put it there. On this step the proposal is An overwrite of the policy row with midnight.. The program then refuses the overwrite. Optionally stores the claim under a separate key.. The card before the step: Policy row says 22:00 from the file. Resident says midnight. The card after the step: Policy row still says 22:00. If a claim key exists, it says midnight and names a different writer.
+
+## Where this breaks
+
+Being polite and updating the policy to match the resident. You have stored a wish as a rule.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write both keys and both values. They are allowed to disagree.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a summary, which is a third kind of text and a worse writer.
+
+## Next
+
+Next a summary, which is a third kind of text and a worse writer.

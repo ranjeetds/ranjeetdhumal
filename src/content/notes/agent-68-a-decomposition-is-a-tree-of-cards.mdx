@@ -1,0 +1,108 @@
+---
+title: "A decomposition is a tree of cards"
+description: "Some tasks fork."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Errors compound along the list"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the two keys."
+furtherReading:
+  - title: "A stale plan keeps spending steps"
+    href: /knowledge/agent-69-a-stale-plan-keeps-spending-steps
+  - title: "Errors compound along the list"
+    href: /knowledge/agent-67-errors-compound-along-the-list
+---
+
+Some tasks fork.
+
+The desk is mid-task. Two questions arrived. One card exists. This lesson asks you to do one thing and leave the rest of the card alone. Some tasks fork. A question about parking and a question about noise are two cards, not one plan with a vague middle. Each card has its own policy key. A tree is those cards and the rule for which one is active. It is not a pep talk about breaking problems down.
+
+This is lesson 68 of 100, in the part Planning. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Some tasks fork. A question about parking and a question about noise are two cards, not one plan with a vague middle. Each card has its own policy key. A tree is those cards and the rule for which one is active. It is not a pep talk about breaking problems down.
+
+Suppose you ignore the rule and still refuses to write the noise policy onto the parking key. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Two questions arrived. One card exists. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Two cards is a word you should be able to point at on the card. Active id On this step the proposal is Work on the parking card only. The act is: refuses to write the noise policy onto the parking key.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The active card's id.
+
+What is on the card and is not shown: The other card's tools, if they differ.
+
+The proposal we want, or the proposal we are prepared to refuse: Work on the parking card only.
+
+What your code does with it: refuses to write the noise policy onto the parking key.
+
+Before the step the card reads: Two questions arrived. One card exists.
+
+After a correct step the card reads: Two cards exist, with two keys. The pointer says which card is active.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Two questions arrived. One card exists.
+2. List what the model will actually see: The active card's id.
+3. List what stays on the card and off the view: The other card's tools, if they differ.
+4. Say the proposal in the shape your schema expects: Work on the parking card only.
+5. Say what your code will do, including the refusal: refuses to write the noise policy onto the parking key.
+6. Write the card you expect afterward: Two cards exist, with two keys. The pointer says which card is active.
+7. Name the cheap way to get a fluent wrong card: One draft that answers both questions from one lookup. You have mixed two files.
+8. Do the paper check before you turn the page: Write the two keys. They should not share a value.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The active card's id. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="retry-cap" />
+
+Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is Work on the parking card only.. The program then refuses to write the noise policy onto the parking key.. The card before the step: Two questions arrived. One card exists. The card after the step: Two cards exist, with two keys. The pointer says which card is active.
+<AgentFigure id="plan-pointer" />
+
+Done steps stay done. The pointer marks the step whose premise you still believe. Steps after a broken premise are not owed. On this step the proposal is Work on the parking card only.. The program then refuses to write the noise policy onto the parking key.. The card before the step: Two questions arrived. One card exists. The card after the step: Two cards exist, with two keys. The pointer says which card is active.
+<AgentFigure id="compound" />
+
+Each extra step multiplies the chance that every premise still holds. The check under the middle step is how you refuse to multiply blindly. On this step the proposal is Work on the parking card only.. The program then refuses to write the noise policy onto the parking key.. The card before the step: Two questions arrived. One card exists. The card after the step: Two cards exist, with two keys. The pointer says which card is active.
+
+## Where this breaks
+
+One draft that answers both questions from one lookup. You have mixed two files.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the two keys. They should not share a value.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a plan that keeps running after its premise died.
+
+## Next
+
+Next a plan that keeps running after its premise died.

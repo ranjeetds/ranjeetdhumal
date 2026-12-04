@@ -1,0 +1,108 @@
+---
+title: "A stale plan keeps spending steps"
+description: "The plan says draft, because the meeting was tonight and the policy was 22:00."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "A decomposition is a tree of cards"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Given a stale mark, say what happens to the pointer."
+furtherReading:
+  - title: "Stopping is part of the plan"
+    href: /knowledge/agent-70-stopping-is-part-of-the-plan
+  - title: "A decomposition is a tree of cards"
+    href: /knowledge/agent-68-a-decomposition-is-a-tree-of-cards
+---
+
+The plan says draft, because the meeting was tonight and the policy was 22:00.
+
+The desk is mid-task. Plan pointer on draft. Row marked stale. This lesson asks you to do one thing and leave the rest of the card alone. The plan says draft, because the meeting was tonight and the policy was 22:00. The file now says 21:00 and the row is stale. If the pointer still advances, you will draft the old time. Stale plan is the same bug as a stale row, one level up.
+
+This is lesson 69 of 100, in the part Planning. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The plan says draft, because the meeting was tonight and the policy was 22:00. The file now says 21:00 and the row is stale. If the pointer still advances, you will draft the old time. Stale plan is the same bug as a stale row, one level up.
+
+Suppose you ignore the rule and still retires the plan and does not draft. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Plan pointer on draft. Row marked stale. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Stale plan is a word you should be able to point at on the card. Do not advance On this step the proposal is draft_reply from the stale plan. The act is: retires the plan and does not draft.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The plan and the stale mark.
+
+What is on the card and is not shown: The old premise, which is no longer true.
+
+The proposal we want, or the proposal we are prepared to refuse: draft_reply from the stale plan.
+
+What your code does with it: retires the plan and does not draft.
+
+Before the step the card reads: Plan pointer on draft. Row marked stale.
+
+After a correct step the card reads: Plan deleted or rewritten. No new draft. Log explains the retirement.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Plan pointer on draft. Row marked stale.
+2. List what the model will actually see: The plan and the stale mark.
+3. List what stays on the card and off the view: The old premise, which is no longer true.
+4. Say the proposal in the shape your schema expects: draft_reply from the stale plan.
+5. Say what your code will do, including the refusal: retires the plan and does not draft.
+6. Write the card you expect afterward: Plan deleted or rewritten. No new draft. Log explains the retirement.
+7. Name the cheap way to get a fluent wrong card: Finishing the list to avoid wasting the plan. The waste is the wrong draft, not the unused step.
+8. Do the paper check before you turn the page: Given a stale mark, say what happens to the pointer. It should not advance.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The plan and the stale mark. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="plan-pointer" />
+
+Done steps stay done. The pointer marks the step whose premise you still believe. Steps after a broken premise are not owed. On this step the proposal is draft_reply from the stale plan.. The program then retires the plan and does not draft.. The card before the step: Plan pointer on draft. Row marked stale. The card after the step: Plan deleted or rewritten. No new draft. Log explains the retirement.
+<AgentFigure id="compound" />
+
+Each extra step multiplies the chance that every premise still holds. The check under the middle step is how you refuse to multiply blindly. On this step the proposal is draft_reply from the stale plan.. The program then retires the plan and does not draft.. The card before the step: Plan pointer on draft. Row marked stale. The card after the step: Plan deleted or rewritten. No new draft. Log explains the retirement.
+<AgentFigure id="stale-row" />
+
+The file and the row disagree. Until a tool re-reads the file, the observation that copies the row is wrong. On this step the proposal is draft_reply from the stale plan.. The program then retires the plan and does not draft.. The card before the step: Plan pointer on draft. Row marked stale. The card after the step: Plan deleted or rewritten. No new draft. Log explains the retirement.
+
+## Where this breaks
+
+Finishing the list to avoid wasting the plan. The waste is the wrong draft, not the unused step.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Given a stale mark, say what happens to the pointer. It should not advance.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next stopping, which is a step you are allowed to choose.
+
+## Next
+
+Next stopping, which is a step you are allowed to choose.

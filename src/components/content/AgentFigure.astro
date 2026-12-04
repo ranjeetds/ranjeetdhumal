@@ -1,0 +1,94 @@
+---
+/**
+ * A static diagram for an agentic lesson. The server render is the whole figure.
+ * There is no pointer interaction; the caption and the list are the reading.
+ */
+import { agentFigures, isAgentFigureId, type AgentNode } from '@/data/agent-figures';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+if (!isAgentFigureId(id)) {
+  throw new Error(`Unknown agent figure: ${id}`);
+}
+const figure = agentFigures[id];
+
+const strokeFor = (tone: AgentNode['tone']) => {
+  if (tone === 'accent') return 'var(--accent)';
+  if (tone === 'danger') return 'var(--danger)';
+  if (tone === 'ok') return 'var(--ok)';
+  return 'var(--line-strong)';
+};
+
+const byId = new Map(figure.nodes.map((node) => [node.id, node]));
+const edges = figure.edges.map((edge) => {
+  const from = byId.get(edge.from);
+  const to = byId.get(edge.to);
+  if (!from || !to) return null;
+  const x1 = from.x + from.w;
+  const y1 = from.y + from.h / 2;
+  const x2 = to.x;
+  const y2 = to.y + to.h / 2;
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
+  return { ...edge, x1, y1, x2, y2, midX, midY };
+});
+const titleId = `agent-fig-${id}`;
+---
+
+<figure class="not-prose my-8 overflow-hidden rounded-lg border border-line bg-surface">
+  <svg viewBox="0 0 760 250" role="img" aria-labelledby={titleId} class="w-full">
+    <title id={titleId}>{figure.title}. {figure.caption}</title>
+    {
+      edges.map((edge) =>
+        edge ? (
+          <g>
+            <line
+              x1={edge.x1}
+              y1={edge.y1}
+              x2={edge.x2}
+              y2={edge.y2}
+              stroke="var(--line-strong)"
+              stroke-width="1.5"
+            />
+            {
+              edge.label ? (
+                <text x={edge.midX} y={edge.midY - 8} fill="var(--ink-faint)" font-size="12" text-anchor="middle">
+                  {edge.label}
+                </text>
+              ) : null
+            }
+          </g>
+        ) : null,
+      )
+    }
+    {
+      figure.nodes.map((node) => (
+        <g>
+          <rect
+            x={node.x}
+            y={node.y}
+            width={node.w}
+            height={node.h}
+            rx="8"
+            fill="var(--surface)"
+            stroke={strokeFor(node.tone)}
+            stroke-width={node.tone === 'plain' ? 1 : 2}
+          />
+          <text x={node.x + 14} y={node.y + 30} fill="var(--ink)" font-size="15">
+            {node.label}
+          </text>
+          <text x={node.x + 14} y={node.y + 50} fill="var(--ink-muted)" font-size="12">
+            {node.detail}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption class="border-t border-line px-4 py-3 text-sm leading-relaxed text-ink-muted">
+    <span class="font-medium text-ink">{figure.title}. </span>
+    {figure.caption}
+  </figcaption>
+</figure>

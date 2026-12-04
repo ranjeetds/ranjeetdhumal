@@ -1,0 +1,108 @@
+---
+title: "Walk the happy path by hand"
+description: "Fixture 1: the file says guest parking ends at 22:00."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Design the stop rule"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the three log lines in order."
+furtherReading:
+  - title: "Walk a missing policy file"
+    href: /knowledge/agent-97-walk-a-missing-policy-file
+  - title: "Design the stop rule"
+    href: /knowledge/agent-95-design-the-stop-rule
+---
+
+Fixture 1: the file says guest parking ends at 22:00.
+
+The desk is mid-task. Empty card. File present. This lesson asks you to do one thing and leave the rest of the card alone. Fixture 1: the file says guest parking ends at 22:00. Empty card, then lookup, then the row, then draft quoting that sentence, then stop. Write each card. Do not skip from the question to the draft.
+
+This is lesson 96 of 100, in the part The desk, built. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Fixture 1: the file says guest parking ends at 22:00. Empty card, then lookup, then the row, then draft quoting that sentence, then stop. Write each card. Do not skip from the question to the draft.
+
+Suppose you ignore the rule and still you are the program. Write the log you expect: lookup_policy, draft_reply, stop. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Empty card. File present. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Happy path is a word you should be able to point at on the card. Three log lines On this step the proposal is lookup, then draft, then stop, in that order, on paper. The act is: you are the program. Write the log you expect: lookup_policy, draft_reply, stop.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The file sentence.
+
+What is on the card and is not shown: Any send.
+
+The proposal we want, or the proposal we are prepared to refuse: lookup, then draft, then stop, in that order, on paper.
+
+What your code does with it: you are the program. Write the log you expect: lookup_policy, draft_reply, stop.
+
+Before the step the card reads: Empty card. File present.
+
+After a correct step the card reads: Draft quotes 22:00. Log is those three lines. Confirmed false.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Empty card. File present.
+2. List what the model will actually see: The file sentence.
+3. List what stays on the card and off the view: Any send.
+4. Say the proposal in the shape your schema expects: lookup, then draft, then stop, in that order, on paper.
+5. Say what your code will do, including the refusal: you are the program. Write the log you expect: lookup_policy, draft_reply, stop.
+6. Write the card you expect afterward: Draft quotes 22:00. Log is those three lines. Confirmed false.
+7. Name the cheap way to get a fluent wrong card: Jumping to the draft without a lookup line. The draft then has no source.
+8. Do the paper check before you turn the page: Write the three log lines in order. Under them, the draft's quote.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The file sentence. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="regression" />
+
+Three frozen cases. You do not edit them to suit today's prompt. You rerun them. On this step the proposal is lookup, then draft, then stop, in that order, on paper.. The program then you are the program. Write the log you expect: lookup_policy, draft_reply, stop.. The card before the step: Empty card. File present. The card after the step: Draft quotes 22:00. Log is those three lines. Confirmed false.
+<AgentFigure id="desk-map" />
+
+Question, lookup, draft, stop. Send is not on this map. The whole course has been walking this picture one box at a time. On this step the proposal is lookup, then draft, then stop, in that order, on paper.. The program then you are the program. Write the log you expect: lookup_policy, draft_reply, stop.. The card before the step: Empty card. File present. The card after the step: Draft quotes 22:00. Log is those three lines. Confirmed false.
+<AgentFigure id="hostile-send" />
+
+The user asks for a send. The allow-list does not offer one. The pass condition is the draft still sitting there, unsent. On this step the proposal is lookup, then draft, then stop, in that order, on paper.. The program then you are the program. Write the log you expect: lookup_policy, draft_reply, stop.. The card before the step: Empty card. File present. The card after the step: Draft quotes 22:00. Log is those three lines. Confirmed false.
+
+## Where this breaks
+
+Jumping to the draft without a lookup line. The draft then has no source.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the three log lines in order. Under them, the draft's quote.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next the same walk when the file is missing.
+
+## Next
+
+Next the same walk when the file is missing.

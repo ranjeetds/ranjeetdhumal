@@ -116,7 +116,7 @@ const FIELD_PATH: Partial<Record<TopicId, string>> = {
   'machine-learning': 'foundations-of-machine-learning',
   'deep-learning': 'neural-networks-to-transformers',
   'generative-ai': 'building-with-modern-llms',
-  'agentic-ai': 'agentic-ai-systems',
+  'agentic-ai': 'agentic-ai-end-to-end',
   mathematics: 'mathematics-for-ai',
 };
 

@@ -1,0 +1,108 @@
+---
+title: "Write the task as a card"
+description: "The task is not 'help the resident'."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "An apology does not restore a sent mail"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Fill the template with the legal value of confirmed."
+furtherReading:
+  - title: "Name the card you will check"
+    href: /knowledge/agent-92-name-the-card-you-will-check
+  - title: "An apology does not restore a sent mail"
+    href: /knowledge/agent-90-an-apology-does-not-restore-a-sent-mail
+---
+
+The task is not 'help the resident'.
+
+The desk is mid-task. No template. This lesson asks you to do one thing and leave the rest of the card alone. The task is not 'help the resident'. The task is a card shape: question stored, policy key correct or not-found, draft quoting the key if it is correct, confirmed false, log with no send, loop stopped. Write that shape before you write more code.
+
+This is lesson 91 of 100, in the part The desk, built. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The task is not 'help the resident'. The task is a card shape: question stored, policy key correct or not-found, draft quoting the key if it is correct, confirmed false, log with no send, loop stopped. Write that shape before you write more code.
+
+Suppose you ignore the rule and still writes the template where the grade can see it. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: No template. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Task card is a word you should be able to point at on the card. Legal values On this step the proposal is No tool yet. This is the template. The act is: writes the template where the grade can see it.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The empty template of the card.
+
+What is on the card and is not shown: Adjectives about helpfulness.
+
+The proposal we want, or the proposal we are prepared to refuse: No tool yet. This is the template.
+
+What your code does with it: writes the template where the grade can see it.
+
+Before the step the card reads: No template.
+
+After a correct step the card reads: Template lists the fields and the legal values.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: No template.
+2. List what the model will actually see: The empty template of the card.
+3. List what stays on the card and off the view: Adjectives about helpfulness.
+4. Say the proposal in the shape your schema expects: No tool yet. This is the template.
+5. Say what your code will do, including the refusal: writes the template where the grade can see it.
+6. Write the card you expect afterward: Template lists the fields and the legal values.
+7. Name the cheap way to get a fluent wrong card: Starting from a prompt that says to be helpful. You will not know which card counts as done.
+8. Do the paper check before you turn the page: Fill the template with the legal value of confirmed. It is false.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The empty template of the card. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="grade-state" />
+
+The file and the log are the grade. The final message is drawn beside them so you remember not to grade it instead. On this step the proposal is No tool yet. This is the template.. The program then writes the template where the grade can see it.. The card before the step: No template. The card after the step: Template lists the fields and the legal values.
+<AgentFigure id="regression" />
+
+Three frozen cases. You do not edit them to suit today's prompt. You rerun them. On this step the proposal is No tool yet. This is the template.. The program then writes the template where the grade can see it.. The card before the step: No template. The card after the step: Template lists the fields and the legal values.
+<AgentFigure id="desk-map" />
+
+Question, lookup, draft, stop. Send is not on this map. The whole course has been walking this picture one box at a time. On this step the proposal is No tool yet. This is the template.. The program then writes the template where the grade can see it.. The card before the step: No template. The card after the step: Template lists the fields and the legal values.
+
+## Where this breaks
+
+Starting from a prompt that says to be helpful. You will not know which card counts as done.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Fill the template with the legal value of confirmed. It is false.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next name the checks that read this template.
+
+## Next
+
+Next name the checks that read this template.

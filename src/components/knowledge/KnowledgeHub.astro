@@ -224,9 +224,9 @@ const ordered = (field: HubField) =>
                           Open the path
                         </a>
                       </div>
-                      <ol class="grid gap-3 lg:grid-cols-5">
+                      <ol class="flex gap-3 overflow-x-auto pb-1">
                         {field.path.steps.map((step) => (
-                          <li>
+                          <li class="w-52 shrink-0">
                             <button
                               type="button"
                               data-open-step={step.n}

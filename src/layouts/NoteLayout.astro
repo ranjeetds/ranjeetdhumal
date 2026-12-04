@@ -88,9 +88,11 @@ const next = nextModule
     : undefined;
 const finishedPath = Boolean(path && moduleIndex >= 0 && moduleIndex === path.data.modules.length - 1);
 
-const related = topic
-  ? notes.filter((candidate) => candidate.id !== note.id && candidate.data.topic === note.data.topic).slice(0, 3)
-  : [];
+const inLongCourse = Boolean(path && moduleIndex >= 0 && path.data.modules.length > 10);
+const related =
+  inLongCourse || !topic
+    ? []
+    : notes.filter((candidate) => candidate.id !== note.id && candidate.data.topic === note.data.topic).slice(0, 3);
 const toc = headings.filter((heading) => heading.depth === 2);
 const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
 ---

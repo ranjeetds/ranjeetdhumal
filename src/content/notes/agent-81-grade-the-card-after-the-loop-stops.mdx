@@ -1,0 +1,108 @@
+---
+title: "Grade the card after the loop stops"
+description: "The grade runs when the loop is stopped, not while it is still talking."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "More workers are more cards"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "List the fields the grade reads."
+furtherReading:
+  - title: "A message can describe a call that did not run"
+    href: /knowledge/agent-82-a-message-can-describe-a-missing-call
+  - title: "More workers are more cards"
+    href: /knowledge/agent-80-more-workers-are-more-cards
+---
+
+The grade runs when the loop is stopped, not while it is still talking.
+
+The desk is mid-task. Loop just stopped. Grade not run. This lesson asks you to do one thing and leave the rest of the card alone. The grade runs when the loop is stopped, not while it is still talking. It reads the draft bytes, the policy key, the log, and confirmed. It does not read the final message. A pass means those fields match the rule for this question.
+
+This is lesson 81 of 100, in the part Tests. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The grade runs when the loop is stopped, not while it is still talking. It reads the draft bytes, the policy key, the log, and confirmed. It does not read the final message. A pass means those fields match the rule for this question.
+
+Suppose you ignore the rule and still computes pass or fail from the fields. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Loop just stopped. Grade not run. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Grade is a word you should be able to point at on the card. Final card On this step the proposal is No further tool. The grade is a function on the card. The act is: computes pass or fail from the fields.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The stopped card.
+
+What is on the card and is not shown: The final message.
+
+The proposal we want, or the proposal we are prepared to refuse: No further tool. The grade is a function on the card.
+
+What your code does with it: computes pass or fail from the fields.
+
+Before the step the card reads: Loop just stopped. Grade not run.
+
+After a correct step the card reads: A pass or fail is stored with the field values that caused it.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Loop just stopped. Grade not run.
+2. List what the model will actually see: The stopped card.
+3. List what stays on the card and off the view: The final message.
+4. Say the proposal in the shape your schema expects: No further tool. The grade is a function on the card.
+5. Say what your code will do, including the refusal: computes pass or fail from the fields.
+6. Write the card you expect afterward: A pass or fail is stored with the field values that caused it.
+7. Name the cheap way to get a fluent wrong card: Grading in the middle and then letting more tools run. The grade is of a card that was not final.
+8. Do the paper check before you turn the page: List the fields the grade reads. The final message is not on the list.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The stopped card. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="grade-state" />
+
+The file and the log are the grade. The final message is drawn beside them so you remember not to grade it instead. On this step the proposal is No further tool. The grade is a function on the card.. The program then computes pass or fail from the fields.. The card before the step: Loop just stopped. Grade not run. The card after the step: A pass or fail is stored with the field values that caused it.
+<AgentFigure id="regression" />
+
+Three frozen cases. You do not edit them to suit today's prompt. You rerun them. On this step the proposal is No further tool. The grade is a function on the card.. The program then computes pass or fail from the fields.. The card before the step: Loop just stopped. Grade not run. The card after the step: A pass or fail is stored with the field values that caused it.
+<AgentFigure id="trace-vs-state" />
+
+Read the log, not the transcript. The grade uses the log and the files. The transcript is what the model said about them. On this step the proposal is No further tool. The grade is a function on the card.. The program then computes pass or fail from the fields.. The card before the step: Loop just stopped. Grade not run. The card after the step: A pass or fail is stored with the field values that caused it.
+
+## Where this breaks
+
+Grading in the middle and then letting more tools run. The grade is of a card that was not final.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+List the fields the grade reads. The final message is not on the list.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a message that describes a call the log does not have.
+
+## Next
+
+Next a message that describes a call the log does not have.

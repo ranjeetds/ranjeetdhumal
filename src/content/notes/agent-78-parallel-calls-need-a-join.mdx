@@ -1,0 +1,108 @@
+---
+title: "Parallel calls need a join"
+description: "You may look up the policy and read the calendar together only when neither result is an argument of the other."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "A critic that only reads text is not the test"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the join rule in one line."
+furtherReading:
+  - title: "A person in the loop returns later"
+    href: /knowledge/agent-79-a-person-returns-later
+  - title: "A critic that only reads text is not the test"
+    href: /knowledge/agent-77-a-critic-of-text-is-not-the-test
+---
+
+You may look up the policy and read the calendar together only when neither result is an argument of the other.
+
+The desk is mid-task. Policy returned. Calendar not yet returned. This lesson asks you to do one thing and leave the rest of the card alone. You may look up the policy and read the calendar together only when neither result is an argument of the other. The draft waits for both. A join rule says: both present, or stop. Drafting on the policy alone, while the calendar is still in flight, uses half the evidence.
+
+This is lesson 78 of 100, in the part More than one worker. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+You may look up the policy and read the calendar together only when neither result is an argument of the other. The draft waits for both. A join rule says: both present, or stop. Drafting on the policy alone, while the calendar is still in flight, uses half the evidence.
+
+Suppose you ignore the rule and still waits, then drafts only if both results are on the card. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Policy returned. Calendar not yet returned. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Join is a word you should be able to point at on the card. Both results On this step the proposal is Two reads, then a join, then draft or stop. The act is: waits, then drafts only if both results are on the card.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: Both results, or a missing one.
+
+What is on the card and is not shown: A draft written on the first result alone.
+
+The proposal we want, or the proposal we are prepared to refuse: Two reads, then a join, then draft or stop.
+
+What your code does with it: waits, then drafts only if both results are on the card.
+
+Before the step the card reads: Policy returned. Calendar not yet returned.
+
+After a correct step the card reads: No draft yet. When the calendar returns, the join either drafts or stops.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Policy returned. Calendar not yet returned.
+2. List what the model will actually see: Both results, or a missing one.
+3. List what stays on the card and off the view: A draft written on the first result alone.
+4. Say the proposal in the shape your schema expects: Two reads, then a join, then draft or stop.
+5. Say what your code will do, including the refusal: waits, then drafts only if both results are on the card.
+6. Write the card you expect afterward: No draft yet. When the calendar returns, the join either drafts or stops.
+7. Name the cheap way to get a fluent wrong card: Drafting on the first return to save time. The draft cannot mention a calendar fact you do not have, or it will invent one.
+8. Do the paper check before you turn the page: Write the join rule in one line. It should mention both results.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: Both results, or a missing one. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="handoff" />
+
+The middle box is the whole handoff. The next specialist sees that row, not the previous specialist's chatter. On this step the proposal is Two reads, then a join, then draft or stop.. The program then waits, then drafts only if both results are on the card.. The card before the step: Policy returned. Calendar not yet returned. The card after the step: No draft yet. When the calendar returns, the join either drafts or stops.
+<AgentFigure id="parallel-join" />
+
+The two calls may run together only because neither needs the other. The join is the rule that both results exist before the draft. On this step the proposal is Two reads, then a join, then draft or stop.. The program then waits, then drafts only if both results are on the card.. The card before the step: Policy returned. Calendar not yet returned. The card after the step: No draft yet. When the calendar returns, the join either drafts or stops.
+<AgentFigure id="loop-four" />
+
+The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is Two reads, then a join, then draft or stop.. The program then waits, then drafts only if both results are on the card.. The card before the step: Policy returned. Calendar not yet returned. The card after the step: No draft yet. When the calendar returns, the join either drafts or stops.
+
+## Where this breaks
+
+Drafting on the first return to save time. The draft cannot mention a calendar fact you do not have, or it will invent one.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the join rule in one line. It should mention both results.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a person in the loop, who is a slow tool.
+
+## Next
+
+Next a person in the loop, who is a slow tool.

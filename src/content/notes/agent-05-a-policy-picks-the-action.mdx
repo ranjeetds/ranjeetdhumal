@@ -1,0 +1,108 @@
+---
+title: "A policy is the rule that picks the action"
+description: "The policy is the rule inside the map."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "A goal is not the signal you are scoring"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Fill in the two rows of the rule: empty policy row, filled policy row."
+furtherReading:
+  - title: "A written rule can be the whole agent"
+    href: /knowledge/agent-06-a-written-rule-can-be-the-agent
+  - title: "A goal is not the signal you are scoring"
+    href: /knowledge/agent-04-a-goal-is-not-the-signal
+---
+
+The policy is the rule inside the map.
+
+The desk is mid-task. You are about to choose. The row may be empty or filled. You have not looked at a draft. This lesson asks you to do one thing and leave the rest of the card alone. The policy is the rule inside the map. Given this view, it picks one action. A policy can be a few lines of code, or a model that samples. Either way you should be able to say what it picks when the policy row is empty, and what it picks when the row is filled.
+
+This is lesson 5 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The policy is the rule inside the map. Given this view, it picks one action. A policy can be a few lines of code, or a model that samples. Either way you should be able to say what it picks when the policy row is empty, and what it picks when the row is filled.
+
+Suppose you ignore the rule and still runs whichever of those two the rule selected, and no third tool. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: You are about to choose. The row may be empty or filled. You have not looked at a draft. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="a = \pi(o)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Policy is a word you should be able to point at on the card. Rule On this step the proposal is lookup_policy if the row is empty, otherwise draft_reply. The act is: runs whichever of those two the rule selected, and no third tool.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: Whether the policy row is empty or filled.
+
+What is on the card and is not shown: The text of the draft, which does not exist yet.
+
+The proposal we want, or the proposal we are prepared to refuse: lookup_policy if the row is empty, otherwise draft_reply.
+
+What your code does with it: runs whichever of those two the rule selected, and no third tool.
+
+Before the step the card reads: You are about to choose. The row may be empty or filled. You have not looked at a draft.
+
+After a correct step the card reads: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: You are about to choose. The row may be empty or filled. You have not looked at a draft.
+2. List what the model will actually see: Whether the policy row is empty or filled.
+3. List what stays on the card and off the view: The text of the draft, which does not exist yet.
+4. Say the proposal in the shape your schema expects: lookup_policy if the row is empty, otherwise draft_reply.
+5. Say what your code will do, including the refusal: runs whichever of those two the rule selected, and no third tool.
+6. Write the card you expect afterward: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
+7. Name the cheap way to get a fluent wrong card: A policy you cannot write down will be replaced, in the moment, by whatever continuation was likely. Then you do not have a rule. You have a sample.
+8. Do the paper check before you turn the page: Fill in the two rows of the rule: empty policy row, filled policy row. Each row gets one tool name.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: Whether the policy row is empty or filled. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="loop-four" />
+
+The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is lookup_policy if the row is empty, otherwise draft_reply.. The program then runs whichever of those two the rule selected, and no third tool.. The card before the step: You are about to choose. The row may be empty or filled. You have not looked at a draft. The card after the step: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
+<AgentFigure id="state-vs-view" />
+
+The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is lookup_policy if the row is empty, otherwise draft_reply.. The program then runs whichever of those two the rule selected, and no third tool.. The card before the step: You are about to choose. The row may be empty or filled. You have not looked at a draft. The card after the step: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
+<AgentFigure id="proposal-vs-act" />
+
+The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is lookup_policy if the row is empty, otherwise draft_reply.. The program then runs whichever of those two the rule selected, and no third tool.. The card before the step: You are about to choose. The row may be empty or filled. You have not looked at a draft. The card after the step: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
+
+## Where this breaks
+
+A policy you cannot write down will be replaced, in the moment, by whatever continuation was likely. Then you do not have a rule. You have a sample.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Fill in the two rows of the rule: empty policy row, filled policy row. Each row gets one tool name.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we let that rule be ordinary code, before a model is anywhere near it.
+
+## Next
+
+Next we let that rule be ordinary code, before a model is anywhere near it.

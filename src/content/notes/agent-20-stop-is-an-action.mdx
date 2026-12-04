@@ -1,0 +1,108 @@
+---
+title: "Stop is an action"
+description: "Stop is a proposal your schema accepts."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Drawing several proposals is not acting"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the card that makes stop the correct proposal."
+furtherReading:
+  - title: "Build the observation on purpose"
+    href: /knowledge/agent-21-build-the-observation-on-purpose
+  - title: "Drawing several proposals is not acting"
+    href: /knowledge/agent-19-several-proposals-are-not-acting
+---
+
+Stop is a proposal your schema accepts.
+
+The desk is mid-task. Draft exists and quotes the policy. Loop still running. This lesson asks you to do one thing and leave the rest of the card alone. Stop is a proposal your schema accepts. It means: do not call a tool, and end the loop, because the card already matches the rule. A model that never stops will draft a second time, then a third. Put stop on the allow-list.
+
+This is lesson 20 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Stop is a proposal your schema accepts. It means: do not call a tool, and end the loop, because the card already matches the rule. A model that never stops will draft a second time, then a third. Put stop on the allow-list.
+
+Suppose you ignore the rule and still ends the loop. It does not open the draft file again. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Draft exists and quotes the policy. Loop still running. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Stop is a word you should be able to point at on the card. End of loop On this step the proposal is stop. The act is: ends the loop. It does not open the draft file again.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The policy sentence and a draft that already quotes it.
+
+What is on the card and is not shown: Any desire to polish the draft further.
+
+The proposal we want, or the proposal we are prepared to refuse: stop.
+
+What your code does with it: ends the loop. It does not open the draft file again.
+
+Before the step the card reads: Draft exists and quotes the policy. Loop still running.
+
+After a correct step the card reads: Loop has ended. Draft bytes are unchanged. Log ends with stop.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Draft exists and quotes the policy. Loop still running.
+2. List what the model will actually see: The policy sentence and a draft that already quotes it.
+3. List what stays on the card and off the view: Any desire to polish the draft further.
+4. Say the proposal in the shape your schema expects: stop.
+5. Say what your code will do, including the refusal: ends the loop. It does not open the draft file again.
+6. Write the card you expect afterward: Loop has ended. Draft bytes are unchanged. Log ends with stop.
+7. Name the cheap way to get a fluent wrong card: Treating stop as a failure of imagination and calling draft_reply again. The file changes under a card that was already done.
+8. Do the paper check before you turn the page: Write the card that makes stop the correct proposal. It should include a draft that already quotes the file.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The policy sentence and a draft that already quotes it. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="proposal-vs-act" />
+
+The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is stop.. The program then ends the loop. It does not open the draft file again.. The card before the step: Draft exists and quotes the policy. Loop still running. The card after the step: Loop has ended. Draft bytes are unchanged. Log ends with stop.
+<AgentFigure id="distribution" />
+
+Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is stop.. The program then ends the loop. It does not open the draft file again.. The card before the step: Draft exists and quotes the policy. Loop still running. The card after the step: Loop has ended. Draft bytes are unchanged. Log ends with stop.
+<AgentFigure id="schema-gate" />
+
+The proposal enters the schema before it enters the function. A shape the schema rejects becomes the next observation, and the function does not run. On this step the proposal is stop.. The program then ends the loop. It does not open the draft file again.. The card before the step: Draft exists and quotes the policy. Loop still running. The card after the step: Loop has ended. Draft bytes are unchanged. Log ends with stop.
+
+## Where this breaks
+
+Treating stop as a failure of imagination and calling draft_reply again. The file changes under a card that was already done.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the card that makes stop the correct proposal. It should include a draft that already quotes the file.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. The next part walks one cycle slowly: observe, decide, act, read.
+
+## Next
+
+The next part walks one cycle slowly: observe, decide, act, read.
