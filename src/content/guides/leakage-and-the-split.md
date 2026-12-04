@@ -32,7 +32,7 @@ $$
 
 | Kind | What crosses | What I do |
 | --- | --- | --- |
-| Target | A column I would not have at decision time, or a rewrite of the label | Drop it |
+| Target | A path from the answer: a rewrite of the label, or a column that would not exist at decision time | Drop it |
 | Preprocess | A scaler, imputer, vocabulary, or `SelectKBest` fit on train and test together | Fit it inside a `Pipeline`, on the training fold only |
 | Time | A later row on the training side of a random split | `TimeSeriesSplit`, or cut on a date |
 | Group | The same person, document, or duplicate on both sides | `GroupKFold`, so that every row of an entity stays on one side |
@@ -196,7 +196,7 @@ Tested with Python 3.12.3, scikit-learn 1.9.1, and NumPy 2.5.5. The asserts pass
 | --- | --- |
 | The preprocess is a step in the pipeline the split fits | Scaler, imputer, selector, and model share one training fold |
 | The target is not hiding in a column | No feature is a function of the label, or known only after the decision |
-| One entity stays on one side | `GroupKFold`, so that one entity stays on one side, or duplicate keys removed before the shuffle |
+| One entity stays on one side | `GroupKFold`, or duplicate keys removed before the shuffle |
 | Test rows are later than train rows | `TimeSeriesSplit`, or a cutoff date |
 | A flattering score is rerun without the suspect column | The number drops when the shortcut is gone |
 
@@ -208,4 +208,4 @@ Tested with Python 3.12.3, scikit-learn 1.9.1, and NumPy 2.5.5. The asserts pass
 
 ## How I'd learn it
 
-Run the script. Then change the id, the time order, or one column.
+A number from an evaluation pipeline is only as honest as the split. Run the script. Then change the id, the time order, or one column.
