@@ -26,7 +26,7 @@ furtherReading:
     href: https://www.deeplearningbook.org/contents/mlp.html
 ---
 
-Four nodes, one input. [Goodfellow, Bengio, and Courville, section 6.5.2](https://www.deeplearningbook.org/contents/mlp.html), state that back-propagation computes the chain rule, in an order that stores intermediate derivatives. The order below is the forward values, then the loss, then the output weights, then the hidden unit, then the first weight. Why a shared factor is stored once, without these numbers, is [Backpropagation reuses a slope instead of recomputing it](/knowledge/backpropagation-reuses-slopes).
+Four nodes, one input. [Goodfellow, Bengio, and Courville, section 6.5.2](https://www.deeplearningbook.org/contents/mlp.html), say that back-propagation computes the chain rule, with a specific order of operations that is highly efficient. The order below is the forward values, then the loss, then the output weights, then the hidden unit, then the first weight. Why a shared factor is stored once, without these numbers, is [Backpropagation reuses a slope instead of recomputing it](/knowledge/backpropagation-reuses-slopes).
 
 <Equation tex="z = w_1 x + b_1, \qquad a = \mathrm{ReLU}(z), \qquad \hat{y} = w_2 a + b_2, \qquad L = (\hat{y} - y)^{2}" />
 
@@ -165,7 +165,7 @@ closed {'z': -1.5, 'a': 0.0, 'yhat': 0.0, 'loss': 1.0, 'd_yhat': -2.0, 'd_w2': -
 
 Tested with Python 3.12.3.
 
-The gap, about 0.004, is the finite step. The closed run prints `-0.0` wherever a negative factor met the zero gate. That is a zero gradient, not a sign on the loss. <Equation tex="\partial L / \partial b_2" display={false} /> is still <Equation tex="-2" display={false} />, because the output bias does not pass through the gate. A negative input whose local slope stays zero is [Dead ReLU: a negative input and a zero local slope](/knowledge/dead-relu). The next architecture on the path, which reuses a weight on purpose, is [1D convolution: slide one kernel and write the sum](/knowledge/1d-convolution).
+The gap, about 0.004, is the finite step. The closed run prints `-0.0` on `d_w2` because `a` is 0, and on `d_z`, `d_w1`, and `d_b1` because the gate is 0. That is a zero gradient. `d_a` is `-4`. <Equation tex="\partial L / \partial b_2" display={false} /> is still <Equation tex="-2" display={false} />, because the output bias does not pass through the gate. A negative input whose local slope stays zero is [Dead ReLU: a negative input and a zero local slope](/knowledge/dead-relu). The next architecture on the path, which reuses a weight on purpose, is [1D convolution: slide one kernel and write the sum](/knowledge/1d-convolution).
 
 ## How I'd learn it
 

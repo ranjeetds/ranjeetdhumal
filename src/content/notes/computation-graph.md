@@ -12,7 +12,7 @@ prerequisites:
 objectives:
   - Name the input, the unit, and the loss as three nodes.
   - Evaluate that graph on one vector.
-  - Say which leaves a training step is allowed to change.
+  - Say which parameters a training step is allowed to change.
 furtherReading:
   - title: "A neuron: weighted sum, bias, and activation"
     href: /knowledge/neuron-weighted-sum
@@ -36,7 +36,7 @@ $$
 a = \mathrm{ReLU}(w \cdot x + b), \qquad L = (a - y)^{2}
 $$
 
-x and y are data. w and b are the leaves a later step may change. Training does not add a node.
+x and y are data. w and b are parameters the unit reads. A later step changes w and b and does not add a node.
 
 ## One evaluation
 
