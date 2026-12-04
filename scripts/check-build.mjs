@@ -273,11 +273,25 @@ function checkRenames(base) {
       const paths = [parsed.from, parsed.to].filter(Boolean);
       if (!paths.some(isArticle)) continue;
       if (parsed.kind.startsWith('R') || parsed.kind.startsWith('C')) {
-        problems += 1;
-        fail('renames', `rename ${parsed.from} -> ${parsed.to}`);
-      } else if (parsed.kind === 'D') {
-        problems += 1;
-        fail('renames', `delete ${parsed.from}`);
+        // `.md` to `.mdx` keeps `/knowledge/<slug>` and `/guides/<slug>`.
+        if (articlePath(parsed.from) !== articlePath(parsed.to)) {
+          problems += 1;
+          fail('renames', `rename ${parsed.from} -> ${parsed.to}`);
+        }
+      } else if (parsed.kind === 'D' && parsed.from) {
+        const url = articlePath(parsed.from);
+        const replacement = diffNameStatus(range).some((other) => {
+          const added = parseStatus(other);
+          return (
+            (added.kind === 'A' || added.kind.startsWith('R')) &&
+            added.to &&
+            articlePath(added.to) === url
+          );
+        });
+        if (!replacement) {
+          problems += 1;
+          fail('renames', `delete ${parsed.from}`);
+        }
       } else if (parsed.kind === 'M' && parsed.to) {
         const oldText = showFile(range === 'HEAD' ? `HEAD:${parsed.to}` : `${base}:${parsed.to}`);
         const current = path.join(root, parsed.to);
@@ -293,7 +307,7 @@ function checkRenames(base) {
       }
     }
   }
-  if (problems === 0) note('pass  renames: no article rename, delete, or slug change');
+  if (problems === 0) note('pass  renames: no article URL change');
 }
 
 function serve(directory) {
