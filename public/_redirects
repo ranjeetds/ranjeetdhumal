@@ -2,10 +2,11 @@
 # https://developers.cloudflare.com/workers/static-assets/redirects/
 # A rule without a status code is a 302. Every rule below ends with 301.
 # Exact static paths only: no splats and no placeholders.
-# A trailing slash is a different path, so each moved URL also has an /old/ rule.
+# A trailing slash is a different path, so every rule has an /old/ twin, including /visual-lab/.
 # The platform allows 2,000 static rules and 100 dynamic rules.
 # Any dynamic rule added later must come after these static rules.
 /visual-lab /studio 301
+/visual-lab/ /studio 301
 /guides/a-derivative-is-a-local-slope /guides/when-to-use-a-derivative 301
 /guides/a-derivative-is-a-local-slope/ /guides/when-to-use-a-derivative 301
 /guides/a-layer /guides/when-one-layer-is-enough 301
