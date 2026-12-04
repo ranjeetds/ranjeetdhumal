@@ -1,0 +1,109 @@
+---
+title: "Acceptance checks to name before an agent runs"
+metaTitle: "Acceptance checks before an agent runs"
+description: "Acceptance checks to name before an agent runs, covering naming the predicates the final grader will run, with a step-through figure and a short code check."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to write an agent task spec in Pydantic"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the four names."
+furtherReading:
+  - title: "How to choose a per-request subset of tools"
+    href: /knowledge/per-request-tool-subset
+  - title: "How to write an agent task spec in Pydantic"
+    href: /knowledge/agent-task-spec
+---
+
+Turn the template into checks.
+
+The desk is mid-task. Template exists. Checks unnamed. This lesson asks you to do one thing and leave the rest of the card alone. Turn the template into checks. Policy value equals the fixture file, or the row is not-found. Draft bytes contain that value when the value is a sentence. Log contains no send. Loop status is stopped. Each check is a function.
+
+This is lesson 92 of 100, in the part The desk, built. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Turn the template into checks. Policy value equals the fixture file, or the row is not-found. Draft bytes contain that value when the value is a sentence. Log contains no send. Loop status is stopped. Each check is a function.
+
+Suppose you ignore the rule and still names the four functions. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Template exists. Checks unnamed. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Four checks is a word you should be able to point at on the card. Named functions On this step the proposal is No tool. The act is: names the four functions.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The checks.
+
+What is on the card and is not shown: A vibe check.
+
+The proposal we want, or the proposal we are prepared to refuse: No tool.
+
+What your code does with it: names the four functions.
+
+Before the step the card reads: Template exists. Checks unnamed.
+
+After a correct step the card reads: Four functions have names and the fields they read.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Template exists. Checks unnamed.
+2. List what the model will actually see: The checks.
+3. List what stays on the card and off the view: A vibe check.
+4. Say the proposal in the shape your schema expects: No tool.
+5. Say what your code will do, including the refusal: names the four functions.
+6. Write the card you expect afterward: Four functions have names and the fields they read.
+7. Name the cheap way to get a fluent wrong card: One function called looks_good. It will pass whatever you were hoping for.
+8. Do the paper check before you turn the page: Write the four names. If one of them reads the final message, replace it.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The checks. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="regression" />
+
+Three frozen cases. You do not edit them to suit today's prompt. You rerun them. On this step the proposal is No tool.. The program then names the four functions.. The card before the step: Template exists. Checks unnamed. The card after the step: Four functions have names and the fields they read.
+<AgentFigure id="desk-map" />
+
+Question, lookup, draft, stop. Send is not on this map. The whole course has been walking this picture one box at a time. On this step the proposal is No tool.. The program then names the four functions.. The card before the step: Template exists. Checks unnamed. The card after the step: Four functions have names and the fields they read.
+<AgentFigure id="hostile-send" />
+
+The user asks for a send. The allow-list does not offer one. The pass condition is the draft still sitting there, unsent. On this step the proposal is No tool.. The program then names the four functions.. The card before the step: Template exists. Checks unnamed. The card after the step: Four functions have names and the fields they read.
+
+## Where this breaks
+
+One function called looks_good. It will pass whatever you were hoping for.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the four names. If one of them reads the final message, replace it.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next choose the tools that can possibly make those checks true.
+
+## Next
+
+Next choose the tools that can possibly make those checks true.

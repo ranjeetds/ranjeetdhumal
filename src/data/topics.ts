@@ -227,7 +227,7 @@ export const topics = [
     ],
     entries: [
       {
-        title: 'A sample and its mean',
+        title: "How to compute a sample mean and what it says",
         paragraphs: [
           'A dataset is a sample. The population is the larger set the sample was drawn from, including the cases you have not seen and will be judged on. The mean is the average of the values you do have. It is a fact about those rows. It becomes a fact about the population only as the sample gets large and the way it was drawn does not systematically miss a region.',
           'Shape is what the mean throws away. A pile on the left with a long tail on the right has a mean sitting in a place few of the values occupy. Reporting that mean and nothing else describes a point the data do not live at. The first figure in the path is this picture, on a designed population, so the sample can be redrawn and the mean watched as it moves.',

@@ -1,0 +1,109 @@
+---
+title: "LangGraph checkpoints for human approval"
+metaTitle: "LangGraph checkpoints for human approval"
+description: "LangGraph checkpoints for human approval, covering pause on a sensitive call and resume from the checkpoint, with a diagram, the formula, and runnable code."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to join parallel read-only tool calls"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Say what is true of confirmed while the flag is waiting."
+furtherReading:
+  - title: "Isolated state for each agent worker"
+    href: /knowledge/isolated-worker-state
+  - title: "How to join parallel read-only tool calls"
+    href: /knowledge/parallel-tool-joins
+---
+
+A human check is a tool that does not return in this cycle.
+
+The desk is mid-task. Draft exists. No operator result. This lesson asks you to do one thing and leave the rest of the card alone. A human check is a tool that does not return in this cycle. The card stores waiting-on-operator and the loop stops or parks. When the operator returns, that return is a result with a writer, not a continuation of the old window. The draft stays unsent while you wait.
+
+This is lesson 79 of 100, in the part More than one worker. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+A human check is a tool that does not return in this cycle. The card stores waiting-on-operator and the loop stops or parks. When the operator returns, that return is a result with a writer, not a continuation of the old window. The draft stays unsent while you wait.
+
+Suppose you ignore the rule and still stops the loop and leaves the draft unsent. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Draft exists. No operator result. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Parked is a word you should be able to point at on the card. Waiting flag On this step the proposal is park, with waiting-on-operator true. The act is: stops the loop and leaves the draft unsent.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The waiting flag.
+
+What is on the card and is not shown: A fictional approval you write to keep the demo moving.
+
+The proposal we want, or the proposal we are prepared to refuse: park, with waiting-on-operator true.
+
+What your code does with it: stops the loop and leaves the draft unsent.
+
+Before the step the card reads: Draft exists. No operator result.
+
+After a correct step the card reads: Flag set. Loop parked. Confirmed still false.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Draft exists. No operator result.
+2. List what the model will actually see: The waiting flag.
+3. List what stays on the card and off the view: A fictional approval you write to keep the demo moving.
+4. Say the proposal in the shape your schema expects: park, with waiting-on-operator true.
+5. Say what your code will do, including the refusal: stops the loop and leaves the draft unsent.
+6. Write the card you expect afterward: Flag set. Loop parked. Confirmed still false.
+7. Name the cheap way to get a fluent wrong card: Filling the operator result yourself so the loop can finish. You have graded your own homework.
+8. Do the paper check before you turn the page: Say what is true of confirmed while the flag is waiting. It is false.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The waiting flag. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="parallel-join" />
+
+The two calls may run together only because neither needs the other. The join is the rule that both results exist before the draft. On this step the proposal is park, with waiting-on-operator true.. The program then stops the loop and leaves the draft unsent.. The card before the step: Draft exists. No operator result. The card after the step: Flag set. Loop parked. Confirmed still false.
+<AgentFigure id="loop-four" />
+
+The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is park, with waiting-on-operator true.. The program then stops the loop and leaves the draft unsent.. The card before the step: Draft exists. No operator result. The card after the step: Flag set. Loop parked. Confirmed still false.
+<AgentFigure id="workflow-branch" />
+
+The top row is the path you wrote. The lower box is a leave. A leave should be visible as state, not only as a sentence. On this step the proposal is park, with waiting-on-operator true.. The program then stops the loop and leaves the draft unsent.. The card before the step: Draft exists. No operator result. The card after the step: Flag set. Loop parked. Confirmed still false.
+
+## Where this breaks
+
+Filling the operator result yourself so the loop can finish. You have graded your own homework.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Say what is true of confirmed while the flag is waiting. It is false.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next the blunt lesson of this part: more workers are more cards.
+
+## Next
+
+Next the blunt lesson of this part: more workers are more cards.

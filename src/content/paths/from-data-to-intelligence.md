@@ -7,14 +7,14 @@ level: foundational
 primary: true
 topics: [machine-learning, deep-learning, generative-ai, agentic-ai]
 notes:
-  - a-sample-and-its-mean
+  - sample-mean
   - how-neural-networks-learn
-  - training-dynamics
-  - embeddings-and-representation
-  - attention-and-transformers
-  - large-language-models
-  - evaluation-and-alignment
-  - agentic-systems
+  - training-loss-curves
+  - word-embeddings
+  - how-attention-works
+  - how-llms-work
+  - accuracy-versus-preference
+  - agentic-systems-map
 overview: >
   A modern AI system is a short list of mechanisms wearing a product, and the product
   is trained on a sample. The path begins with that sample: its mean, its spread, and
@@ -30,12 +30,12 @@ overview: >
 outcome: Follow a modern system from the sample it is trained on to the action it is allowed to take, and say which mechanism is doing the work at each step.
 order: 0
 modules:
-  - title: A sample and its mean
+  - title: "How to compute a sample mean and what it says"
     outcome: >
       You can tell a sample from the population it was drawn from, and you can
       say what the mean reports and what it leaves out.
     concepts:
-      - A sample is not the population
+      - "A sample is not the population: when a mean overclaims"
       - The mean
       - Shape and a tail
     why: >
@@ -47,13 +47,13 @@ modules:
       The next chapter takes the sample as given and asks what you are trying
       to predict from it. That question has three parts: the inputs, the family
       of functions, and the loss.
-    article: /knowledge/a-sample-and-its-mean
+    article: /knowledge/sample-mean
     figure: sample-mean
     experiment: >
       Draw a sample of 8 and note the mean. Stay on the same draw and raise the
       sample to 120. The first eight points are still in the picture. Watch
       which way the mean moves.
-  - title: A learning problem
+  - title: "How neural networks learn: forward pass, then one step"
     outcome: >
       You can state a task as inputs, a family of functions, and a loss, and you
       can say which of those three you chose.
@@ -73,7 +73,7 @@ modules:
     experiment: >
       Write one task you know as the three choices. Change only the loss, and
       notice that the task changed even though the spreadsheet did not.
-  - title: How a network computes
+  - title: "How neural networks learn: forward pass, then one step"
     outcome: >
       You can describe a layer as a weighted sum, a bias, and a nonlinearity, and
       you can say what a network without the bend cannot separate.
@@ -92,7 +92,7 @@ modules:
     article: /knowledge/how-neural-networks-learn
     figure: gradient-descent
     reading: /videos#but-what-is-a-neural-network
-  - title: How training moves
+  - title: "Training loss curves and what the learning rate does"
     outcome: >
       You can explain a gradient as a local slope, and you can say why two correct
       runs on the same surface can settle in different places.
@@ -108,13 +108,13 @@ modules:
     next: >
       The walk changes the function. What it changes, in the values flowing through
       the network, is a representation. That is the next chapter.
-    article: /knowledge/training-dynamics
+    article: /knowledge/training-loss-curves
     figure: gradient-descent
     experiment: >
       On the loss-surface figure, start a descent in the upper left and again in
       the lower right. Same step, same momentum, different valley.
     reading: /videos#building-micrograd
-  - title: Representations
+  - title: "Word embeddings and cosine similarity"
     outcome: >
       You can explain an embedding as a vector whose direction is the thing later
       layers can use, and you can say what a picture of those vectors is not.
@@ -130,8 +130,8 @@ modules:
     next: >
       Directions that never meet cannot share what they know. Attention is the
       operation that lets one position read another.
-    article: /knowledge/embeddings-and-representation
-  - title: Attention
+    article: /knowledge/word-embeddings
+  - title: "How attention works in a transformer"
     outcome: >
       You can describe one head as a weighted average of values, and you can say
       what a causal mask removes.
@@ -147,13 +147,13 @@ modules:
     next: >
       Stack that operation with a position-wise transformation and a residual path,
       and point the result at the next token. That stack is a language model.
-    article: /knowledge/attention-and-transformers
+    article: /knowledge/how-attention-works
     figure: attention-patterns
     experiment: >
       In the attention figure, select the verb and switch heads. Then turn the
       mask on and check that the row still sums to one.
     reading: /videos#attention-in-transformers
-  - title: A language model
+  - title: "How large language models turn context into the next token"
     outcome: >
       You can say that the model’s output is a distribution over tokens, and that
       a product’s sentence is one sample from it.
@@ -169,13 +169,13 @@ modules:
     next: >
       A fluent sample can be wrong, and a confident one can be miscalibrated.
       The next chapter is how to tell.
-    article: /knowledge/large-language-models
+    article: /knowledge/how-llms-work
     figure: next-token
     experiment: >
       On the next-token figure, lower the temperature until one word dominates,
       then raise it until the dull words return. The vocabulary did not change.
     reading: /videos#intro-to-large-language-models
-  - title: Evaluation and alignment
+  - title: "Accuracy versus preference: two different checks"
     outcome: >
       You can separate a claim about behaviour from the evidence offered for it,
       and you can name a score that would look good while the behaviour you care
@@ -192,8 +192,8 @@ modules:
     next: >
       When the system is allowed to act, the object that has to be scored is the
       state it changed. That is the last chapter.
-    article: /knowledge/evaluation-and-alignment
-  - title: An agent
+    article: /knowledge/accuracy-versus-preference
+  - title: "A map of agentic systems, with links and no second lesson"
     outcome: >
       You can draw one cycle as observation, proposed action, action taken, and
       result, and you can point at which of those the model is.
@@ -209,7 +209,7 @@ modules:
     next: >
       The path ends here. A larger system is this loop with more state. The
       agentic path takes the same loop apart more slowly.
-    article: /knowledge/agentic-systems
+    article: /knowledge/agentic-systems-map
     figure: agent-loop
     reading: /videos#lets-build-gpt
 ---

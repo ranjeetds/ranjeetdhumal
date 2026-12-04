@@ -28,7 +28,7 @@ interface Props {
 }
 
 const { guide, headings, previous, next } = Astro.props;
-const { title, description, publishedAt, useWhen, avoidWhen, check, figure, diagram } = guide.data;
+const { title, metaTitle, description, publishedAt, useWhen, avoidWhen, check, figure, diagram } = guide.data;
 const field = getGuideField(guide.data.field);
 const section = getSection('guides');
 const path = guideHref(guide);
@@ -36,11 +36,11 @@ const siblings = (await getPublishedGuides()).filter((item) => item.data.field =
 ---
 
 <BaseLayout
-  title={title}
+  title={metaTitle}
   description={description}
   type="article"
   structuredData={[
-    articleSchema({ title, description, path, publishedAt }),
+    articleSchema({ title: metaTitle, description, path, publishedAt }),
     breadcrumbSchema([
       { name: section.title, path: section.href },
       { name: field.title, path: `${section.href}#${field.id}` },

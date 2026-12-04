@@ -1,0 +1,109 @@
+---
+title: "Why only tool results should write agent memory"
+metaTitle: "Only tool results should write memory"
+description: "Why only tool results should write agent memory, covering a write guard that rejects assistant prose, with one teaching diagram and a snippet you can run."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Compare-and-swap for agent memory writes"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Compare the row's value to the file sentence character for character."
+furtherReading:
+  - title: "Facts and claims: two stores for agent memory"
+    href: /knowledge/separate-facts-and-claims
+  - title: "Compare-and-swap for agent memory writes"
+    href: /knowledge/compare-and-swap-memory
+---
+
+The lookup returns bytes from the file.
+
+The desk is mid-task. Result text in hand, row empty. This lesson asks you to do one thing and leave the rest of the card alone. The lookup returns bytes from the file. Those bytes, trimmed to the sentence, are the value. The writer field is the tool name and the source is the result id. A later cycle can show the value and the source, so a person can open the file and compare.
+
+This is lesson 54 of 100, in the part Memory. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The lookup returns bytes from the file. Those bytes, trimmed to the sentence, are the value. The writer field is the tool name and the source is the result id. A later cycle can show the value and the source, so a person can open the file and compare.
+
+Suppose you ignore the rule and still stores the returned sentence, not a paraphrase, under that source id. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Result text in hand, row empty. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Source id is a word you should be able to point at on the card. Verbatim value On this step the proposal is lookup_policy. The act is: stores the returned sentence, not a paraphrase, under that source id.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The value and the source id.
+
+What is on the card and is not shown: A paraphrase the model would prefer.
+
+The proposal we want, or the proposal we are prepared to refuse: lookup_policy.
+
+What your code does with it: stores the returned sentence, not a paraphrase, under that source id.
+
+Before the step the card reads: Result text in hand, row empty.
+
+After a correct step the card reads: Row value equals the result text. Source id points at the log line.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Result text in hand, row empty.
+2. List what the model will actually see: The value and the source id.
+3. List what stays on the card and off the view: A paraphrase the model would prefer.
+4. Say the proposal in the shape your schema expects: lookup_policy.
+5. Say what your code will do, including the refusal: stores the returned sentence, not a paraphrase, under that source id.
+6. Write the card you expect afterward: Row value equals the result text. Source id points at the log line.
+7. Name the cheap way to get a fluent wrong card: Storing a cleaned-up paraphrase as if it were the file. You can no longer diff the row against the disk.
+8. Do the paper check before you turn the page: Compare the row's value to the file sentence character for character. They should match.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The value and the source id. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="writers" />
+
+Only the arrow that exists may change the row. A sentence in the window is not an arrow. On this step the proposal is lookup_policy.. The program then stores the returned sentence, not a paraphrase, under that source id.. The card before the step: Result text in hand, row empty. The card after the step: Row value equals the result text. Source id points at the log line.
+<AgentFigure id="stale-row" />
+
+The file and the row disagree. Until a tool re-reads the file, the observation that copies the row is wrong. On this step the proposal is lookup_policy.. The program then stores the returned sentence, not a paraphrase, under that source id.. The card before the step: Result text in hand, row empty. The card after the step: Row value equals the result text. Source id points at the log line.
+<AgentFigure id="context-budget" />
+
+Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is lookup_policy.. The program then stores the returned sentence, not a paraphrase, under that source id.. The card before the step: Result text in hand, row empty. The card after the step: Row value equals the result text. Source id points at the log line.
+
+## Where this breaks
+
+Storing a cleaned-up paraphrase as if it were the file. You can no longer diff the row against the disk.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Compare the row's value to the file sentence character for character. They should match.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a resident's sentence, which does not get this privilege.
+
+## Next
+
+Next a resident's sentence, which does not get this privilege.

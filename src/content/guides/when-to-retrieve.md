@@ -1,6 +1,7 @@
 ---
-title: When to retrieve
-description: Retrieve when the answer depends on a document the model does not contain. Do not retrieve to decorate a question the model can already answer.
+title: "When to retrieve a passage instead of answering from weights"
+metaTitle: "When to retrieve instead of answering"
+description: "When to retrieve a passage instead of answering from weights, covering retrieve versus answering from the weights alone, with one diagram and runnable code."
 field: rag
 order: 19
 publishedAt: 2026-11-21

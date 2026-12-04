@@ -13,5 +13,5 @@ why: >
   that attention updates a vector with context, rather than fetching a fact from outside
   the sequence. Masking arrives as a forbidden direction, which is the same move as the
   figure on this site.
-note: attention-and-transformers
+note: how-attention-works
 ---

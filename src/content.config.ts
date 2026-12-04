@@ -32,6 +32,8 @@ const entry = z.object({
 const notes = defineCollection({
   loader: folder('notes'),
   schema: entry.extend({
+    /** Document title and social title. At most 60 characters. The visible heading stays `title`. */
+    metaTitle: z.string().max(60),
     topic: z.enum(topicIds).optional(),
     /** How settled the note is: a first sketch, a developing note, or a stable reference. */
     maturity: z.enum(['seedling', 'budding', 'evergreen']).default('seedling'),
@@ -57,6 +59,8 @@ const notes = defineCollection({
 const guides = defineCollection({
   loader: folder('guides'),
   schema: entry.extend({
+    /** Document title and social title. At most 60 characters. The visible heading stays `title`. */
+    metaTitle: z.string().max(60),
     field: z.enum(guideFieldIds),
     /** Order within the field, then across the index. */
     order: z.number().int(),

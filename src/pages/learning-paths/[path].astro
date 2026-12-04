@@ -4,6 +4,7 @@ import { type CollectionEntry } from 'astro:content';
 import Crumbs from '@/components/ui/Crumbs.astro';
 import Icon from '@/components/ui/Icon.astro';
 import OnThisPage from '@/components/ui/OnThisPage.astro';
+import { loadArticleTitles, titleFor } from '@/lib/article-title';
 import { getPublishedPaths } from '@/lib/content';
 import { breadcrumbSchema } from '@/lib/seo';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -18,6 +19,8 @@ interface Props {
 }
 
 const { path } = Astro.props;
+const articleTitles = await loadArticleTitles();
+const moduleTitle = (article: string | undefined, fallback: string) => titleFor(articleTitles, article, fallback);
 const levelLabel = {
   foundational: 'Foundational',
   intermediate: 'Intermediate',
@@ -26,7 +29,7 @@ const levelLabel = {
 const headings = path.data.modules.map((module, index) => ({
   depth: 2,
   slug: `ch-${index + 1}`,
-  text: module.title,
+  text: moduleTitle(module.article, module.title),
 }));
 ---
 
@@ -79,7 +82,7 @@ const headings = path.data.modules.map((module, index) => ({
                 {String(index + 1).padStart(2, '0')}
               </span>
               <article id={`ch-${index + 1}`} class="scroll-mt-32 rounded-lg border border-line bg-surface p-5">
-                <h2 class="font-serif text-title text-ink">{module.title}</h2>
+                <h2 class="font-serif text-title text-ink">{moduleTitle(module.article, module.title)}</h2>
                 <p class="mt-2 text-sm leading-relaxed text-ink-muted">{module.outcome}</p>
                 <details class="mt-4" open={index === 0}>
                   <summary class="cursor-pointer text-sm text-ink-muted hover:text-ink">Why it is here</summary>

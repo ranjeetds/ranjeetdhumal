@@ -17,8 +17,8 @@ overview: >
 outcome: Fit, diagnose, and compare classical models on a table of data, and say plainly what the metrics do not mean.
 order: 1
 modules:
-  - title: What a learning problem is
-    article: /knowledge/what-a-learning-problem-is
+  - title: "What a supervised learning problem is"
+    article: /knowledge/supervised-learning-problem
     outcome: >
       You can write a task as inputs, outputs, a family of functions, and a loss,
       and you can say which part of that statement is a choice you made.
@@ -34,8 +34,8 @@ modules:
     next: >
       The next module takes the simplest family, linear functions, and shows the
       shapes of boundary that family cannot draw.
-  - title: Linear models and their boundary
-    article: /knowledge/linear-models-and-their-boundary
+  - title: "Linear decision boundaries and why logistic regression stays flat"
+    article: /knowledge/linear-decision-boundary
     outcome: >
       You can fit a linear classifier or regressor, read the weights, and recognise
       a dataset on which no choice of weights will succeed.
@@ -52,8 +52,8 @@ modules:
     next: >
       A model that fits the training points perfectly may still be useless. The next
       module is about that gap.
-  - title: Generalization
-    article: /knowledge/generalization
+  - title: "The bias-variance tradeoff in generalization"
+    article: /knowledge/bias-variance-tradeoff
     outcome: >
       You can explain a train-test gap as bias or as variance, and you can name one
       change that would address each.
@@ -69,8 +69,8 @@ modules:
     next: >
       Trees and ensembles are the flexible models people reach for on tables. They
       need the gap from this module or their depth is just memorisation.
-  - title: Trees and ensembles
-    article: /knowledge/trees-and-ensembles
+  - title: "Decision trees and boosting: the split and the next tree"
+    article: /knowledge/decision-trees-and-boosting
     outcome: >
       You can say what a split tests, why a deep tree memorizes, and what averaging
       or boosting changes about the errors.
@@ -86,8 +86,8 @@ modules:
     next: >
       None of the scores so far mean anything if the test set was involved in
       building the model. The last module is that discipline.
-  - title: Evaluation you can defend
-    article: /knowledge/evaluation-you-can-defend
+  - title: "Precision and recall from a confusion matrix"
+    article: /knowledge/precision-and-recall
     outcome: >
       You can choose a metric that matches the cost of a mistake, build a split that
       the fitting procedure never sees, and name two common ways leakage happens.

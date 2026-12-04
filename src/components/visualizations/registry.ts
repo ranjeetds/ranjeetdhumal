@@ -35,7 +35,7 @@ export interface Visualization {
 export const visualizations = [
   {
     id: 'sample-mean',
-    title: 'A sample and its mean',
+    title: "How to compute a sample mean and what it says",
     summary: 'A skewed population, one draw from it, and the mean that draw reports.',
     caption:
       'A designed population, not a real dataset. Grey bars are everyone. Coloured bars are this draw. Raise n on the same draw, then draw again at n = 8.',

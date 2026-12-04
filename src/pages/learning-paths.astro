@@ -3,12 +3,14 @@ import Button from '@/components/ui/Button.astro';
 import IndexHeader from '@/components/ui/IndexHeader.astro';
 import { getSection, sectionIndex } from '@/config/site';
 import { journeys } from '@/data/journeys';
+import { loadArticleTitles, titleFor } from '@/lib/article-title';
 import { getPublishedPaths } from '@/lib/content';
 import { breadcrumbSchema } from '@/lib/seo';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 const section = getSection('learning-paths');
 const paths = await getPublishedPaths();
+const articleTitles = await loadArticleTitles();
 const primary = paths.find((path) => path.data.primary);
 const branches = paths.filter((path) => path !== primary);
 const openJourneys = journeys.filter((journey) => journey.status === 'open');
@@ -46,7 +48,7 @@ const levelLabel = {
             <Button href={`/learning-paths/${primary.id}`} arrow>Open the path</Button>
             {primary.data.modules[0]?.article && (
               <Button href={primary.data.modules[0].article} variant="secondary">
-                Start: {primary.data.modules[0].title}
+                Start: {titleFor(articleTitles, primary.data.modules[0].article, primary.data.modules[0].title)}
               </Button>
             )}
           </div>
@@ -55,7 +57,7 @@ const levelLabel = {
               <li>
                 <a href={module.article ?? `/learning-paths/${primary.id}#ch-${index + 1}`} class="flex gap-3 rounded-md px-2 py-2 hover:bg-canvas/70">
                   <span class="num text-xs text-accent">{String(index + 1).padStart(2, '0')}</span>
-                  <span class="text-sm text-ink">{module.title}</span>
+                  <span class="text-sm text-ink">{titleFor(articleTitles, module.article, module.title)}</span>
                 </a>
               </li>
             ))}
@@ -78,7 +80,7 @@ const levelLabel = {
                 <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-muted">{path.data.description}</p>
                 <ol class="mt-4 space-y-1 text-sm text-ink-faint">
                   {path.data.modules.slice(0, 3).map((module) => (
-                    <li>{module.title}</li>
+                    <li>{titleFor(articleTitles, module.article, module.title)}</li>
                   ))}
                 </ol>
               </a>
