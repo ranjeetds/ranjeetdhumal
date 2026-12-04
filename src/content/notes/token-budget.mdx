@@ -5,105 +5,163 @@ description: "How to count tokens and enforce a context budget, covering refusin
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
-tags: [agents, course]
+updatedAt: 2026-12-04
+tags: [agents, tokens]
 prerequisites:
-  - "Temperature changes the draw"
+  - "The context window is the only input an LLM sees"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Count the pieces you will put in the window."
+  - "Count a messages list with the cookbook overhead for one pinned model."
+  - "Refuse the list when the count is over a budget."
+  - "See the reply primer move a count from 25 to 28."
 furtherReading:
+  - title: "How to count tokens with tiktoken"
+    href: https://developers.openai.com/cookbook/examples/how_to_count_tokens_with_tiktoken
+  - title: "tiktoken"
+    href: https://github.com/openai/tiktoken
+  - title: "The context window is the only input an LLM sees"
+    href: /knowledge/context-window
   - title: "How system, user, and assistant messages are ordered"
     href: /knowledge/chat-message-roles
-  - title: "How top-p sampling changes the next token"
-    href: /knowledge/top-p-sampling
 ---
 
-The model sees a list of pieces with a maximum length.
+Count the messages, then refuse the call when the count is over the budget. What the window is allowed to mean is [The context window is the only input an LLM sees](/knowledge/context-window). This page is only the counter.
 
-The desk is mid-task. Policy row filled. Window not yet built. This lesson asks you to do one thing and leave the rest of the card alone. The model sees a list of pieces with a maximum length. The question, the policy sentence, the tool list, and the older turns spend that budget. When the budget is full, something is dropped. If you drop the policy sentence, the view is the empty desk again.
+For `gpt-4o-mini-2024-07-18`, the [token-counting notebook](https://developers.openai.com/cookbook/examples/how_to_count_tokens_with_tiktoken) adds 3 tokens per message, encodes each string field, adds 1 if a message has a `name`, then adds 3 for the reply primer. It calls the result an estimate, and says tool definitions cost extra tokens this function does not count. I did not call the API, so the number below is tiktoken on this machine, not a `usage` field.
 
-This is lesson 14 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="n(M) = 3 + \sum_{m \in M} \bigl(3 + \lvert \mathrm{encode}(m_{\mathrm{role}}) \rvert + \lvert \mathrm{encode}(m_{\mathrm{content}}) \rvert \bigr)" />
 
-## The mechanism
+A `name` adds one more. These messages have no `name`, so that branch does not run. Refuse when <Equation tex="n(M) \gt B" display={false} />.
 
-The model sees a list of pieces with a maximum length. The question, the policy sentence, the tool list, and the older turns spend that budget. When the budget is full, something is dropped. If you drop the policy sentence, the view is the empty desk again.
+<Figure caption="Count, then return the count or refuse it.">
 
-Suppose you ignore the rule and still builds the window from the card on purpose, putting the policy sentence in before the old turns, and drops old turns first. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Policy row filled. Window not yet built. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+```mermaid
+flowchart TD
+  M[messages] --> C[count]
+  C -->|over| R[refuse]
+  C -->|not over| K[return the count]
+```
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+</Figure>
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+<StepFigure id="token-meter" kicker="Budget 27" title="The primer is what crosses 27">
+  <Step caption="Nothing counted. The mark is a budget of 27.">
+    <svg viewBox="0 0 320 88" class="h-auto w-full text-ink" role="img" aria-label="Empty token meter with a mark at 27">
+      <text x="236" y="28" fill="currentColor" font-size="12">27</text>
+      <line x1="243" y1="32" x2="243" y2="54" stroke="var(--signal)" stroke-width="2"></line>
+      <rect x="24" y="36" width="260" height="14" rx="3" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+    </svg>
+  </Step>
+  <Step caption="The developer message adds 10. Running total 10.">
+    <svg viewBox="0 0 320 88" class="h-auto w-full text-ink" role="img" aria-label="Meter filled to 10 tokens">
+      <text x="236" y="28" fill="currentColor" font-size="12">27</text>
+      <line x1="243" y1="32" x2="243" y2="54" stroke="var(--signal)" stroke-width="2"></line>
+      <rect x="24" y="36" width="260" height="14" rx="3" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="24" y="36" width="81" height="14" rx="3" fill="var(--accent)"></rect>
+      <text x="24" y="72" fill="currentColor" font-size="13">10</text>
+    </svg>
+  </Step>
+  <Step caption="The user message brings the running total to 20.">
+    <svg viewBox="0 0 320 88" class="h-auto w-full text-ink" role="img" aria-label="Meter filled to 20 tokens">
+      <text x="236" y="28" fill="currentColor" font-size="12">27</text>
+      <line x1="243" y1="32" x2="243" y2="54" stroke="var(--signal)" stroke-width="2"></line>
+      <rect x="24" y="36" width="260" height="14" rx="3" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="24" y="36" width="163" height="14" rx="3" fill="var(--accent)"></rect>
+      <text x="24" y="72" fill="currentColor" font-size="13">20</text>
+    </svg>
+  </Step>
+  <Step caption="The assistant message brings it to 25, still under 27.">
+    <svg viewBox="0 0 320 88" class="h-auto w-full text-ink" role="img" aria-label="Meter filled to 25 tokens, still left of the budget mark">
+      <text x="236" y="28" fill="currentColor" font-size="12">27</text>
+      <line x1="243" y1="32" x2="243" y2="54" stroke="var(--signal)" stroke-width="2"></line>
+      <rect x="24" y="36" width="260" height="14" rx="3" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="24" y="36" width="203" height="14" rx="3" fill="var(--accent)"></rect>
+      <text x="24" y="72" fill="currentColor" font-size="13">25</text>
+    </svg>
+  </Step>
+  <Step caption="The primer makes 28, and a budget of 27 refuses.">
+    <svg viewBox="0 0 320 88" class="h-auto w-full text-ink" role="img" aria-label="Meter filled to 28 tokens, past the budget mark">
+      <text x="236" y="28" fill="currentColor" font-size="12">27</text>
+      <line x1="243" y1="32" x2="243" y2="54" stroke="var(--ink)" stroke-width="2"></line>
+      <rect x="24" y="36" width="260" height="14" rx="3" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="24" y="36" width="228" height="14" rx="3" fill="var(--signal)"></rect>
+      <text x="24" y="72" fill="currentColor" font-size="13">28, refused</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-## Words worth keeping
+The scale is 32 tokens across the track, so 28 sits past the mark at 27. That is the same count the script prints.
 
-Context budget is a word you should be able to point at on the card. Drop order On this step the proposal is lookup_policy if the sentence fell out of the window, which is the wrong proposal if the row is still on the card. The act is: builds the window from the card on purpose, putting the policy sentence in before the old turns, and drops old turns first.
+```python
+import tiktoken
 
-## The desk card
+MODEL = "gpt-4o-mini-2024-07-18"
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
 
-What the model is shown this step: A window that may or may not still contain the policy sentence.
+def count_messages(msgs, model=MODEL):
+    """Cookbook estimate for one pinned model. Not an API usage field."""
+    encoding = tiktoken.encoding_for_model(model)
+    if model != MODEL:
+        raise ValueError(f"this counter is pinned to {MODEL}")
+    total = 0
+    for message in msgs:
+        total += 3
+        for key in ("role", "content"):
+            value = message[key]
+            if not isinstance(value, str):
+                raise TypeError(f"{key} must be a string")
+            total += len(encoding.encode(value))
+        if "name" in message:
+            total += 1
+    total += 3  # reply primer from the cookbook
+    return total
 
-What is on the card and is not shown: The policy row on the card, which survives even when the window drops the sentence.
 
-The proposal we want, or the proposal we are prepared to refuse: lookup_policy if the sentence fell out of the window, which is the wrong proposal if the row is still on the card.
+def enforce_budget(msgs, budget, model=MODEL):
+    count = count_messages(msgs, model)
+    if count > budget:
+        raise ValueError(f"{count} tokens exceeds budget {budget}")
+    return count
 
-What your code does with it: builds the window from the card on purpose, putting the policy sentence in before the old turns, and drops old turns first.
 
-Before the step the card reads: Policy row filled. Window not yet built.
+messages = [
+    {"role": "developer", "content": "Answer with one tool name."},
+    {"role": "user", "content": "Where is the policy file?"},
+    {"role": "assistant", "content": "lookup"},
+]
+encoding = tiktoken.encoding_for_model(MODEL)
+print("encoding", encoding.name)
+running = 0
+for message in messages:
+    piece = 3 + len(encoding.encode(message["role"])) + len(encoding.encode(message["content"]))
+    running += piece
+    print(message["role"], piece, "running", running)
+print("primer 3", "total", count_messages(messages))
+print("budget 28", enforce_budget(messages, 28))
+try:
+    enforce_budget(messages, 27)
+except ValueError as exc:
+    print("budget 27", exc)
+shorter = messages[:2]
+print("no assistant", count_messages(shorter), "budget 27", enforce_budget(shorter, 27))
+```
 
-After a correct step the card reads: Window contains the question and the policy sentence. Old chatter is what got cut, if anything did.
+Tested with Python 3.12.3 and tiktoken 0.14.0. Install with `pip install tiktoken`.
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+```text
+encoding o200k_base
+developer 10 running 10
+user 10 running 20
+assistant 5 running 25
+primer 3 total 28
+budget 28 28
+budget 27 28 tokens exceeds budget 27
+no assistant 23 budget 27 23
+```
 
-## Walk the step
+`encoding_for_model` picked `o200k_base`. The three messages sum to 25 before the primer. A budget of 28 returns 28. A budget of 27 raises. Dropping the assistant message leaves 23, which a budget of 27 accepts.
 
-1. Write today's card in one line: Policy row filled. Window not yet built.
-2. List what the model will actually see: A window that may or may not still contain the policy sentence.
-3. List what stays on the card and off the view: The policy row on the card, which survives even when the window drops the sentence.
-4. Say the proposal in the shape your schema expects: lookup_policy if the sentence fell out of the window, which is the wrong proposal if the row is still on the card.
-5. Say what your code will do, including the refusal: builds the window from the card on purpose, putting the policy sentence in before the old turns, and drops old turns first.
-6. Write the card you expect afterward: Window contains the question and the policy sentence. Old chatter is what got cut, if anything did.
-7. Name the cheap way to get a fluent wrong card: Appending the whole transcript until the policy line scrolls off, then praising a lookup that repeats work the card already holds.
-8. Do the paper check before you turn the page: Count the pieces you will put in the window. Mark which fact you will drop first. It should not be the policy sentence.
+## How I'd learn it
 
-## A smaller cousin of the same idea
+Add a `name` to the developer message and rerun. The total should rise by the tokens in that string, plus the extra 1 in the `name` branch. Then point the model string at something else and read the `ValueError`. The pin is there because the notebook uses different snapshots for other names, and I did not re-check those.
 
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: A window that may or may not still contain the policy sentence. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="schema-gate" />
-
-The proposal enters the schema before it enters the function. A shape the schema rejects becomes the next observation, and the function does not run. On this step the proposal is lookup_policy if the sentence fell out of the window, which is the wrong proposal if the row is still on the card.. The program then builds the window from the card on purpose, putting the policy sentence in before the old turns, and drops old turns first.. The card before the step: Policy row filled. Window not yet built. The card after the step: Window contains the question and the policy sentence. Old chatter is what got cut, if anything did.
-<AgentFigure id="context-budget" />
-
-Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is lookup_policy if the sentence fell out of the window, which is the wrong proposal if the row is still on the card.. The program then builds the window from the card on purpose, putting the policy sentence in before the old turns, and drops old turns first.. The card before the step: Policy row filled. Window not yet built. The card after the step: Window contains the question and the policy sentence. Old chatter is what got cut, if anything did.
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is lookup_policy if the sentence fell out of the window, which is the wrong proposal if the row is still on the card.. The program then builds the window from the card on purpose, putting the policy sentence in before the old turns, and drops old turns first.. The card before the step: Policy row filled. Window not yet built. The card after the step: Window contains the question and the policy sentence. Old chatter is what got cut, if anything did.
-
-## Where this breaks
-
-Appending the whole transcript until the policy line scrolls off, then praising a lookup that repeats work the card already holds.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Count the pieces you will put in the window. Mark which fact you will drop first. It should not be the policy sentence.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we notice that the instruction and the resident's question are the same kind of pieces.
-
-## Next
-
-Next we notice that the instruction and the resident's question are the same kind of pieces.
+Next: [How system, user, and assistant messages are ordered](/knowledge/chat-message-roles).
