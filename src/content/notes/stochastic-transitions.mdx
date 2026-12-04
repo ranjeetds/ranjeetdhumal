@@ -5,105 +5,140 @@ description: "How to sample a stochastic state transition, covering sampling the
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "How to build an agent from a decision table"
+  - "How a Gymnasium environment step works"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "List three different next cards a single lookup can produce."
+  - "Sample one next state from a kernel row that sums to 1."
+  - "Reject a row whose probabilities do not sum to 1."
+  - "Compare a fixed-seed sample against the frequencies of many draws."
 furtherReading:
-  - title: "Budgeted graph search that never calls a real tool"
-    href: /knowledge/budgeted-graph-search
-  - title: "How to build an agent from a decision table"
-    href: /knowledge/decision-table-agent
+  - title: "Reinforcement Learning: An Introduction, 2nd ed."
+    href: "http://incompleteideas.net/book/RLbook2020.pdf"
+  - title: "How a Gymnasium environment step works"
+    href: /knowledge/gymnasium-env-step
 ---
 
-After a lookup you planned on one future: the sentence about 22:00.
+One state and one action can name several next states. The kernel says how much weight each one has. Sampling draws one of them.
 
-The desk is mid-task. Policy row empty. Lookup not yet returned. This lesson asks you to do one thing and leave the rest of the card alone. After a lookup you planned on one future: the sentence about 22:00. The file can be missing, unreadable, or edited to 21:00. Those are different next cards. A policy that prepares only for the sentence you hope for will treat not-found as a sentence.
+Sutton and Barto define the state-transition probabilities by summing the reward out of the four-argument dynamics (equation 3.4):
 
-This is lesson 7 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="p(s' \mid s, a) \doteq \Pr\{S_t = s' \mid S_{t-1} = s,\, A_{t-1} = a\}" />
 
-## The mechanism
+For each <Equation tex="s" display={false} /> and <Equation tex="a" display={false} />, those probabilities add to 1. The row below is that function for one pair. I chose the weights.
 
-After a lookup you planned on one future: the sentence about 22:00. The file can be missing, unreadable, or edited to 21:00. Those are different next cards. A policy that prepares only for the sentence you hope for will treat not-found as a sentence.
+| Next state | <Equation tex="p(s' \mid \mathrm{home}, \mathrm{walk})" display={false} /> |
+| --- | --- |
+| street | 0.5 |
+| office | 0.3 |
+| home | 0.2 |
 
-Suppose you ignore the rule and still writes the actual return onto the card and does not coerce a missing file into 22:00. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Policy row empty. Lookup not yet returned. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+[How a Gymnasium environment step works](/knowledge/gymnasium-env-step) is the API that returns one next observation after the environment has already drawn. This page is the draw.
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+<StepFigure title="One state-action pair, three next states">
+  <Step caption="home and walk are known. The next state is not.">
+    <svg viewBox="0 0 360 132" class="h-auto w-full text-ink" role="img" aria-label="A single box labeled home, walk">
+      <rect x="110" y="42" width="140" height="48" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="180" y="71" text-anchor="middle" fill="currentColor" font-size="16" font-family="ui-sans-serif, system-ui, sans-serif">home, walk</text>
+    </svg>
+  </Step>
+  <Step caption="The kernel splits that pair into street, office, and home.">
+    <svg viewBox="0 0 360 132" class="h-auto w-full text-ink" role="img" aria-label="home, walk fanning out to three next states with weights 0.5, 0.3, and 0.2">
+      <rect x="130" y="8" width="100" height="36" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="180" y="31" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">home, walk</text>
+      <line x1="155" y1="44" x2="50" y2="78" stroke="var(--line-strong)"></line>
+      <line x1="180" y1="44" x2="180" y2="78" stroke="var(--line-strong)"></line>
+      <line x1="205" y1="44" x2="310" y2="78" stroke="var(--line-strong)"></line>
+      <rect x="8" y="80" width="84" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="138" y="80" width="84" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="268" y="80" width="84" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="50" y="105" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">street 0.5</text>
+      <text x="180" y="105" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">office 0.3</text>
+      <text x="310" y="105" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">home 0.2</text>
+    </svg>
+  </Step>
+  <Step caption="Seed 0 draws home first, the branch with weight 0.2.">
+    <svg viewBox="0 0 360 132" class="h-auto w-full text-ink" role="img" aria-label="The home branch highlighted as the first draw">
+      <rect x="130" y="8" width="100" height="36" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="180" y="31" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">home, walk</text>
+      <line x1="155" y1="44" x2="50" y2="78" stroke="var(--line-strong)"></line>
+      <line x1="180" y1="44" x2="180" y2="78" stroke="var(--line-strong)"></line>
+      <line x1="205" y1="44" x2="310" y2="78" stroke="var(--accent)" stroke-width="2"></line>
+      <rect x="8" y="80" width="84" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="138" y="80" width="84" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="268" y="80" width="84" height="40" rx="6" fill="var(--raised)" stroke="var(--accent)" stroke-width="2"></rect>
+      <text x="50" y="105" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">street 0.5</text>
+      <text x="180" y="105" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">office 0.3</text>
+      <text x="310" y="105" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">home 0.2</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+Walk a uniform draw <Equation tex="u" display={false} /> down the row. Add each weight until the sum passes <Equation tex="u" display={false} />. That state is the sample.
 
-## Words worth keeping
+```python
+import random
+import sys
 
-Branching futures is a word you should be able to point at on the card. Not-found On this step the proposal is lookup_policy, knowing the result is not yet known. The act is: writes the actual return onto the card and does not coerce a missing file into 22:00.
+print("python", sys.version.split()[0])
 
-## The desk card
+KERNEL = {
+    ("home", "walk"): (("street", 0.5), ("office", 0.3), ("home", 0.2)),
+}
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+def sample_next(state, action, rng):
+    rows = KERNEL[(state, action)]
+    total = sum(prob for _, prob in rows)
+    if abs(total - 1.0) > 1e-9:
+        raise ValueError(f"kernel sums to {total}, not 1")
+    draw = rng.random()
+    cursor = 0.0
+    for nxt, prob in rows:
+        cursor += prob
+        if draw < cursor:
+            return nxt
+    return rows[-1][0]
 
-What the model is shown this step: The question, and the fact that a lookup is in progress.
+rng = random.Random(0)
+print("first_five", [sample_next("home", "walk", rng) for _ in range(5)])
 
-What is on the card and is not shown: Which of the three futures the disk will return.
+counts = {"street": 0, "office": 0, "home": 0}
+n = 10_000
+rng = random.Random(0)
+for _ in range(n):
+    counts[sample_next("home", "walk", rng)] += 1
+for name in ("street", "office", "home"):
+    print(name, counts[name], counts[name] / n)
 
-The proposal we want, or the proposal we are prepared to refuse: lookup_policy, knowing the result is not yet known.
+KERNEL[("home", "walk")] = (("street", 0.5), ("office", 0.3), ("home", 0.1))
+try:
+    sample_next("home", "walk", random.Random(0))
+except ValueError as exc:
+    print("bad_row", exc)
+```
 
-What your code does with it: writes the actual return onto the card and does not coerce a missing file into 22:00.
+Tested with Python 3.12.3.
 
-Before the step the card reads: Policy row empty. Lookup not yet returned.
+```text
+python 3.12.3
+first_five ['home', 'office', 'street', 'street', 'office']
+street 4980 0.498
+office 3014 0.3014
+home 2006 0.2006
+bad_row kernel sums to 0.9, not 1
+```
 
-After a correct step the card reads: Policy row is one of: the file sentence, not-found, or unreadable. It is never a guessed time.
+| Next state | Draws out of 10,000 | Share |
+| --- | --- | --- |
+| street | 4980 | 0.498 |
+| office | 3014 | 0.3014 |
+| home | 2006 | 0.2006 |
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+The first draw is home. The tallest weight is street. Both can be true. Over 10,000 draws the shares sit next to 0.5, 0.3, and 0.2. The last line is the guard: a row that adds to 0.9 never returns a state.
 
-## Walk the step
+Change the 0.2 to 0.1 and read the `ValueError` before you touch the sampler. Put the weight back, keep `Random(0)`, and check that the first five names are still home, office, street, street, office.
 
-1. Write today's card in one line: Policy row empty. Lookup not yet returned.
-2. List what the model will actually see: The question, and the fact that a lookup is in progress.
-3. List what stays on the card and off the view: Which of the three futures the disk will return.
-4. Say the proposal in the shape your schema expects: lookup_policy, knowing the result is not yet known.
-5. Say what your code will do, including the refusal: writes the actual return onto the card and does not coerce a missing file into 22:00.
-6. Write the card you expect afterward: Policy row is one of: the file sentence, not-found, or unreadable. It is never a guessed time.
-7. Name the cheap way to get a fluent wrong card: Filling 22:00 because that is the time you remember from a previous lesson. The file in front of you may not say that today.
-8. Do the paper check before you turn the page: List three different next cards a single lookup can produce. None of them should be a guess.
+Sutton and Barto, *Reinforcement Learning: An Introduction*, 2nd ed., section 3.1, equations 3.2 and 3.4. [PDF](http://incompleteideas.net/book/RLbook2020.pdf).
 
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question, and the fact that a lookup is in progress. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is lookup_policy, knowing the result is not yet known.. The program then writes the actual return onto the card and does not coerce a missing file into 22:00.. The card before the step: Policy row empty. Lookup not yet returned. The card after the step: Policy row is one of: the file sentence, not-found, or unreadable. It is never a guessed time.
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is lookup_policy, knowing the result is not yet known.. The program then writes the actual return onto the card and does not coerce a missing file into 22:00.. The card before the step: Policy row empty. Lookup not yet returned. The card after the step: Policy row is one of: the file sentence, not-found, or unreadable. It is never a guessed time.
-<AgentFigure id="loop-four" />
-
-The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is lookup_policy, knowing the result is not yet known.. The program then writes the actual return onto the card and does not coerce a missing file into 22:00.. The card before the step: Policy row empty. Lookup not yet returned. The card after the step: Policy row is one of: the file sentence, not-found, or unreadable. It is never a guessed time.
-
-## Where this breaks
-
-Filling 22:00 because that is the time you remember from a previous lesson. The file in front of you may not say that today.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-List three different next cards a single lookup can produce. None of them should be a guess.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we spend a little look-ahead, and we notice that look-ahead is not free.
-
-## Next
-
-Next we spend a little look-ahead, and we notice that look-ahead is not free.
+Next: [Budgeted graph search that never calls a real tool](/knowledge/budgeted-graph-search).

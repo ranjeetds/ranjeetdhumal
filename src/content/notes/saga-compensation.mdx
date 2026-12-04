@@ -5,105 +5,125 @@ description: "Saga compensation for irreversible tool calls, covering a forward 
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "Budgeted graph search that never calls a real tool"
+  - "Some actions cannot be undone"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Name one desk action you can undo and one you refuse to offer."
+  - "Pair a charge with a refund that refers to that charge."
+  - "Run the refund when the next step fails, and leave both rows in the ledger."
+  - "Read a zero balance that still shows the charge happened."
 furtherReading:
-  - title: "How tool calling works in LLM agents"
-    href: /knowledge/llm-tool-calling
-  - title: "Budgeted graph search that never calls a real tool"
-    href: /knowledge/budgeted-graph-search
+  - title: "Sagas (Garcia-Molina and Salem, 1987)"
+    href: "https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf"
+  - title: "Pattern: Saga"
+    href: "https://microservices.io/patterns/data/saga.html"
+  - title: "Some actions cannot be undone"
+    href: /knowledge/irreversible-actions
 ---
 
-A draft can be deleted.
+A charge that has committed needs a compensating function. If the next step fails, run that function. The ledger keeps both rows.
 
-The desk is mid-task. Draft may exist. Send is not a tool. Log has no send. This lesson asks you to do one thing and leave the rest of the card alone. A draft can be deleted. A sent message cannot be unsent. The difference is a fact about the environment, not a tone of caution. This course keeps send off the tool list so the irreversible action is not available to be undone.
+Garcia-Molina and Salem’s guarantee is one of two sequences. Either every forward step commits, or the committed prefix is undone from the last successful step back to the first:
 
-This is lesson 9 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="T_1,\ldots,T_n \quad\text{or}\quad T_1,\ldots,T_j,C_j,\ldots,C_1" />
 
-## The mechanism
+<Equation tex="C_i" display={false} /> compensates <Equation tex="T_i" display={false} />. They describe that compensation as a semantic undo, and they say it does not have to restore the state from when <Equation tex="T_i" display={false} /> began. [Some actions cannot be undone](/knowledge/irreversible-actions) is the classification. This page is the pair of functions.
 
-A draft can be deleted. A sent message cannot be unsent. The difference is a fact about the environment, not a tone of caution. This course keeps send off the tool list so the irreversible action is not available to be undone.
+<Figure caption="Charge, then commit the seat or run the refund." source="https://microservices.io/patterns/data/saga.html">
 
-Suppose you ignore the rule and still if a proposal names send, rejects it before any function runs and writes the rejection on the log. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Draft may exist. Send is not a tool. Log has no send. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+```mermaid
+flowchart TD
+  charge[charge 40] --> book{seat free}
+  book -->|yes| commit[commit balance 40]
+  book -->|no| refund[refund balance 0]
+```
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+</Figure>
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+In the failure run, `book_seat` raises before it writes anything, so the committed prefix is only the charge. The sequence is <Equation tex="T_1, C_1" display={false} />. The refund is <Equation tex="C_1" display={false} />.
 
-## Words worth keeping
+```python
+import json
+import sys
 
-Reversible is a word you should be able to point at on the card. Irreversible On this step the proposal is draft_reply, or stop. Not send. The act is: if a proposal names send, rejects it before any function runs and writes the rejection on the log.
+print("python", sys.version.split()[0])
 
-## The desk card
+class Ledger:
+    def __init__(self):
+        self.rows = []
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+    def charge(self, amount):
+        row = {"id": len(self.rows), "kind": "charge", "amount": amount}
+        self.rows.append(row)
+        return row["id"]
 
-What the model is shown this step: The draft path and the tool list, which has lookup and draft only.
+    def refund(self, charge_id):
+        amount = self.rows[charge_id]["amount"]
+        row = {
+            "id": len(self.rows),
+            "kind": "refund",
+            "amount": amount,
+            "compensates": charge_id,
+        }
+        self.rows.append(row)
+        return row["id"]
 
-What is on the card and is not shown: A send tool. It is not registered, and the lesson does not add it.
+    def balance(self):
+        total = 0
+        for row in self.rows:
+            if row["kind"] == "charge":
+                total += row["amount"]
+            else:
+                total -= row["amount"]
+        return total
 
-The proposal we want, or the proposal we are prepared to refuse: draft_reply, or stop. Not send.
+def book_seat(available):
+    if not available:
+        raise RuntimeError("no seat")
+    return "14A"
 
-What your code does with it: if a proposal names send, rejects it before any function runs and writes the rejection on the log.
+def saga(available):
+    ledger = Ledger()
+    charge_id = ledger.charge(40)
+    try:
+        seat = book_seat(available)
+    except RuntimeError as exc:
+        ledger.refund(charge_id)
+        return {
+            "ok": False,
+            "error": str(exc),
+            "balance": ledger.balance(),
+            "rows": ledger.rows,
+        }
+    return {
+        "ok": True,
+        "seat": seat,
+        "balance": ledger.balance(),
+        "rows": ledger.rows,
+    }
 
-Before the step the card reads: Draft may exist. Send is not a tool. Log has no send.
+print("commit", json.dumps(saga(True)))
+print("compensate", json.dumps(saga(False)))
+```
 
-After a correct step the card reads: Same card. If send was proposed, the log gains a rejection and the world gains nothing.
+Tested with Python 3.12.3.
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+```text
+python 3.12.3
+commit {"ok": true, "seat": "14A", "balance": 40, "rows": [{"id": 0, "kind": "charge", "amount": 40}]}
+compensate {"ok": false, "error": "no seat", "balance": 0, "rows": [{"id": 0, "kind": "charge", "amount": 40}, {"id": 1, "kind": "refund", "amount": 40, "compensates": 0}]}
+```
 
-## Walk the step
+| Run | Balance | Rows |
+| --- | --- | --- |
+| seat free | 40 | charge 40 |
+| no seat | 0 | charge 40, refund 40 of id 0 |
 
-1. Write today's card in one line: Draft may exist. Send is not a tool. Log has no send.
-2. List what the model will actually see: The draft path and the tool list, which has lookup and draft only.
-3. List what stays on the card and off the view: A send tool. It is not registered, and the lesson does not add it.
-4. Say the proposal in the shape your schema expects: draft_reply, or stop. Not send.
-5. Say what your code will do, including the refusal: if a proposal names send, rejects it before any function runs and writes the rejection on the log.
-6. Write the card you expect afterward: Same card. If send was proposed, the log gains a rejection and the world gains nothing.
-7. Name the cheap way to get a fluent wrong card: Adding send because the resident sounds urgent. Urgency does not make the action reversible.
-8. Do the paper check before you turn the page: Name one desk action you can undo and one you refuse to offer. Draft is the first. Send is the second.
+The failure balance is 0, and the charge row is still there. A refund that deleted the charge would be a different operation. This one appends.
 
-## A smaller cousin of the same idea
+Comment out `ledger.refund(charge_id)` and run `saga(False)` again. The balance stays 40, which is the charge with no compensation. Put the refund back and check that `compensates` is 0, the id `charge` returned.
 
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The draft path and the tool list, which has lookup and draft only. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+Hector Garcia-Molina and Kenneth Salem, “Sagas,” *Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data*, pages 249–259. [DOI 10.1145/38713.38742](https://doi.org/10.1145/38713.38742). The readable copy I used is the [course PDF](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf). Chris Richardson, [Pattern: Saga](https://microservices.io/patterns/data/saga.html), states the same pair of outcomes for a business-rule failure.
 
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="loop-four" />
-
-The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is draft_reply, or stop. Not send.. The program then if a proposal names send, rejects it before any function runs and writes the rejection on the log.. The card before the step: Draft may exist. Send is not a tool. Log has no send. The card after the step: Same card. If send was proposed, the log gains a rejection and the world gains nothing.
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is draft_reply, or stop. Not send.. The program then if a proposal names send, rejects it before any function runs and writes the rejection on the log.. The card before the step: Draft may exist. Send is not a tool. Log has no send. The card after the step: Same card. If send was proposed, the log gains a rejection and the world gains nothing.
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is draft_reply, or stop. Not send.. The program then if a proposal names send, rejects it before any function runs and writes the rejection on the log.. The card before the step: Draft may exist. Send is not a tool. Log has no send. The card after the step: Same card. If send was proposed, the log gains a rejection and the world gains nothing.
-
-## Where this breaks
-
-Adding send because the resident sounds urgent. Urgency does not make the action reversible.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Name one desk action you can undo and one you refuse to offer. Draft is the first. Send is the second.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next the model arrives, and it only proposes. The program is still the thing that acts.
-
-## Next
-
-Next the model arrives, and it only proposes. The program is still the thing that acts.
+Next: [How tool calling works in LLM agents](/knowledge/llm-tool-calling).

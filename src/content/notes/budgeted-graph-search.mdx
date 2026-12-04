@@ -5,105 +5,194 @@ description: "Budgeted graph search that never calls a real tool, covering A-sta
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "How to sample a stochastic state transition"
+  - "Search spends look-ahead you have not taken yet"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Write a two-step plan and point at the proof that the draft file was not created while you were writing the plan."
+  - "Run A* on a graph that lives in memory."
+  - "Stop expansion when a node budget is spent, before the goal is reached."
+  - "Check that the heuristic is at most the cheapest remaining cost."
 furtherReading:
-  - title: "Saga compensation for irreversible tool calls"
-    href: /knowledge/saga-compensation
-  - title: "How to sample a stochastic state transition"
-    href: /knowledge/stochastic-transitions
+  - title: "Introduction to the A* Algorithm"
+    href: "https://www.redblobgames.com/pathfinding/a-star/introduction.html"
+  - title: "A* search algorithm"
+    href: "https://en.wikipedia.org/wiki/A*_search_algorithm"
+  - title: "Search spends look-ahead you have not taken yet"
+    href: /knowledge/search-spends-lookahead
 ---
 
-Looking ahead means writing the next cards you might reach before you act.
+Look-ahead on this page is a graph in a dict. Expanding a node increments a counter. It does not call a tool, open a socket, or write a file.
 
-The desk is mid-task. Policy row filled. Draft missing. No plan stored. This lesson asks you to do one thing and leave the rest of the card alone. Looking ahead means writing the next cards you might reach before you act. It costs attention and, if you are not careful, it costs real actions you only meant to imagine. On the desk, imagining a draft is free. Imagining a send is also free only because send is not a tool. The moment a tool is real, a look-ahead that calls it is not a look-ahead.
+A* expands the node that minimises
 
-This is lesson 8 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="f(n) = g(n) + h(n)" />
 
-## The mechanism
+<Equation tex="g(n)" display={false} /> is the cost from the start to <Equation tex="n" display={false} />. <Equation tex="h(n)" display={false} /> estimates the cost still to go. Wikipedia states that selection rule. Amit Patel’s notes put the same sum in the priority queue: the cost so far, plus a heuristic.
 
-Looking ahead means writing the next cards you might reach before you act. It costs attention and, if you are not careful, it costs real actions you only meant to imagine. On the desk, imagining a draft is free. Imagining a send is also free only because send is not a tool. The moment a tool is real, a look-ahead that calls it is not a look-ahead.
+| Edge | Cost | <Equation tex="h" display={false} /> |
+| --- | --- | --- |
+| S → A | 1 | h(S) = 3 |
+| S → B | 2 | h(A) = 2 |
+| A → C | 1 | h(B) = 2 |
+| A → G | 4 | h(C) = 1 |
+| B → G | 2 | h(G) = 0 |
+| C → G | 1 | |
 
-Suppose you ignore the rule and still stores the plan as provisional rows and does not run draft_reply until the next cycle says so. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Policy row filled. Draft missing. No plan stored. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+[Search spends look-ahead you have not taken yet](/knowledge/search-spends-lookahead) is why the budget exists. This page is the counter.
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+<StepFigure title="Nodes expanded until the budget stops">
+  <Step caption="S is on the frontier. The counter is still zero.">
+    <svg viewBox="0 0 360 150" class="h-auto w-full text-ink" role="img" aria-label="Start node S and a counter at zero">
+      <rect x="148" y="16" width="64" height="36" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="180" y="39" text-anchor="middle" fill="currentColor" font-size="16" font-family="ui-sans-serif, system-ui, sans-serif">S</text>
+      <text x="180" y="120" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">expanded 0</text>
+    </svg>
+  </Step>
+  <Step caption="Expanding S costs one. A and B are only candidates.">
+    <svg viewBox="0 0 360 150" class="h-auto w-full text-ink" role="img" aria-label="S expanded, with candidates A and B">
+      <rect x="148" y="8" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="180" y="29" text-anchor="middle" fill="currentColor" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">S</text>
+      <line x1="160" y1="40" x2="70" y2="70" stroke="var(--line-strong)"></line>
+      <line x1="200" y1="40" x2="290" y2="70" stroke="var(--line-strong)"></line>
+      <rect x="38" y="72" width="64" height="32" rx="6" fill="var(--raised)" stroke="var(--line-strong)"></rect>
+      <rect x="258" y="72" width="64" height="32" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="70" y="93" text-anchor="middle" fill="currentColor" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">A</text>
+      <text x="290" y="93" text-anchor="middle" fill="currentColor" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">B</text>
+      <text x="180" y="132" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">expanded 1</text>
+    </svg>
+  </Step>
+  <Step caption="Budget 2 stops after S and A. C is next and stays unexpanded.">
+    <svg viewBox="0 0 360 150" class="h-auto w-full text-ink" role="img" aria-label="Budget of 2 reached, C not expanded">
+      <rect x="148" y="4" width="56" height="26" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="176" y="22" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">S</text>
+      <line x1="160" y1="30" x2="70" y2="48" stroke="var(--line-strong)"></line>
+      <rect x="42" y="50" width="56" height="26" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="70" y="68" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">A</text>
+      <line x1="70" y1="76" x2="70" y2="96" stroke="var(--line-strong)" stroke-dasharray="3 3"></line>
+      <rect x="42" y="98" width="56" height="26" rx="6" fill="var(--canvas)" stroke="var(--line)"></rect>
+      <text x="70" y="116" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">C</text>
+      <line x1="20" y1="92" x2="340" y2="92" stroke="var(--danger)" stroke-dasharray="4 3"></line>
+      <text x="250" y="86" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">budget 2</text>
+      <text x="250" y="120" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">expanded S, A</text>
+    </svg>
+  </Step>
+  <Step caption="Budget 4 expands S, A, C, and G. The path costs 3.">
+    <svg viewBox="0 0 360 150" class="h-auto w-full text-ink" role="img" aria-label="Path S, A, C, G under a budget of 4">
+      <rect x="8" y="52" width="64" height="36" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="100" y="52" width="64" height="36" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="192" y="52" width="64" height="36" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="284" y="52" width="64" height="36" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <line x1="72" y1="70" x2="100" y2="70" stroke="var(--accent)" stroke-width="2"></line>
+      <line x1="164" y1="70" x2="192" y2="70" stroke="var(--accent)" stroke-width="2"></line>
+      <line x1="256" y1="70" x2="284" y2="70" stroke="var(--accent)" stroke-width="2"></line>
+      <text x="40" y="75" text-anchor="middle" fill="currentColor" font-size="16" font-family="ui-sans-serif, system-ui, sans-serif">S</text>
+      <text x="132" y="75" text-anchor="middle" fill="currentColor" font-size="16" font-family="ui-sans-serif, system-ui, sans-serif">A</text>
+      <text x="224" y="75" text-anchor="middle" fill="currentColor" font-size="16" font-family="ui-sans-serif, system-ui, sans-serif">C</text>
+      <text x="316" y="75" text-anchor="middle" fill="currentColor" font-size="16" font-family="ui-sans-serif, system-ui, sans-serif">G</text>
+      <text x="180" y="120" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">expanded 4, cost 3</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+`remaining_cost` walks the edges backward from G. It is the check on <Equation tex="h" display={false} />, and it is still only the dict.
 
-## Words worth keeping
+```python
+import heapq
+import sys
 
-Look-ahead is a word you should be able to point at on the card. Provisional plan On this step the proposal is A plan of two names: draft_reply, then stop. No call yet. The act is: stores the plan as provisional rows and does not run draft_reply until the next cycle says so.
+print("python", sys.version.split()[0])
 
-## The desk card
+GRAPH = {
+    "S": (("A", 1), ("B", 2)),
+    "A": (("C", 1), ("G", 4)),
+    "B": (("G", 2),),
+    "C": (("G", 1),),
+    "G": (),
+}
+H = {"S": 3, "A": 2, "B": 2, "C": 1, "G": 0}
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+def remaining_cost(goal):
+    incoming = {name: [] for name in GRAPH}
+    for src, edges in GRAPH.items():
+        for dst, cost in edges:
+            incoming[dst].append((src, cost))
+    dist = {goal: 0}
+    heap = [(0, goal)]
+    while heap:
+        distance, node = heapq.heappop(heap)
+        if distance != dist[node]:
+            continue
+        for src, cost in incoming[node]:
+            nxt = distance + cost
+            if nxt < dist.get(src, float("inf")):
+                dist[src] = nxt
+                heapq.heappush(heap, (nxt, src))
+    return dist
 
-What the model is shown this step: The policy sentence and the empty draft path.
+def astar(start, goal, budget):
+    frontier = [(H[start], start)]
+    came = {}
+    g_score = {start: 0}
+    expanded = []
+    closed = set()
+    while frontier and len(expanded) < budget:
+        _priority, node = heapq.heappop(frontier)
+        if node in closed:
+            continue
+        closed.add(node)
+        expanded.append(node)
+        if node == goal:
+            path = [node]
+            while node in came:
+                node = came[node]
+                path.append(node)
+            path.reverse()
+            return {
+                "found": True,
+                "expanded": expanded,
+                "path": path,
+                "cost": g_score[goal],
+            }
+        for nxt, cost in GRAPH[node]:
+            tentative = g_score[node] + cost
+            if tentative < g_score.get(nxt, float("inf")):
+                came[nxt] = node
+                g_score[nxt] = tentative
+                heapq.heappush(frontier, (tentative + H[nxt], nxt))
+    return {"found": False, "expanded": expanded, "path": None, "cost": None}
 
-What is on the card and is not shown: Any tool that is not in the allow-list.
+truth = remaining_cost("G")
+for node in ("S", "A", "B", "C", "G"):
+    print("admissible", node, H[node], "<=", truth[node], H[node] <= truth[node])
+for budget in (2, 3, 4):
+    print("budget", budget, astar("S", "G", budget))
+```
 
-The proposal we want, or the proposal we are prepared to refuse: A plan of two names: draft_reply, then stop. No call yet.
+Tested with Python 3.12.3.
 
-What your code does with it: stores the plan as provisional rows and does not run draft_reply until the next cycle says so.
+```text
+python 3.12.3
+admissible S 3 <= 3 True
+admissible A 2 <= 2 True
+admissible B 2 <= 2 True
+admissible C 1 <= 1 True
+admissible G 0 <= 0 True
+budget 2 {'found': False, 'expanded': ['S', 'A'], 'path': None, 'cost': None}
+budget 3 {'found': False, 'expanded': ['S', 'A', 'C'], 'path': None, 'cost': None}
+budget 4 {'found': True, 'expanded': ['S', 'A', 'C', 'G'], 'path': ['S', 'A', 'C', 'G'], 'cost': 3}
+```
 
-Before the step the card reads: Policy row filled. Draft missing. No plan stored.
+| Budget | Expanded | Found | Path | Cost |
+| --- | --- | --- | --- | --- |
+| 2 | S, A | no |  |  |
+| 3 | S, A, C | no |  |  |
+| 4 | S, A, C, G | yes | S–A–C–G | 3 |
 
-After a correct step the card reads: A plan row lists draft then stop. The draft file still does not exist.
+Budget 3 has already generated the edge into G and still returns `found: False`, because the counter stops before G is expanded. On this graph every <Equation tex="h(n)" display={false} /> equals the cheapest remaining cost, so the five `True` lines are equalities. That is allowed. A heuristic that exceeded any of those numbers would be a different function, and this script would print `False`.
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+Set the budget to 2 and name the node that would have been expanded next. The run says the expanded list is S, A, and the budget-3 line shows C. Nothing in the file imports a client.
 
-## Walk the step
+[Introduction to the A* Algorithm](https://www.redblobgames.com/pathfinding/a-star/introduction.html), Red Blob Games. [A* search algorithm](https://en.wikipedia.org/wiki/A*_search_algorithm), the section that writes <Equation tex="f(n) = g(n) + h(n)" display={false} />.
 
-1. Write today's card in one line: Policy row filled. Draft missing. No plan stored.
-2. List what the model will actually see: The policy sentence and the empty draft path.
-3. List what stays on the card and off the view: Any tool that is not in the allow-list.
-4. Say the proposal in the shape your schema expects: A plan of two names: draft_reply, then stop. No call yet.
-5. Say what your code will do, including the refusal: stores the plan as provisional rows and does not run draft_reply until the next cycle says so.
-6. Write the card you expect afterward: A plan row lists draft then stop. The draft file still does not exist.
-7. Name the cheap way to get a fluent wrong card: Calling the draft tool while you are only trying to think about it. The file appears, and you have acted during a daydream.
-8. Do the paper check before you turn the page: Write a two-step plan and point at the proof that the draft file was not created while you were writing the plan.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The policy sentence and the empty draft path. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is A plan of two names: draft_reply, then stop. No call yet.. The program then stores the plan as provisional rows and does not run draft_reply until the next cycle says so.. The card before the step: Policy row filled. Draft missing. No plan stored. The card after the step: A plan row lists draft then stop. The draft file still does not exist.
-<AgentFigure id="loop-four" />
-
-The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is A plan of two names: draft_reply, then stop. No call yet.. The program then stores the plan as provisional rows and does not run draft_reply until the next cycle says so.. The card before the step: Policy row filled. Draft missing. No plan stored. The card after the step: A plan row lists draft then stop. The draft file still does not exist.
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is A plan of two names: draft_reply, then stop. No call yet.. The program then stores the plan as provisional rows and does not run draft_reply until the next cycle says so.. The card before the step: Policy row filled. Draft missing. No plan stored. The card after the step: A plan row lists draft then stop. The draft file still does not exist.
-
-## Where this breaks
-
-Calling the draft tool while you are only trying to think about it. The file appears, and you have acted during a daydream.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Write a two-step plan and point at the proof that the draft file was not created while you were writing the plan.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we mark the actions that cannot be taken back, even in imagination that leaks into a call.
-
-## Next
-
-Next we mark the actions that cannot be taken back, even in imagination that leaks into a call.
+Next: [Saga compensation for irreversible tool calls](/knowledge/saga-compensation).

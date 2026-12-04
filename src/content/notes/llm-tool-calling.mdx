@@ -5,105 +5,136 @@ description: "How tool calling works in LLM agents, covering parsing a ReAct tra
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "Some actions cannot be undone"
+  - "The agent loop: observe, decide, act, and read"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Point at the line of your program that is allowed to touch the disk."
+  - "Parse Thought, Action, and Observation lines into steps."
+  - "Reject a line that is not one of those three."
+  - "Point at the parser and confirm it does not run the named action."
 furtherReading:
-  - title: "How to read logprobs from a chat response"
-    href: /knowledge/chat-logprobs
-  - title: "Saga compensation for irreversible tool calls"
-    href: /knowledge/saga-compensation
+  - title: "ReAct: Synergizing Reasoning and Acting in Language Models"
+    href: "https://arxiv.org/abs/2210.03629"
+  - title: "The agent loop: observe, decide, act, and read"
+    href: /knowledge/agent-loop
 ---
 
-From here a language model may sit in the Decide box.
+A ReAct trace is lines. Parsing them builds a list. The list is not a tool call.
 
-The desk is mid-task. Card as the rule left it. No model has run. This lesson asks you to do one thing and leave the rest of the card alone. From here a language model may sit in the Decide box. It reads the view and returns a proposal. Your program parses it, checks the allow-list, and either runs a tool or writes a refusal. The model never becomes the environment.
+Yao et al. write the context at step <Equation tex="t" display={false} /> as the observations and actions so far, and the policy as a distribution over the next action given that context:
 
-This is lesson 10 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="c_t = (o_1, a_1, \cdots, o_t), \qquad \pi(a_t \mid c_t)" />
 
-## The mechanism
+They enlarge the action space with the language space <Equation tex="\mathcal{L}" display={false} />:
 
-From here a language model may sit in the Decide box. It reads the view and returns a proposal. Your program parses it, checks the allow-list, and either runs a tool or writes a refusal. The model never becomes the environment.
+<Equation tex="\hat{\mathcal{A}} = \mathcal{A} \cup \mathcal{L}" />
 
-Suppose you ignore the rule and still parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Card as the rule left it. No model has run. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+A thought <Equation tex="\hat{a}_t \in \mathcal{L}" display={false} /> updates the context to <Equation tex="(c_t, \hat{a}_t)" display={false} /> and leaves the environment alone. An action in <Equation tex="\mathcal{A}" display={false} /> is what an environment can answer with an observation. Their traces write that interleaving as `Thought n:`, `Action n:`, and `Observation n:`. The HotpotQA runs use action bodies such as `Search[…]` and `Finish[…]`. The trace below uses that shape for a question I wrote.
 
-<Equation tex="a = \mathrm{model}(o)" />
+[The agent loop: observe, decide, act, and read](/knowledge/agent-loop) is where an action is executed. `parse_react` stops at the list.
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+<StepFigure title="Thought, then Action, then Observation">
+  <Step caption="A Thought line is language. No file has been read.">
+    <svg viewBox="0 0 360 148" class="h-auto w-full text-ink" role="img" aria-label="One card labeled Thought">
+      <rect x="80" y="36" width="200" height="64" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="180" y="64" text-anchor="middle" fill="currentColor" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Thought 1</text>
+      <text x="180" y="84" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">need the file</text>
+    </svg>
+  </Step>
+  <Step caption="Action names Search. The parser has not called it.">
+    <svg viewBox="0 0 360 148" class="h-auto w-full text-ink" role="img" aria-label="Thought card and Action card">
+      <rect x="16" y="40" width="150" height="64" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="194" y="40" width="150" height="64" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="91" y="68" text-anchor="middle" fill="currentColor" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Thought 1</text>
+      <text x="91" y="88" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">need the file</text>
+      <text x="269" y="68" text-anchor="middle" fill="currentColor" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Action 1</text>
+      <text x="269" y="88" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Search</text>
+    </svg>
+  </Step>
+  <Step caption="Observation is stored as a step. Search still has not run.">
+    <svg viewBox="0 0 360 148" class="h-auto w-full text-ink" role="img" aria-label="Thought, Action, and Observation cards">
+      <rect x="8" y="36" width="108" height="76" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="126" y="36" width="108" height="76" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="244" y="36" width="108" height="76" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="62" y="68" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">Thought 1</text>
+      <text x="62" y="88" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif">need the file</text>
+      <text x="180" y="68" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">Action 1</text>
+      <text x="180" y="88" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif">Search</text>
+      <text x="298" y="68" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">Observation 1</text>
+      <text x="298" y="88" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif">ends at 22:00</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-## Words worth keeping
+```python
+import re
+import sys
+from dataclasses import dataclass
 
-Proposal is a word you should be able to point at on the card. Program On this step the proposal is Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply. The act is: parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.
+print("python", sys.version.split()[0])
 
-## The desk card
+@dataclass(frozen=True)
+class Step:
+    kind: str
+    index: int
+    body: str
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+LINE = re.compile(r"^(Thought|Action|Observation) (\d+): (.*)$")
 
-What the model is shown this step: The question, the policy row if any, and the tool list.
+def parse_react(text):
+    steps = []
+    for number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.strip()
+        if not line:
+            continue
+        match = LINE.fullmatch(line)
+        if not match:
+            raise ValueError(f"line {number} is not Thought, Action, or Observation")
+        kind = match.group(1).lower()
+        index = int(match.group(2))
+        body = match.group(3)
+        steps.append(Step(kind, index, body))
+    return steps
 
-What is on the card and is not shown: The disk, the draft file, and the log, except as copies you placed in the view.
+trace = """Thought 1: The parking note is not in the prompt, so I need the file.
+Action 1: Search[guest parking]
+Observation 1: Guest parking ends at 22:00.
+Thought 2: That sentence answers the question.
+Action 2: Finish[Guest parking ends at 22:00.]
+"""
+for step in parse_react(trace):
+    print(step)
 
-The proposal we want, or the proposal we are prepared to refuse: Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.
+try:
+    parse_react(trace + "I already looked that up.\n")
+except ValueError as exc:
+    print("rejected", exc)
+```
 
-What your code does with it: parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.
+Tested with Python 3.12.3.
 
-Before the step the card reads: Card as the rule left it. No model has run.
+```text
+python 3.12.3
+Step(kind='thought', index=1, body='The parking note is not in the prompt, so I need the file.')
+Step(kind='action', index=1, body='Search[guest parking]')
+Step(kind='observation', index=1, body='Guest parking ends at 22:00.')
+Step(kind='thought', index=2, body='That sentence answers the question.')
+Step(kind='action', index=2, body='Finish[Guest parking ends at 22:00.]')
+rejected line 6 is not Thought, Action, or Observation
+```
 
-After a correct step the card reads: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
+| Line | Step |
+| --- | --- |
+| Thought 1 | kind thought, index 1 |
+| Action 1 | kind action, body `Search[guest parking]` |
+| Observation 1 | kind observation, the 22:00 sentence |
+| Thought 2 | kind thought, index 2 |
+| Action 2 | kind action, body `Finish[…]` |
+| a bare sentence | `ValueError` on line 6 |
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+`Search` and `Finish` are still strings on the step. There is no function table in this file. Add the sentence `I already looked that up.` and confirm the error names line 6. Move that fact into `Observation 3:` and the same function returns a step instead of raising.
 
-## Walk the step
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao, “ReAct: Synergizing Reasoning and Acting in Language Models,” ICLR 2023. [arXiv:2210.03629](https://arxiv.org/abs/2210.03629).
 
-1. Write today's card in one line: Card as the rule left it. No model has run.
-2. List what the model will actually see: The question, the policy row if any, and the tool list.
-3. List what stays on the card and off the view: The disk, the draft file, and the log, except as copies you placed in the view.
-4. Say the proposal in the shape your schema expects: Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.
-5. Say what your code will do, including the refusal: parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.
-6. Write the card you expect afterward: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
-7. Name the cheap way to get a fluent wrong card: Pasting the model's paragraph into the draft file without a tool. You acted with your editor and called it the model.
-8. Do the paper check before you turn the page: Point at the line of your program that is allowed to touch the disk. It should not be the line that calls the model.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question, the policy row if any, and the tool list. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.. The program then parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.. The card before the step: Card as the rule left it. No model has run. The card after the step: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.. The program then parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.. The card before the step: Card as the rule left it. No model has run. The card after the step: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.. The program then parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.. The card before the step: Card as the rule left it. No model has run. The card after the step: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
-
-## Where this breaks
-
-Pasting the model's paragraph into the draft file without a tool. You acted with your editor and called it the model.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Point at the line of your program that is allowed to touch the disk. It should not be the line that calls the model.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. The next part stays inside Decide and asks what the model actually returns.
-
-## Next
-
-The next part stays inside Decide and asks what the model actually returns.
+Next: [How to read logprobs from a chat response](/knowledge/chat-logprobs).
