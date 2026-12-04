@@ -12,5 +12,5 @@ why: >
   This lecture is filed beside the last chapters because an agent is this model inside a
   program, and the lecture is the model with the program removed. Watch the block as
   three operations on a stream. It is not a tutorial in agents.
-note: large-language-models
+note: how-llms-work
 ---

@@ -18,12 +18,12 @@ overview: >
 outcome: Follow the notation in a paper or a codebase, and connect each symbol to a picture rather than treat it as decoration.
 order: 4
 modules:
-  - title: A sample and its mean
+  - title: "How to compute a sample mean and what it says"
     outcome: >
       You can tell a sample from the population it was drawn from, and you can
       say what the mean reports and what it leaves out.
     concepts:
-      - A sample is not the population
+      - "A sample is not the population: when a mean overclaims"
       - The mean
       - Shape and a tail
     why: >
@@ -34,12 +34,12 @@ modules:
     next: >
       The values in that sample are vectors once a model takes more than one
       number per example. The next module is the map a layer applies to them.
-    article: /knowledge/a-sample-and-its-mean
+    article: /knowledge/sample-mean
     figure: sample-mean
     experiment: >
       Draw eight points and read the mean. Stay on that draw, raise the sample
       to 120, and watch the mean move toward the population.
-  - title: Vectors and linear maps
+  - title: "When a weight matrix is the map you meant"
     outcome: >
       You can describe a matrix as a transformation of space, and you can say
       which directions it preserves, stretches, or collapses.
@@ -55,13 +55,13 @@ modules:
     next: >
       The map is the forward pass. Changing a weight to reduce a loss requires
       a slope. That is the next module.
-    article: /guides/a-matrix-is-a-map
+    article: /guides/weight-matrix-as-a-map
     figure: linear-map
     experiment: >
       Open Stretch. The unit circle becomes an ellipse, and the two ink arrows
       are the columns. Then choose Drop the vertical. One arrow lands on the
       origin and the rank reads 1.
-  - title: Derivatives and the chain rule
+  - title: "When to use a derivative instead of a lookup table"
     outcome: >
       You can compute a gradient for a small composed function and explain why
       it is a local fact, not a global ranking of importance.
@@ -78,12 +78,12 @@ modules:
     next: >
       Many of those functions are probabilities. The next module says what has
       to be true of a number before it deserves the name.
-    article: /guides/a-derivative-is-a-local-slope
+    article: /guides/when-to-use-a-derivative
     figure: gradient-descent
     experiment: >
       Keep the start and raise the learning rate until the status reads Left
       the frame. The slope at the start did not describe that step.
-  - title: Probability as a commitment
+  - title: "When to check calibration before you set a threshold"
     outcome: >
       You can update a belief with Bayes' rule on a small example, and you can
       state what calibration would demand of a model's reported confidence.
@@ -100,8 +100,8 @@ modules:
     next: >
       Training is the search for parameters that make a loss small. The last
       module is that search, including the constraints hiding inside it.
-    article: /guides/calibration
-  - title: Walking downhill, with constraints
+    article: /guides/when-to-check-calibration
+  - title: "Gradient descent with a weight penalty in the update"
     outcome: >
       You can contrast a convex problem with a non-convex one, and you can name
       two constraints that a training setup imposes besides the loss.
@@ -118,7 +118,7 @@ modules:
     next: >
       The path ends when the symbols in a methods section refer to pictures.
       The machine-learning path uses those pictures on data.
-    article: /knowledge/walking-downhill-with-constraints
+    article: /knowledge/gradient-step-with-penalty
     figure: gradient-descent
     experiment: >
       Run Across the ridge, then Deeper valley. The update is the same kind of

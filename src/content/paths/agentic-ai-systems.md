@@ -17,8 +17,8 @@ overview: >
 outcome: Design a small tool-using agent, name its failure modes, and test it on tasks where a wrong action is visible.
 order: 3
 modules:
-  - title: The loop
-    article: /knowledge/the-agent-loop
+  - title: "The agent loop: observe, decide, act, and read"
+    article: /knowledge/agent-loop
     outcome: >
       You can draw one cycle as observe, decide, act, and read the result, and
       you can point at which of those steps is the model.
@@ -35,8 +35,8 @@ modules:
     next: >
       The action in the cycle has to be a real operation. The next module makes
       that operation a tool with a schema and a refusal path.
-  - title: Tools and the boundary of permission
-    article: /knowledge/tools-and-permission
+  - title: "Tool permissions are the boundary around an agent"
+    article: /knowledge/tool-permissions
     outcome: >
       You can specify a tool as a schema, separate the model's request from your
       code's execution, and name one action the schema must be able to reject.
@@ -53,8 +53,8 @@ modules:
     next: >
       Across cycles, facts have to live somewhere that is not the growing
       transcript. That is the next module.
-  - title: Memory as state
-    article: /knowledge/memory-as-state
+  - title: "Agent memory is state your code can point at"
+    article: /knowledge/agent-memory-state
     outcome: >
       You can distinguish the context window from stored state, and you can say
       who is allowed to write each fact the agent will later rely on.
@@ -71,8 +71,8 @@ modules:
     next: >
       Not every step should be a fresh reaction. The next module is when a plan
       helps and when it is overhead.
-  - title: Planning and reacting
-    article: /knowledge/planning-and-reacting
+  - title: "Planning versus reacting in an agent"
+    article: /knowledge/planning-versus-reacting
     outcome: >
       You can tell a task that needs a plan from a task that needs one careful
       action, and you can see how a stale plan becomes a liability.
@@ -89,8 +89,8 @@ modules:
     next: >
       Every module so far defined a state. The last one scores that state,
       rather than the message the model wrote about it.
-  - title: Tests on the resulting state
-    article: /knowledge/tests-on-the-resulting-state
+  - title: "Test the state an agent left behind"
+    article: /knowledge/test-the-resulting-state
     outcome: >
       You can write a check that fails when the right sentence was produced and
       the wrong action was taken, and you can name what a message-level score

@@ -22,7 +22,7 @@ tags:
   - decoding
 ---
 
-<Chapter id="intuition" title="The model returns a distribution" objective="Stop treating a generated sentence as the thing the model produced.">
+<Chapter id="intuition" title="How to read logprobs from a chat response" objective="Stop treating a generated sentence as the thing the model produced.">
 
 Ask a model to continue “the cat” and it prints a word. What it computed, just before that word, was a probability for every piece in its vocabulary. Printing one piece is a policy applied to that distribution. Greedy takes the largest. Sampling draws. Temperature changes the distribution before either policy runs.
 
@@ -74,7 +74,7 @@ Temperature does not add knowledge. It redistributes the mass the scores already
 
 Attention is a different distribution. Its softmax is over positions in a sequence. This softmax is over the vocabulary. Sharing a function does not make them the same object. The [embedding space](/studio/embedding-space) is where eight ids sit in two planes. Those planes are drawn by hand. They are not this distribution.
 
-A lecture that builds a real next-token model, as opposed to this toy, is [Let's build GPT from scratch](/videos#lets-build-gpt). The survey lecture is [Intro to Large Language Models](/videos#intro-to-large-language-models). The note is [Large Language Models](/knowledge/large-language-models).
+A lecture that builds a real next-token model, as opposed to this toy, is [Let's build GPT from scratch](/videos#lets-build-gpt). The survey lecture is [Intro to Large Language Models](/videos#intro-to-large-language-models). The note is [How large language models turn context into the next token](/knowledge/how-llms-work).
 
 </Chapter>
 

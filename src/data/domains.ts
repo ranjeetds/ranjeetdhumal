@@ -135,7 +135,7 @@ export const domains = [
       {
         title: 'The function',
         topics: [
-          { title: 'Networks', summary: 'Affine maps, a nonlinearity, and composition. Published as How Neural Networks Learn.' },
+          { title: 'Networks', summary: 'Affine maps, a nonlinearity, and composition. Published as How neural networks learn: forward pass, then one step.' },
           { title: 'Representations', summary: 'The values flowing through the network, as directions later layers can use.' },
           { title: 'Convolution', summary: 'One filter reused across positions. Specified, not yet a figure or an essay.' },
         ],

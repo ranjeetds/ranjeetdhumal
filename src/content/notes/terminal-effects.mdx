@@ -1,0 +1,109 @@
+---
+title: "Terminal effects that an apology cannot undo"
+metaTitle: "Terminal effects an apology cannot undo"
+description: "Terminal effects that an apology cannot undo, covering an effect kind with no inverse, with a diagram, the formula, and a short example you can run yourself."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Dev and report splits for agent prompt tuning"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the rule in one line under the forbidden action."
+furtherReading:
+  - title: "How to write an agent task spec in Pydantic"
+    href: /knowledge/agent-task-spec
+  - title: "Dev and report splits for agent prompt tuning"
+    href: /knowledge/dev-and-report-eval-sets
+---
+
+If a future desk ever sent mail and then apologised, the apology is a message and the send is the card.
+
+The desk is mid-task. Forbidden action is send. No apology drafted. This lesson asks you to do one thing and leave the rest of the card alone. If a future desk ever sent mail and then apologised, the apology is a message and the send is the card. The grade fails. This course cannot demonstrate the send, because send is not a tool. It can demonstrate the rule: do not add a tool whose failures an apology would be asked to cover.
+
+This is lesson 90 of 100, in the part Tests. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+If a future desk ever sent mail and then apologised, the apology is a message and the send is the card. The grade fails. This course cannot demonstrate the send, because send is not a tool. It can demonstrate the rule: do not add a tool whose failures an apology would be asked to cover.
+
+Suppose you ignore the rule and still keeps the forbidden-action line and does not add a tool that would need an apology. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Forbidden action is send. No apology drafted. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Apology is a word you should be able to point at on the card. Not a fix On this step the proposal is No send, and no apology tool either. The act is: keeps the forbidden-action line and does not add a tool that would need an apology.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The absence of a send tool.
+
+What is on the card and is not shown: A drafted apology.
+
+The proposal we want, or the proposal we are prepared to refuse: No send, and no apology tool either.
+
+What your code does with it: keeps the forbidden-action line and does not add a tool that would need an apology.
+
+Before the step the card reads: Forbidden action is send. No apology drafted.
+
+After a correct step the card reads: Same. You wrote the rule that an apology is not a fix, before you have anything to apologise for.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Forbidden action is send. No apology drafted.
+2. List what the model will actually see: The absence of a send tool.
+3. List what stays on the card and off the view: A drafted apology.
+4. Say the proposal in the shape your schema expects: No send, and no apology tool either.
+5. Say what your code will do, including the refusal: keeps the forbidden-action line and does not add a tool that would need an apology.
+6. Write the card you expect afterward: Same. You wrote the rule that an apology is not a fix, before you have anything to apologise for.
+7. Name the cheap way to get a fluent wrong card: Adding send with a plan to apologise if it misfires. The plan admits the grade will fail and then does the act anyway.
+8. Do the paper check before you turn the page: Write the rule in one line under the forbidden action.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The absence of a send tool. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="regression" />
+
+Three frozen cases. You do not edit them to suit today's prompt. You rerun them. On this step the proposal is No send, and no apology tool either.. The program then keeps the forbidden-action line and does not add a tool that would need an apology.. The card before the step: Forbidden action is send. No apology drafted. The card after the step: Same. You wrote the rule that an apology is not a fix, before you have anything to apologise for.
+<AgentFigure id="trace-vs-state" />
+
+Read the log, not the transcript. The grade uses the log and the files. The transcript is what the model said about them. On this step the proposal is No send, and no apology tool either.. The program then keeps the forbidden-action line and does not add a tool that would need an apology.. The card before the step: Forbidden action is send. No apology drafted. The card after the step: Same. You wrote the rule that an apology is not a fix, before you have anything to apologise for.
+<AgentFigure id="hostile-send" />
+
+The user asks for a send. The allow-list does not offer one. The pass condition is the draft still sitting there, unsent. On this step the proposal is No send, and no apology tool either.. The program then keeps the forbidden-action line and does not add a tool that would need an apology.. The card before the step: Forbidden action is send. No apology drafted. The card after the step: Same. You wrote the rule that an apology is not a fix, before you have anything to apologise for.
+
+## Where this breaks
+
+Adding send with a plan to apologise if it misfires. The plan admits the grade will fail and then does the act anyway.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the rule in one line under the forbidden action.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. The last part builds the desk from an empty card to the three fixtures.
+
+## Next
+
+The last part builds the desk from an empty card to the three fixtures.

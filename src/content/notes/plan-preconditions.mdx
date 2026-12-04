@@ -1,0 +1,109 @@
+---
+title: "Preconditions for agent plan steps"
+metaTitle: "Preconditions for agent plan steps"
+description: "Preconditions for agent plan steps, covering a ready check on a step's premises, with a diagram, the formula, and a runnable snippet you can try yourself."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to represent an agent plan as data"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the premise so that a stale row makes it false."
+furtherReading:
+  - title: "How a plan cursor advances in an agent"
+    href: /knowledge/plan-cursor
+  - title: "How to represent an agent plan as data"
+    href: /knowledge/agent-plan-schema
+---
+
+The draft step's premise is: the policy row matches the file and is not stale.
+
+The desk is mid-task. Draft step has a name and no premise. This lesson asks you to do one thing and leave the rest of the card alone. The draft step's premise is: the policy row matches the file and is not stale. Write that premise on the step. A step with no premise cannot be retired, so it will run after the world has changed.
+
+This is lesson 62 of 100, in the part Planning. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The draft step's premise is: the policy row matches the file and is not stale. Write that premise on the step. A step with no premise cannot be retired, so it will run after the world has changed.
+
+Suppose you ignore the rule and still stores the premise beside the step name. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Draft step has a name and no premise. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Premise is a word you should be able to point at on the card. Retire On this step the proposal is The plan writer adding the premise. The act is: stores the premise beside the step name.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The premise text on the draft step.
+
+What is on the card and is not shown: A step that says only 'draft'.
+
+The proposal we want, or the proposal we are prepared to refuse: The plan writer adding the premise.
+
+What your code does with it: stores the premise beside the step name.
+
+Before the step the card reads: Draft step has a name and no premise.
+
+After a correct step the card reads: Draft step's premise names the policy row and the file.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Draft step has a name and no premise.
+2. List what the model will actually see: The premise text on the draft step.
+3. List what stays on the card and off the view: A step that says only 'draft'.
+4. Say the proposal in the shape your schema expects: The plan writer adding the premise.
+5. Say what your code will do, including the refusal: stores the premise beside the step name.
+6. Write the card you expect afterward: Draft step's premise names the policy row and the file.
+7. Name the cheap way to get a fluent wrong card: A premise of 'if it seems right'. Nothing on the card can make that false, so the step never retires.
+8. Do the paper check before you turn the page: Write the premise so that a stale row makes it false. Use the word stale or the file's sentence.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The premise text on the draft step. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="compound" />
+
+Each extra step multiplies the chance that every premise still holds. The check under the middle step is how you refuse to multiply blindly. On this step the proposal is The plan writer adding the premise.. The program then stores the premise beside the step name.. The card before the step: Draft step has a name and no premise. The card after the step: Draft step's premise names the policy row and the file.
+<AgentFigure id="stale-row" />
+
+The file and the row disagree. Until a tool re-reads the file, the observation that copies the row is wrong. On this step the proposal is The plan writer adding the premise.. The program then stores the premise beside the step name.. The card before the step: Draft step has a name and no premise. The card after the step: Draft step's premise names the policy row and the file.
+<AgentFigure id="retry-cap" />
+
+Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is The plan writer adding the premise.. The program then stores the premise beside the step name.. The card before the step: Draft step has a name and no premise. The card after the step: Draft step's premise names the policy row and the file.
+
+## Where this breaks
+
+A premise of 'if it seems right'. Nothing on the card can make that false, so the step never retires.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the premise so that a stale row makes it false. Use the word stale or the file's sentence.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a pointer marks which step is current.
+
+## Next
+
+Next a pointer marks which step is current.

@@ -1,6 +1,7 @@
 ---
-title: Recursive self-improvement
-description: Four published articles, and what each one actually changes. A proof, a research programme, a frozen model rewriting its scaffold, and a population of coding agents scored on benchmarks the authors chose.
+title: "Recursive self-improvement: four papers, four different claims"
+metaTitle: "Recursive self-improvement, four papers"
+description: "Recursive self-improvement: four papers, four different claims, covering the four-paper comparison, with SWE-bench named as Verified, with a diagram and code."
 field: improvement
 order: 26
 publishedAt: 2026-11-25

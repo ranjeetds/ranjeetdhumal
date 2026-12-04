@@ -1,0 +1,2126 @@
+[
+  {
+    "oldSlug": "a-derivative-is-a-local-slope",
+    "oldPath": "/guides/a-derivative-is-a-local-slope",
+    "oldTitle": "A derivative is a local slope",
+    "path": "/guides/when-to-use-a-derivative",
+    "title": "When to use a derivative instead of a lookup table",
+    "meta": "When to use a derivative",
+    "description": "When to use a derivative instead of a lookup table, covering when a local slope is the right question, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "a-layer",
+    "oldPath": "/guides/a-layer",
+    "oldTitle": "A layer",
+    "path": "/guides/when-one-layer-is-enough",
+    "title": "When one linear layer is the whole model",
+    "meta": "When one linear layer is enough",
+    "description": "When one linear layer is the whole model, covering when one linear map is the whole model, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "a-matrix-is-a-map",
+    "oldPath": "/guides/a-matrix-is-a-map",
+    "oldTitle": "A matrix is a map",
+    "path": "/guides/weight-matrix-as-a-map",
+    "title": "When a weight matrix is the map you meant",
+    "meta": "When a weight matrix is the map",
+    "description": "When a weight matrix is the map you meant, covering when to treat a weight matrix as a map, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "a-model-is-a-point",
+    "oldPath": "/guides/a-model-is-a-point",
+    "oldTitle": "A model is a point",
+    "path": "/guides/model-as-a-point",
+    "title": "A trained model is a point in weight space",
+    "meta": "A model is a point in weight space",
+    "description": "A trained model is a point in weight space, covering a weight vector as a point, with task vectors linked, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "a-sample-is-not-the-population",
+    "oldPath": "/guides/a-sample-is-not-the-population",
+    "oldTitle": "A sample is not the population",
+    "path": "/guides/sample-is-not-the-population",
+    "title": "A sample is not the population: when a mean overclaims",
+    "meta": "A sample is not the population",
+    "description": "A sample is not the population: when a mean overclaims, covering when a sample mean is the wrong claim about everyone, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "a-vector-and-a-dot-product",
+    "oldPath": "/guides/a-vector-and-a-dot-product",
+    "oldTitle": "A vector and a dot product",
+    "path": "/guides/when-to-use-a-dot-product",
+    "title": "When to compare vectors with a dot product",
+    "meta": "When to use a dot product",
+    "description": "When to compare vectors with a dot product, covering when a dot product is the comparison you want, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "attention-is-a-weighted-average",
+    "oldPath": "/guides/attention-is-a-weighted-average",
+    "oldTitle": "Attention is a weighted average",
+    "path": "/guides/when-to-use-attention",
+    "title": "When attention is the wrong tool",
+    "meta": "When attention is the wrong tool",
+    "description": "When attention is the wrong tool, covering when a weighted average of values is the wrong move, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "backpropagation",
+    "oldPath": "/guides/backpropagation",
+    "oldTitle": "Backpropagation",
+    "path": "/guides/when-to-read-the-backward-pass",
+    "title": "When to read the backward pass",
+    "meta": "When to read the backward pass",
+    "description": "When to read the backward pass, covering when to read the backward pass, with the numeric graph linked, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "bias-and-variance",
+    "oldPath": "/guides/bias-and-variance",
+    "oldTitle": "Bias and variance",
+    "path": "/guides/bias-or-variance",
+    "title": "Bias or variance: which failure you are looking at",
+    "meta": "Bias or variance",
+    "description": "Bias or variance: which failure you are looking at, covering which failure the generalization formula is naming, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "calibration",
+    "oldPath": "/guides/calibration",
+    "oldTitle": "Calibration",
+    "path": "/guides/when-to-check-calibration",
+    "title": "When to check calibration before you set a threshold",
+    "meta": "When to check calibration first",
+    "description": "When to check calibration before you set a threshold, covering the decision to bin probabilities before you threshold, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "estimation",
+    "oldPath": "/guides/estimation",
+    "oldTitle": "Estimation",
+    "path": "/guides/point-estimate-and-interval",
+    "title": "A point estimate needs an interval beside it",
+    "meta": "A point estimate needs an interval",
+    "description": "A point estimate needs an interval beside it, covering a point estimate written next to an interval, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "how-to-tell-retrieval-worked",
+    "oldPath": "/guides/how-to-tell-retrieval-worked",
+    "oldTitle": "How to tell retrieval worked",
+    "path": "/guides/did-retrieval-change-the-answer",
+    "title": "How to tell whether retrieval changed the answer",
+    "meta": "Did retrieval change the answer",
+    "description": "How to tell whether retrieval changed the answer, covering asking again after the passage is removed, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "leakage-and-the-split",
+    "oldPath": "/guides/leakage-and-the-split",
+    "oldTitle": "Leakage and the split",
+    "path": "/guides/leakage-checklist",
+    "title": "A leakage checklist to run before you fit",
+    "meta": "A leakage checklist before you fit",
+    "description": "A leakage checklist to run before you fit, covering a checklist before fit, linked to the worked leak, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "linear-models",
+    "oldPath": "/guides/linear-models",
+    "oldTitle": "Linear models",
+    "path": "/guides/when-to-use-a-linear-model",
+    "title": "When a linear model is enough",
+    "meta": "When a linear model is enough",
+    "description": "When a linear model is enough, covering when a linear model is the right family, with a diagram, the formula, and a runnable snippet you can try yourself."
+  },
+  {
+    "oldSlug": "recursive-self-improvement",
+    "oldPath": "/guides/recursive-self-improvement",
+    "oldTitle": "Recursive self-improvement",
+    "path": "/guides/recursive-self-improvement",
+    "title": "Recursive self-improvement: four papers, four different claims",
+    "meta": "Recursive self-improvement, four papers",
+    "description": "Recursive self-improvement: four papers, four different claims, covering the four-paper comparison, with SWE-bench named as Verified, with a diagram and code."
+  },
+  {
+    "oldSlug": "sampling-is-not-knowledge",
+    "oldPath": "/guides/sampling-is-not-knowledge",
+    "oldTitle": "Sampling is not knowledge",
+    "path": "/guides/sampling-is-not-knowledge",
+    "title": "A sample from a language model is not the model's knowledge",
+    "meta": "Sampling is not knowledge",
+    "description": "A sample from a language model is not the model's knowledge, covering one draw is not the distribution it came from, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "task-vectors-and-merging",
+    "oldPath": "/guides/task-vectors-and-merging",
+    "oldTitle": "Task vectors and merging",
+    "path": "/guides/task-vectors",
+    "title": "Task vectors: add a task direction to a base model",
+    "meta": "Task vectors and model merging",
+    "description": "Task vectors: add a task direction to a base model, covering theta new equals theta base plus a task vector, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "the-learning-problem",
+    "oldPath": "/guides/the-learning-problem",
+    "oldTitle": "The learning problem",
+    "path": "/guides/when-not-to-replace-a-rule",
+    "title": "When not to replace a written rule with a learned one",
+    "meta": "When not to replace a written rule",
+    "description": "When not to replace a written rule with a learned one, covering when estimating a rule from examples adds a way to be wrong, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "the-tool-is-the-interface",
+    "oldPath": "/guides/the-tool-is-the-interface",
+    "oldTitle": "The tool is the interface",
+    "path": "/guides/tool-is-the-interface",
+    "title": "When a tool is the right interface",
+    "meta": "When a tool is the right interface",
+    "description": "When a tool is the right interface, covering when a tool is the right seam, with a diagram, the formula, and runnable code in practice before the pitfalls."
+  },
+  {
+    "oldSlug": "tokens-are-a-choice",
+    "oldPath": "/guides/tokens-are-a-choice",
+    "oldTitle": "Tokens are a choice",
+    "path": "/guides/byte-pair-encoding",
+    "title": "Byte pair encoding: the merge choices in a tokenizer",
+    "meta": "Byte pair encoding merges",
+    "description": "Byte pair encoding: the merge choices in a tokenizer, covering the BPE merge decision, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "trees",
+    "oldPath": "/guides/trees",
+    "oldTitle": "Trees, when the boundary is not flat",
+    "path": "/guides/when-to-use-a-decision-tree",
+    "title": "When a decision tree is the wrong shape of boundary",
+    "meta": "When to use a decision tree",
+    "description": "When a decision tree is the wrong shape of boundary, covering when a flat cut is the wrong family, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "what-a-chunk-destroys",
+    "oldPath": "/guides/what-a-chunk-destroys",
+    "oldTitle": "What a chunk destroys",
+    "path": "/guides/chunking-splits-answers",
+    "title": "How chunking can split the answer you needed",
+    "meta": "How chunking splits an answer",
+    "description": "How chunking can split the answer you needed, covering a paragraph cut through the middle of the answer, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "what-a-test-is-allowed-to-say",
+    "oldPath": "/guides/what-a-test-is-allowed-to-say",
+    "oldTitle": "What a test is allowed to say",
+    "path": "/guides/what-a-p-value-does-not-say",
+    "title": "What a p-value does not say",
+    "meta": "What a p-value does not say",
+    "description": "What a p-value does not say, covering the limits of a p-value, which pass^k links to, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "what-keeps-training-stable",
+    "oldPath": "/guides/what-keeps-training-stable",
+    "oldTitle": "What keeps training stable",
+    "path": "/guides/stable-training-checklist",
+    "title": "A checklist for keeping neural network training stable",
+    "meta": "A checklist for stable training",
+    "description": "A checklist for keeping neural network training stable, covering init, norm, residual, and clip as four checks, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "when-to-retrieve",
+    "oldPath": "/guides/when-to-retrieve",
+    "oldTitle": "When to retrieve",
+    "path": "/guides/when-to-retrieve",
+    "title": "When to retrieve a passage instead of answering from weights",
+    "meta": "When to retrieve instead of answering",
+    "description": "When to retrieve a passage instead of answering from weights, covering retrieve versus answering from the weights alone, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "workflows-and-agents",
+    "oldPath": "/guides/workflows-and-agents",
+    "oldTitle": "Workflows and agents",
+    "path": "/guides/workflows-versus-agents",
+    "title": "Workflows versus agents: who chooses the next step",
+    "meta": "Workflows versus agents",
+    "description": "Workflows versus agents: who chooses the next step, covering who chooses the next step, with the fixed graph linked, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "a-baseline-is-the-comparison",
+    "oldPath": "/knowledge/a-baseline-is-the-comparison",
+    "oldTitle": "A baseline is the comparison",
+    "path": "/knowledge/always-report-a-baseline",
+    "title": "Always report a baseline next to the model score",
+    "meta": "Always report a baseline",
+    "description": "Always report a baseline next to the model score, covering the rule to print the dummy score next to the model, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "a-benchmark-is-a-task-someone-chose",
+    "oldPath": "/knowledge/a-benchmark-is-a-task-someone-chose",
+    "oldTitle": "A benchmark is a task someone chose",
+    "path": "/knowledge/what-a-benchmark-measures",
+    "title": "What a benchmark measures, and what it ignores",
+    "meta": "What a benchmark measures",
+    "description": "What a benchmark measures, and what it ignores, covering inputs, scorer, and the behavior a metric ignores, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "a-constraint-is-part-of-the-problem",
+    "oldPath": "/knowledge/a-constraint-is-part-of-the-problem",
+    "oldTitle": "A constraint is part of the problem",
+    "path": "/knowledge/constrained-optimization",
+    "title": "Constrained optimization: the penalty is part of the problem",
+    "meta": "Constrained optimization and penalties",
+    "description": "Constrained optimization: the penalty is part of the problem, covering a penalty term added to the loss on one variable, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "a-convolution-reuses-one-filter",
+    "oldPath": "/knowledge/a-convolution-reuses-one-filter",
+    "oldTitle": "A convolution reuses one filter",
+    "path": "/knowledge/why-convolution-shares-weights",
+    "title": "Why a convolution reuses one filter",
+    "meta": "Why a convolution shares weights",
+    "description": "Why a convolution reuses one filter, covering the shared-filter picture, not the sum itself, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "a-failed-tool-call-is-still-a-state",
+    "oldPath": "/knowledge/a-failed-tool-call-is-still-a-state",
+    "oldTitle": "A failed tool call is still a state",
+    "path": "/knowledge/failed-tool-call-is-state",
+    "title": "A failed tool call is still the next state",
+    "meta": "A failed tool call is still state",
+    "description": "A failed tool call is still the next state, covering the definition, with the 404 payload linked, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "a-finite-difference-checks-a-gradient",
+    "oldPath": "/knowledge/a-finite-difference-checks-a-gradient",
+    "oldTitle": "A finite difference checks a gradient",
+    "path": "/knowledge/finite-difference-gradient-check",
+    "title": "A finite difference checks a gradient",
+    "meta": "A finite-difference gradient check",
+    "description": "A finite difference checks a gradient, covering the central difference against an analytic derivative, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "a-flat-slope-stops-the-step",
+    "oldPath": "/knowledge/a-flat-slope-stops-the-step",
+    "oldTitle": "A flat slope stops the step",
+    "path": "/knowledge/dead-relu",
+    "title": "Dead ReLU: a negative input and a zero local slope",
+    "meta": "Dead ReLU and a zero slope",
+    "description": "Dead ReLU: a negative input and a zero local slope, covering a negative input whose local slope is zero, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "a-goal-is-not-the-signal",
+    "oldPath": "/knowledge/a-goal-is-not-the-signal",
+    "oldTitle": "A goal is not the signal",
+    "path": "/knowledge/goal-is-not-the-reward",
+    "title": "A goal is not the reward signal you are scoring",
+    "meta": "A goal is not the reward signal",
+    "description": "A goal is not the reward signal you are scoring, covering the definition, with the proxy-reward fixture linked, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "a-gradient-is-a-local-slope",
+    "oldPath": "/knowledge/a-gradient-is-a-local-slope",
+    "oldTitle": "A gradient is a local slope",
+    "path": "/knowledge/what-is-a-gradient",
+    "title": "What a gradient is: the local slope of a loss",
+    "meta": "What a gradient is",
+    "description": "What a gradient is: the local slope of a loss, covering the local slope of a scalar loss, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "a-held-out-set-is-still-a-sample",
+    "oldPath": "/knowledge/a-held-out-set-is-still-a-sample",
+    "oldTitle": "A held-out set is still a sample",
+    "path": "/knowledge/held-out-set-is-a-sample",
+    "title": "A held-out set is still a sample, not the population",
+    "meta": "A held-out set is still a sample",
+    "description": "A held-out set is still a sample, not the population, covering a held-out mean that still has a sample size, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "a-linear-model-is-a-weighted-sum",
+    "oldPath": "/knowledge/a-linear-model-is-a-weighted-sum",
+    "oldTitle": "A linear model is a weighted sum",
+    "path": "/knowledge/linear-model-weighted-sum",
+    "title": "A linear model is a weighted sum plus a bias",
+    "meta": "A linear model is a weighted sum",
+    "description": "A linear model is a weighted sum plus a bias, covering the prediction as a weighted sum plus bias, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "a-loop-over-rows-hides-the-same-arithmetic",
+    "oldPath": "/knowledge/a-loop-over-rows-hides-the-same-arithmetic",
+    "oldTitle": "A loop over rows hides the same arithmetic",
+    "path": "/knowledge/loops-versus-matmul",
+    "title": "A Python loop and a matmul can be the same arithmetic",
+    "meta": "A loop and a matmul can match",
+    "description": "A Python loop and a matmul can be the same arithmetic, covering a loop and the same matmul, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "a-matrix-sends-vectors-to-vectors",
+    "oldPath": "/knowledge/a-matrix-sends-vectors-to-vectors",
+    "oldTitle": "A matrix sends vectors to vectors",
+    "path": "/knowledge/matrix-vector-product",
+    "title": "How a matrix-vector product maps inputs to outputs",
+    "meta": "How a matrix-vector product works",
+    "description": "How a matrix-vector product maps inputs to outputs, covering multiplying a small matrix by a vector, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "a-metric-can-rise-while-the-behaviour-gets-worse",
+    "oldPath": "/knowledge/a-metric-can-rise-while-the-behaviour-gets-worse",
+    "oldTitle": "A metric can rise while the behaviour gets worse",
+    "path": "/knowledge/accuracy-can-hide-recall",
+    "title": "When accuracy rises while rare-class recall falls",
+    "meta": "When accuracy hides a falling recall",
+    "description": "When accuracy rises while rare-class recall falls, covering ten rows where accuracy and recall move apart, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "a-network-is-a-computation-graph",
+    "oldPath": "/knowledge/a-network-is-a-computation-graph",
+    "oldTitle": "A network is a computation graph",
+    "path": "/knowledge/computation-graph",
+    "title": "A neural network as a computation graph",
+    "meta": "A neural network as a computation graph",
+    "description": "A neural network as a computation graph, covering a three-node graph of the forward pass, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "a-prompt-selects-a-continuation",
+    "oldPath": "/knowledge/a-prompt-selects-a-continuation",
+    "oldTitle": "A prompt selects a continuation",
+    "path": "/knowledge/prompts-change-the-next-token",
+    "title": "How a prompt changes the next-token distribution",
+    "meta": "How a prompt changes the next token",
+    "description": "How a prompt changes the next-token distribution, covering two prompts and two different next tokens, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "a-representation-is-a-choice",
+    "oldPath": "/knowledge/a-representation-is-a-choice",
+    "oldTitle": "A representation is a choice",
+    "path": "/knowledge/representation-is-a-choice",
+    "title": "A representation is a choice of what to write down",
+    "meta": "A representation is a choice",
+    "description": "A representation is a choice of what to write down, covering two encodings of one object, with embeddings linked, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "a-residual-keeps-a-path-that-does-not-bend",
+    "oldPath": "/knowledge/a-residual-keeps-a-path-that-does-not-bend",
+    "oldTitle": "A residual keeps a path that does not bend",
+    "path": "/knowledge/residual-connection",
+    "title": "Residual connections: y equals x plus f(x)",
+    "meta": "Residual connections",
+    "description": "Residual connections: y equals x plus f(x), covering the residual equation, with a diagram, the formula, and runnable code in practice before the pitfalls."
+  },
+  {
+    "oldSlug": "a-sample-and-its-mean",
+    "oldPath": "/knowledge/a-sample-and-its-mean",
+    "oldTitle": "A sample and its mean",
+    "path": "/knowledge/sample-mean",
+    "title": "How to compute a sample mean and what it says",
+    "meta": "How to compute a sample mean",
+    "description": "How to compute a sample mean and what it says, covering the mean of a five-number sample, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "a-seed-makes-a-draw-repeatable",
+    "oldPath": "/knowledge/a-seed-makes-a-draw-repeatable",
+    "oldTitle": "A seed makes a draw repeatable",
+    "path": "/knowledge/random-seed",
+    "title": "A random seed makes a draw repeatable",
+    "meta": "A random seed makes a draw repeatable",
+    "description": "A random seed makes a draw repeatable, covering two draws from one seed that match, with one diagram, the formula, and a runnable snippet beside the check."
+  },
+  {
+    "oldSlug": "a-split-that-has-seen-the-answer",
+    "oldPath": "/knowledge/a-split-that-has-seen-the-answer",
+    "oldTitle": "A split that has seen the answer",
+    "path": "/knowledge/data-leakage",
+    "title": "Data leakage: how to spot and prevent it",
+    "meta": "Data leakage: how to spot and prevent it",
+    "description": "Data leakage: how to spot and prevent it, covering a feature that saw the future versus a train-only feature, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "a-test-that-survives-the-demo",
+    "oldPath": "/knowledge/a-test-that-survives-the-demo",
+    "oldTitle": "A test that survives the demo",
+    "path": "/knowledge/exact-match-eval-set",
+    "title": "An exact-match eval set that survives a demo",
+    "meta": "An exact-match eval set",
+    "description": "An exact-match eval set that survives a demo, covering a five-row exact-match set next to a baseline, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "a-token-is-a-piece-from-a-vocabulary",
+    "oldPath": "/knowledge/a-token-is-a-piece-from-a-vocabulary",
+    "oldTitle": "A token is a piece from a vocabulary",
+    "path": "/knowledge/tokens-and-ids",
+    "title": "Tokens are ids from a vocabulary, not words",
+    "meta": "Tokens are ids, not words",
+    "description": "Tokens are ids from a vocabulary, not words, covering encoding one word into vocabulary ids, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "a-tool-is-a-function-with-side-effects",
+    "oldPath": "/knowledge/a-tool-is-a-function-with-side-effects",
+    "oldTitle": "A tool is a function with side effects",
+    "path": "/knowledge/tools-have-side-effects",
+    "title": "A tool is a function that can change the world",
+    "meta": "A tool is a function with side effects",
+    "description": "A tool is a function that can change the world, covering the definition, with dispatch and MCP linked, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "a-transcript-can-describe-an-action-that-did-not-happen",
+    "oldPath": "/knowledge/a-transcript-can-describe-an-action-that-did-not-happen",
+    "oldTitle": "A transcript can describe an action that did not happen",
+    "path": "/knowledge/transcript-is-not-a-trace",
+    "title": "A transcript can describe a tool call that never ran",
+    "meta": "A transcript is not a tool trace",
+    "description": "A transcript can describe a tool call that never ran, covering the warning, with the trace assertion linked, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "a-tree-cuts-the-space-into-boxes",
+    "oldPath": "/knowledge/a-tree-cuts-the-space-into-boxes",
+    "oldTitle": "A tree cuts the space into boxes",
+    "path": "/knowledge/decision-tree-splits",
+    "title": "How a decision tree cuts a feature into boxes",
+    "meta": "How a decision tree splits a feature",
+    "description": "How a decision tree cuts a feature into boxes, covering one threshold on four points, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "a-unit-a-layer-a-graph",
+    "oldPath": "/knowledge/a-unit-a-layer-a-graph",
+    "oldTitle": "A unit, a layer, a graph",
+    "path": "/knowledge/neuron-weighted-sum",
+    "title": "A neuron: weighted sum, bias, and activation",
+    "meta": "A neuron: sum, bias, and activation",
+    "description": "A neuron: weighted sum, bias, and activation, covering the unit formula and the activation bend, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "a-vector-is-an-agreed-direction",
+    "oldPath": "/knowledge/a-vector-is-an-agreed-direction",
+    "oldTitle": "A vector is an agreed direction",
+    "path": "/knowledge/dot-product",
+    "title": "How the dot product measures agreement of two vectors",
+    "meta": "How the dot product works",
+    "description": "How the dot product measures agreement of two vectors, covering the dot product of two length-3 vectors, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "a-view-is-not-a-copy",
+    "oldPath": "/knowledge/a-view-is-not-a-copy",
+    "oldTitle": "A view is not a copy",
+    "path": "/knowledge/numpy-views-versus-copies",
+    "title": "A NumPy view is not a copy",
+    "meta": "A NumPy view is not a copy",
+    "description": "A NumPy view is not a copy, covering a slice view whose write changes the base, with a diagram, the formula, and a runnable snippet you can try yourself."
+  },
+  {
+    "oldSlug": "agent-01-a-map-from-observations",
+    "oldPath": "/knowledge/agent-01-a-map-from-observations",
+    "oldTitle": "An agent is a map from observations to actions",
+    "path": "/knowledge/pomdp-agent-step",
+    "title": "How a POMDP agent step works",
+    "meta": "How a POMDP agent step works",
+    "description": "How a POMDP agent step works, covering the typed step from an observation to one action, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "agent-02-the-environment-is-the-change",
+    "oldPath": "/knowledge/agent-02-the-environment-is-the-change",
+    "oldTitle": "The environment is what the action changes",
+    "path": "/knowledge/gymnasium-env-step",
+    "title": "How a Gymnasium environment step works",
+    "meta": "How a Gymnasium environment step works",
+    "description": "How a Gymnasium environment step works, covering what Env.step returns after one action, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "agent-03-the-observation-is-a-view",
+    "oldPath": "/knowledge/agent-03-the-observation-is-a-view",
+    "oldTitle": "The observation is a view, not the state",
+    "path": "/knowledge/partial-observability",
+    "title": "What partial observability hides from an agent",
+    "meta": "What partial observability hides",
+    "description": "What partial observability hides from an agent, covering which fields an observation function drops, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-04-a-goal-is-not-the-signal",
+    "oldPath": "/knowledge/agent-04-a-goal-is-not-the-signal",
+    "oldTitle": "A goal is not the signal you are scoring",
+    "path": "/knowledge/specification-gaming",
+    "title": "Specification gaming: when the score is the wrong goal",
+    "meta": "Specification gaming and the wrong reward",
+    "description": "Specification gaming: when the score is the wrong goal, covering a proxy reward that improves while the real goal fails, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "agent-05-a-policy-picks-the-action",
+    "oldPath": "/knowledge/agent-05-a-policy-picks-the-action",
+    "oldTitle": "A policy is the rule that picks the action",
+    "path": "/knowledge/categorical-policy",
+    "title": "How to sample an action from a categorical policy",
+    "meta": "Sample an action from a categorical policy",
+    "description": "How to sample an action from a categorical policy, covering drawing one action from a probability vector, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "agent-06-a-written-rule-can-be-the-agent",
+    "oldPath": "/knowledge/agent-06-a-written-rule-can-be-the-agent",
+    "oldTitle": "A written rule can be the whole agent",
+    "path": "/knowledge/decision-table-agent",
+    "title": "How to build an agent from a decision table",
+    "meta": "An agent built from a decision table",
+    "description": "How to build an agent from a decision table, covering a pure function compiled from if-then rows, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-07-the-next-state-is-often-unsure",
+    "oldPath": "/knowledge/agent-07-the-next-state-is-often-unsure",
+    "oldTitle": "The next state is often not a single future",
+    "path": "/knowledge/stochastic-transitions",
+    "title": "How to sample a stochastic state transition",
+    "meta": "Sample a stochastic state transition",
+    "description": "How to sample a stochastic state transition, covering sampling the next state from a transition kernel, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-08-look-ahead-spends-unsent-actions",
+    "oldPath": "/knowledge/agent-08-look-ahead-spends-unsent-actions",
+    "oldTitle": "Look-ahead spends actions you have not taken",
+    "path": "/knowledge/budgeted-graph-search",
+    "title": "Budgeted graph search that never calls a real tool",
+    "meta": "Budgeted graph search without real calls",
+    "description": "Budgeted graph search that never calls a real tool, covering A-star search that stops when the node budget is spent, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-09-some-actions-cannot-be-undone",
+    "oldPath": "/knowledge/agent-09-some-actions-cannot-be-undone",
+    "oldTitle": "Some actions cannot be undone",
+    "path": "/knowledge/saga-compensation",
+    "title": "Saga compensation for irreversible tool calls",
+    "meta": "Saga compensation for irreversible calls",
+    "description": "Saga compensation for irreversible tool calls, covering a forward charge paired with a refund function, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-10-the-model-proposes-the-program-acts",
+    "oldPath": "/knowledge/agent-10-the-model-proposes-the-program-acts",
+    "oldTitle": "The model proposes and the program acts",
+    "path": "/knowledge/llm-tool-calling",
+    "title": "How tool calling works in LLM agents",
+    "meta": "How tool calling works in LLM agents",
+    "description": "How tool calling works in LLM agents, covering parsing a ReAct trace into thought, action, and observation, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-100-what-a-passing-set-allows-you-to-say",
+    "oldPath": "/knowledge/agent-100-what-a-passing-set-allows-you-to-say",
+    "oldTitle": "What a passing set allows you to say",
+    "path": "/knowledge/pass-at-k",
+    "title": "What pass^k lets you claim about an agent",
+    "meta": "What pass^k lets you claim",
+    "description": "What pass^k lets you claim about an agent, covering the pass^k estimator and the sentence it licenses, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-11-the-model-returns-a-distribution",
+    "oldPath": "/knowledge/agent-11-the-model-returns-a-distribution",
+    "oldTitle": "The model returns a distribution",
+    "path": "/knowledge/chat-logprobs",
+    "title": "How to read logprobs from a chat response",
+    "meta": "How to read chat logprobs",
+    "description": "How to read logprobs from a chat response, covering reading top logprobs off one completion, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-12-a-proposal-is-text-until-you-parse-it",
+    "oldPath": "/knowledge/agent-12-a-proposal-is-text-until-you-parse-it",
+    "oldTitle": "A proposal is text until you parse it",
+    "path": "/knowledge/parse-model-json",
+    "title": "How to parse JSON from a model response",
+    "meta": "How to parse JSON from a model",
+    "description": "How to parse JSON from a model response, covering extracting the first JSON object before any schema check, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-13-temperature-changes-the-draw",
+    "oldPath": "/knowledge/agent-13-temperature-changes-the-draw",
+    "oldTitle": "Temperature changes the draw",
+    "path": "/knowledge/top-p-sampling",
+    "title": "How top-p sampling changes the next token",
+    "meta": "How top-p sampling changes the next token",
+    "description": "How top-p sampling changes the next token, covering nucleus sampling that keeps only the top-p mass, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-14-the-window-is-a-budget",
+    "oldPath": "/knowledge/agent-14-the-window-is-a-budget",
+    "oldTitle": "The window is a budget of positions",
+    "path": "/knowledge/token-budget",
+    "title": "How to count tokens and enforce a context budget",
+    "meta": "Count tokens and enforce a context budget",
+    "description": "How to count tokens and enforce a context budget, covering refusing a prompt that exceeds the token budget, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-15-instructions-and-the-question-share-a-sequence",
+    "oldPath": "/knowledge/agent-15-instructions-and-the-question-share-a-sequence",
+    "oldTitle": "Instructions and the question share one sequence",
+    "path": "/knowledge/chat-message-roles",
+    "title": "How system, user, and assistant messages are ordered",
+    "meta": "How chat message roles are ordered",
+    "description": "How system, user, and assistant messages are ordered, covering building the messages array in role order, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "agent-16-a-schema-makes-a-proposal-checkable",
+    "oldPath": "/knowledge/agent-16-a-schema-makes-a-proposal-checkable",
+    "oldTitle": "A schema makes a proposal checkable",
+    "path": "/knowledge/pydantic-tool-schema",
+    "title": "JSON Schema validation for LLM tool arguments",
+    "meta": "JSON Schema for LLM tool arguments",
+    "description": "JSON Schema validation for LLM tool arguments, covering validating tool arguments with Pydantic, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-17-a-parse-failure-is-a-result",
+    "oldPath": "/knowledge/agent-17-a-parse-failure-is-a-result",
+    "oldTitle": "A parse failure is a result",
+    "path": "/knowledge/tool-error-result",
+    "title": "How to return a tool error the model can read",
+    "meta": "Return a tool error the model can read",
+    "description": "How to return a tool error the model can read, covering wrapping a validation failure as a tool result, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-18-the-same-sentence-can-name-two-tools",
+    "oldPath": "/knowledge/agent-18-the-same-sentence-can-name-two-tools",
+    "oldTitle": "The same sentence can name two tools",
+    "path": "/knowledge/forced-tool-choice",
+    "title": "How tool_choice forces or frees a tool call",
+    "meta": "How tool_choice forces a tool call",
+    "description": "How tool_choice forces or frees a tool call, covering comparing auto and forced tool_choice, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-19-several-proposals-are-not-acting",
+    "oldPath": "/knowledge/agent-19-several-proposals-are-not-acting",
+    "oldTitle": "Drawing several proposals is not acting",
+    "path": "/knowledge/rank-tool-candidates",
+    "title": "How to rank tool-call candidates before acting",
+    "meta": "Rank tool-call candidates before acting",
+    "description": "How to rank tool-call candidates before acting, covering scoring n candidate calls and executing none, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-20-stop-is-an-action",
+    "oldPath": "/knowledge/agent-20-stop-is-an-action",
+    "oldTitle": "Stop is an action",
+    "path": "/knowledge/finish-tool",
+    "title": "How a finish tool stops an agent loop",
+    "meta": "How a finish tool stops an agent",
+    "description": "How a finish tool stops an agent loop, covering an empty-schema finish tool that ends the loop, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-21-build-the-observation-on-purpose",
+    "oldPath": "/knowledge/agent-21-build-the-observation-on-purpose",
+    "oldTitle": "Build the observation on purpose",
+    "path": "/knowledge/observation-allowlist",
+    "title": "How to build an agent observation from an allowlist",
+    "meta": "Build an observation from an allowlist",
+    "description": "How to build an agent observation from an allowlist, covering copying only allowlisted fields into the user message, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-22-decide-commits-to-one-proposal",
+    "oldPath": "/knowledge/agent-22-decide-commits-to-one-proposal",
+    "oldTitle": "Decide means commit to one proposal",
+    "path": "/knowledge/one-tool-call-per-turn",
+    "title": "How to commit to one tool call per turn",
+    "meta": "Commit to one tool call per turn",
+    "description": "How to commit to one tool call per turn, covering rejecting a turn that tries to dispatch two calls, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-23-act-runs-outside-the-model",
+    "oldPath": "/knowledge/agent-23-act-runs-outside-the-model",
+    "oldTitle": "Act means run code outside the model",
+    "path": "/knowledge/tool-dispatch-table",
+    "title": "How a tool dispatch table runs real code",
+    "meta": "How a tool dispatch table runs code",
+    "description": "How a tool dispatch table runs real code, covering looking up a callable and refusing unknown names, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-24-read-the-result-onto-the-card",
+    "oldPath": "/knowledge/agent-24-read-the-result-onto-the-card",
+    "oldTitle": "Read the result onto the card",
+    "path": "/knowledge/tool-message-format",
+    "title": "How a tool result is attached to its call",
+    "meta": "How a tool result is attached to its call",
+    "description": "How a tool result is attached to its call, covering the role tool message and its matching call id, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-25-a-failed-lookup-is-the-next-observation",
+    "oldPath": "/knowledge/agent-25-a-failed-lookup-is-the-next-observation",
+    "oldTitle": "A failed lookup is the next observation",
+    "path": "/knowledge/tool-not-found-result",
+    "title": "How a missing lookup stays inside the agent loop",
+    "meta": "How a missing lookup stays in the loop",
+    "description": "How a missing lookup stays inside the agent loop, covering returning a 404 payload instead of throwing, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-26-a-retry-needs-a-cap",
+    "oldPath": "/knowledge/agent-26-a-retry-needs-a-cap",
+    "oldTitle": "A retry needs a cap",
+    "path": "/knowledge/exponential-backoff",
+    "title": "Exponential backoff and retries for agent tools",
+    "meta": "Exponential backoff for agent tools",
+    "description": "Exponential backoff and retries for agent tools, covering full-jitter backoff that stops at a max attempt, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-27-a-lookup-can-be-repeated",
+    "oldPath": "/knowledge/agent-27-a-lookup-can-be-repeated",
+    "oldTitle": "A lookup can be repeated",
+    "path": "/knowledge/retry-safe-tool-reads",
+    "title": "Which agent tool reads are safe to retry",
+    "meta": "Which tool reads are safe to retry",
+    "description": "Which agent tool reads are safe to retry, covering marking tools read-only using safe HTTP methods, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-28-a-draft-must-not-be-repeated-blindly",
+    "oldPath": "/knowledge/agent-28-a-draft-must-not-be-repeated-blindly",
+    "oldTitle": "A draft must not be repeated blindly",
+    "path": "/knowledge/idempotency-keys",
+    "title": "Idempotency keys for agent tools with side effects",
+    "meta": "Idempotency keys for agent tools",
+    "description": "Idempotency keys for agent tools with side effects, covering storing the first response for an Idempotency-Key, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-29-the-transcript-is-not-the-card",
+    "oldPath": "/knowledge/agent-29-the-transcript-is-not-the-card",
+    "oldTitle": "The transcript is not the card",
+    "path": "/knowledge/event-log-projection",
+    "title": "Event logs versus the projected agent state",
+    "meta": "Event logs versus projected agent state",
+    "description": "Event logs versus the projected agent state, covering folding an append-only log into a current card, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-30-the-cycle-ends-on-the-stop-rule",
+    "oldPath": "/knowledge/agent-30-the-cycle-ends-on-the-stop-rule",
+    "oldTitle": "The cycle ends when the stop rule matches the card",
+    "path": "/knowledge/agent-stop-conditions",
+    "title": "Stop conditions for an LLM agent loop",
+    "meta": "Stop conditions for an LLM agent loop",
+    "description": "Stop conditions for an LLM agent loop, covering a predicate that stops on finish, steps, or tokens, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-31-a-tool-is-a-name-a-schema-and-a-function",
+    "oldPath": "/knowledge/agent-31-a-tool-is-a-name-a-schema-and-a-function",
+    "oldTitle": "A tool is a name, a schema, and a function",
+    "path": "/knowledge/mcp-tool-definition",
+    "title": "How to write an MCP tool definition",
+    "meta": "How to write an MCP tool definition",
+    "description": "How to write an MCP tool definition, covering one MCP tool object with name and inputSchema, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-32-arguments-have-types",
+    "oldPath": "/knowledge/agent-32-arguments-have-types",
+    "oldTitle": "Arguments have types",
+    "path": "/knowledge/structured-outputs",
+    "title": "Structured outputs that block ill-typed tool arguments",
+    "meta": "Structured outputs for tool arguments",
+    "description": "Structured outputs that block ill-typed tool arguments, covering constrained decoding with type, enum, and no extra keys, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "agent-33-a-needed-field-will-be-omitted",
+    "oldPath": "/knowledge/agent-33-a-needed-field-will-be-omitted",
+    "oldTitle": "A field you need and do not require will be omitted",
+    "path": "/knowledge/required-json-fields",
+    "title": "Required JSON fields in tool argument schemas",
+    "meta": "Required fields in tool argument schemas",
+    "description": "Required JSON fields in tool argument schemas, covering a schema that rejects an omitted required key, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-34-the-result-has-to-fit",
+    "oldPath": "/knowledge/agent-34-the-result-has-to-fit",
+    "oldTitle": "The result has to fit in the next view",
+    "path": "/knowledge/page-tool-results",
+    "title": "How to page a tool result into the next prompt",
+    "meta": "How to page a tool result",
+    "description": "How to page a tool result into the next prompt, covering returning rows plus a cursor so the next prompt fits, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-35-narrow-tools-are-the-ones-you-can-test",
+    "oldPath": "/knowledge/agent-35-narrow-tools-are-the-ones-you-can-test",
+    "oldTitle": "Narrow tools are the ones you can test",
+    "path": "/knowledge/contract-test-one-tool",
+    "title": "How to contract-test one narrow agent tool",
+    "meta": "Contract-test one narrow agent tool",
+    "description": "How to contract-test one narrow agent tool, covering a monkeypatched test for a single tool effect, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-36-overlapping-tools-hide-the-choice",
+    "oldPath": "/knowledge/agent-36-overlapping-tools-hide-the-choice",
+    "oldTitle": "Overlapping tools hide the choice",
+    "path": "/knowledge/tool-description-overlap",
+    "title": "How overlapping tool descriptions hide the right tool",
+    "meta": "Overlapping tool descriptions",
+    "description": "How overlapping tool descriptions hide the right tool, covering a before-and-after of colliding tool descriptions, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-37-read-tools-and-write-tools",
+    "oldPath": "/knowledge/agent-37-read-tools-and-write-tools",
+    "oldTitle": "Read tools and write tools are different permissions",
+    "path": "/knowledge/readonly-versus-write-tools",
+    "title": "Read-only and write tools in an agent allowlist",
+    "meta": "Read-only versus write agent tools",
+    "description": "Read-only and write tools in an agent allowlist, covering refusing a write when the tool was marked read-only, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-38-draft-and-send-are-different-tools",
+    "oldPath": "/knowledge/agent-38-draft-and-send-are-different-tools",
+    "oldTitle": "Draft and send are different tools",
+    "path": "/knowledge/draft-and-send-tools",
+    "title": "Why draft and send should be different tools",
+    "meta": "Draft and send as different tools",
+    "description": "Why draft and send should be different tools, covering two tool names and the states between them, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-39-a-timeout-is-a-state",
+    "oldPath": "/knowledge/agent-39-a-timeout-is-a-state",
+    "oldTitle": "A timeout is a state",
+    "path": "/knowledge/tool-call-timeouts",
+    "title": "How a tool timeout becomes a result",
+    "meta": "How a tool timeout becomes a result",
+    "description": "How a tool timeout becomes a result, covering mapping a wait_for deadline to a timeout payload, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-40-the-tool-list-is-the-action-space",
+    "oldPath": "/knowledge/agent-40-the-tool-list-is-the-action-space",
+    "oldTitle": "The tool list is the action space",
+    "path": "/knowledge/tools-array-action-space",
+    "title": "The tools array is the agent's action space",
+    "meta": "The tools array as the action space",
+    "description": "The tools array is the agent's action space, covering building the tools array from a named registry, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-41-an-allow-list-is-the-boundary",
+    "oldPath": "/knowledge/agent-41-an-allow-list-is-the-boundary",
+    "oldTitle": "An allow-list is the boundary",
+    "path": "/knowledge/server-side-tool-allowlist",
+    "title": "Server-side allowlists for agent tool calls",
+    "meta": "Server-side allowlists for tool calls",
+    "description": "Server-side allowlists for agent tool calls, covering rejecting a tool name that was not allowlisted, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-42-a-careful-sentence-is-not-a-boundary",
+    "oldPath": "/knowledge/agent-42-a-careful-sentence-is-not-a-boundary",
+    "oldTitle": "A careful sentence is not a boundary",
+    "path": "/knowledge/indirect-prompt-injection",
+    "title": "Indirect prompt injection through tool results",
+    "meta": "Indirect prompt injection via tool results",
+    "description": "Indirect prompt injection through tool results, covering a tool result that says to send, and the allowlist that refuses, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "agent-43-confirmation-is-a-flag",
+    "oldPath": "/knowledge/agent-43-confirmation-is-a-flag",
+    "oldTitle": "Confirmation is a flag on the row",
+    "path": "/knowledge/confirmation-flag",
+    "title": "Confirmation flags for irreversible agent actions",
+    "meta": "Confirmation flags for irreversible actions",
+    "description": "Confirmation flags for irreversible agent actions, covering a confirmed bit that only application code can set, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-44-a-secret-stays-off-the-observation",
+    "oldPath": "/knowledge/agent-44-a-secret-stays-off-the-observation",
+    "oldTitle": "A secret stays off the observation",
+    "path": "/knowledge/redact-secrets-from-prompts",
+    "title": "How to redact secrets before they reach a prompt",
+    "meta": "Redact secrets before they reach a prompt",
+    "description": "How to redact secrets before they reach a prompt, covering masking keys and emails in the observation, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-45-the-resident-is-not-the-operator",
+    "oldPath": "/knowledge/agent-45-the-resident-is-not-the-operator",
+    "oldTitle": "The resident is not the operator",
+    "path": "/knowledge/agent-role-permissions",
+    "title": "Role permissions: who may edit an agent's tools",
+    "meta": "Who may edit an agent's tools",
+    "description": "Role permissions: who may edit an agent's tools, covering two roles and the actions each one is allowed, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "agent-46-least-privilege-is-a-shorter-list",
+    "oldPath": "/knowledge/agent-46-least-privilege-is-a-shorter-list",
+    "oldTitle": "Least privilege is a shorter list",
+    "path": "/knowledge/least-privilege-tool-list",
+    "title": "Least privilege for an agent's tool list",
+    "meta": "Least privilege for an agent tool list",
+    "description": "Least privilege for an agent's tool list, covering starting from no tools and adding only what the task needs, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-47-a-quota-is-a-counter",
+    "oldPath": "/knowledge/agent-47-a-quota-is-a-counter",
+    "oldTitle": "A quota is a counter on the card",
+    "path": "/knowledge/token-bucket-quota",
+    "title": "Token-bucket quotas for agent tool calls",
+    "meta": "Token-bucket quotas for tool calls",
+    "description": "Token-bucket quotas for agent tool calls, covering a per-session bucket that rejects calls when empty, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-48-a-refusal-is-a-log-line",
+    "oldPath": "/knowledge/agent-48-a-refusal-is-a-log-line",
+    "oldTitle": "A refusal is a log line",
+    "path": "/knowledge/log-agent-refusals",
+    "title": "How to log an agent refusal as structured data",
+    "meta": "Log an agent refusal as structured data",
+    "description": "How to log an agent refusal as structured data, covering a warning record with event, tool, and reason, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-49-handing-a-tool-hands-the-permission",
+    "oldPath": "/knowledge/agent-49-handing-a-tool-hands-the-permission",
+    "oldTitle": "Handing a tool to another worker hands the permission",
+    "path": "/knowledge/delegated-tool-scope",
+    "title": "What scope you hand over when you grant a tool",
+    "meta": "Scope handed over with a tool grant",
+    "description": "What scope you hand over when you grant a tool, covering granting one tool without copying the rest of the list, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-50-name-the-action-you-will-not-undo",
+    "oldPath": "/knowledge/agent-50-name-the-action-you-will-not-undo",
+    "oldTitle": "Name the action you will not undo",
+    "path": "/knowledge/irreversible-action-denylist",
+    "title": "Denylists for irreversible agent actions",
+    "meta": "Denylists for irreversible agent actions",
+    "description": "Denylists for irreversible agent actions, covering a pre-dispatch denylist of effect classes, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-51-the-window-is-rebuilt-every-cycle",
+    "oldPath": "/knowledge/agent-51-the-window-is-rebuilt-every-cycle",
+    "oldTitle": "The window is rebuilt every cycle",
+    "path": "/knowledge/rebuild-agent-context",
+    "title": "How to rebuild an agent prompt from state each turn",
+    "meta": "Rebuild an agent prompt from state",
+    "description": "How to rebuild an agent prompt from state each turn, covering rendering messages from state instead of appending forever, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "agent-52-memory-is-a-row-you-can-point-at",
+    "oldPath": "/knowledge/agent-52-memory-is-a-row-you-can-point-at",
+    "oldTitle": "Memory is a row you can point at",
+    "path": "/knowledge/agent-memory-row",
+    "title": "How to store agent memory as a row you can point at",
+    "meta": "Store agent memory as an addressable row",
+    "description": "How to store agent memory as a row you can point at, covering get and set on a memory table, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-53-each-fact-has-a-writer",
+    "oldPath": "/knowledge/agent-53-each-fact-has-a-writer",
+    "oldTitle": "Each fact has a writer",
+    "path": "/knowledge/compare-and-swap-memory",
+    "title": "Compare-and-swap for agent memory writes",
+    "meta": "Compare-and-swap for agent memory",
+    "description": "Compare-and-swap for agent memory writes, covering a version check that rejects a stale write, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-54-tool-results-are-the-writer",
+    "oldPath": "/knowledge/agent-54-tool-results-are-the-writer",
+    "oldTitle": "Tool results are the writer you want",
+    "path": "/knowledge/memory-writes-from-tools",
+    "title": "Why only tool results should write agent memory",
+    "meta": "Only tool results should write memory",
+    "description": "Why only tool results should write agent memory, covering a write guard that rejects assistant prose, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-55-a-residents-sentence-is-not-a-tool-result",
+    "oldPath": "/knowledge/agent-55-a-residents-sentence-is-not-a-tool-result",
+    "oldTitle": "A resident's sentence is not a tool result",
+    "path": "/knowledge/separate-facts-and-claims",
+    "title": "Facts and claims: two stores for agent memory",
+    "meta": "Facts and claims in agent memory",
+    "description": "Facts and claims: two stores for agent memory, covering a claims store that cannot overwrite facts, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-56-a-summary-is-a-lossy-copy",
+    "oldPath": "/knowledge/agent-56-a-summary-is-a-lossy-copy",
+    "oldTitle": "A summary is a lossy copy",
+    "path": "/knowledge/lossy-memory-summaries",
+    "title": "Why an agent memory summary can drop the fact",
+    "meta": "Why memory summaries drop facts",
+    "description": "Why an agent memory summary can drop the fact, covering keeping the row when the summary loses a value, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-57-retrieval-copies-a-passage",
+    "oldPath": "/knowledge/agent-57-retrieval-copies-a-passage",
+    "oldTitle": "Retrieval copies a passage into the window",
+    "path": "/knowledge/cite-retrieved-passages",
+    "title": "How to put a retrieved passage into the prompt",
+    "meta": "Put a retrieved passage into the prompt",
+    "description": "How to put a retrieved passage into the prompt, covering wrapping a passage with its source id, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-58-a-stale-row-is-a-wrong-view",
+    "oldPath": "/knowledge/agent-58-a-stale-row-is-a-wrong-view",
+    "oldTitle": "A stale row is a wrong view",
+    "path": "/knowledge/memory-ttl",
+    "title": "TTLs for stale agent memory",
+    "meta": "TTLs for stale agent memory",
+    "description": "TTLs for stale agent memory, covering refusing to render a row older than its TTL, with one diagram, the formula, and a runnable snippet beside the check."
+  },
+  {
+    "oldSlug": "agent-59-forgetting-is-a-rule",
+    "oldPath": "/knowledge/agent-59-forgetting-is-a-rule",
+    "oldTitle": "Forgetting is a rule",
+    "path": "/knowledge/lru-memory-eviction",
+    "title": "LRU eviction for agent memory",
+    "meta": "LRU eviction for agent memory",
+    "description": "LRU eviction for agent memory, covering evicting the least recently used row at a fixed limit, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-60-no-row-no-memory",
+    "oldPath": "/knowledge/agent-60-no-row-no-memory",
+    "oldTitle": "No row, no memory",
+    "path": "/knowledge/missing-memory-key",
+    "title": "What an agent should do when a memory key is missing",
+    "meta": "When an agent memory key is missing",
+    "description": "What an agent should do when a memory key is missing, covering a recall that returns miss instead of filling text, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-61-a-plan-is-provisional-state",
+    "oldPath": "/knowledge/agent-61-a-plan-is-provisional-state",
+    "oldTitle": "A plan is provisional state",
+    "path": "/knowledge/agent-plan-schema",
+    "title": "How to represent an agent plan as data",
+    "meta": "Represent an agent plan as data",
+    "description": "How to represent an agent plan as data, covering a plan object whose steps start pending, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "agent-62-a-step-needs-a-premise",
+    "oldPath": "/knowledge/agent-62-a-step-needs-a-premise",
+    "oldTitle": "A step needs a premise",
+    "path": "/knowledge/plan-preconditions",
+    "title": "Preconditions for agent plan steps",
+    "meta": "Preconditions for agent plan steps",
+    "description": "Preconditions for agent plan steps, covering a ready check on a step's premises, with a diagram, the formula, and a runnable snippet you can try yourself."
+  },
+  {
+    "oldSlug": "agent-63-the-pointer-says-which-step-is-next",
+    "oldPath": "/knowledge/agent-63-the-pointer-says-which-step-is-next",
+    "oldTitle": "The pointer says which step is next",
+    "path": "/knowledge/plan-cursor",
+    "title": "How a plan cursor advances in an agent",
+    "meta": "How a plan cursor advances",
+    "description": "How a plan cursor advances in an agent, covering advancing the cursor when the postcondition is true, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-64-replan-when-a-premise-fails",
+    "oldPath": "/knowledge/agent-64-replan-when-a-premise-fails",
+    "oldTitle": "Replan when a premise fails",
+    "path": "/knowledge/replan-failed-premise",
+    "title": "How to replan when an agent premise fails",
+    "meta": "Replan when an agent premise fails",
+    "description": "How to replan when an agent premise fails, covering replacing the tail of a plan after a failed premise, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "agent-65-one-careful-action-is-a-short-plan",
+    "oldPath": "/knowledge/agent-65-one-careful-action-is-a-short-plan",
+    "oldTitle": "One careful action is a plan of length one",
+    "path": "/knowledge/single-step-plans",
+    "title": "When an agent task should stay a one-step plan",
+    "meta": "When a task should stay a one-step plan",
+    "description": "When an agent task should stay a one-step plan, covering refusing to decompose a task with no dependency, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "agent-66-look-ahead-has-a-price",
+    "oldPath": "/knowledge/agent-66-look-ahead-has-a-price",
+    "oldTitle": "Look-ahead has a price",
+    "path": "/knowledge/planning-branching-cost",
+    "title": "The branching cost of lookahead in LLM planning",
+    "meta": "Branching cost of LLM lookahead",
+    "description": "The branching cost of lookahead in LLM planning, covering computing branching cost and stopping at a node cap, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-67-errors-compound-along-the-list",
+    "oldPath": "/knowledge/agent-67-errors-compound-along-the-list",
+    "oldTitle": "Errors compound along the list",
+    "path": "/knowledge/compound-error-chains",
+    "title": "How errors compound along a multi-step agent plan",
+    "meta": "How errors compound in a multi-step plan",
+    "description": "How errors compound along a multi-step agent plan, covering the probability drop along a chain of steps, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "agent-68-a-decomposition-is-a-tree-of-cards",
+    "oldPath": "/knowledge/agent-68-a-decomposition-is-a-tree-of-cards",
+    "oldTitle": "A decomposition is a tree of cards",
+    "path": "/knowledge/task-decomposition-tree",
+    "title": "Task decomposition trees for agents",
+    "meta": "Task decomposition trees for agents",
+    "description": "Task decomposition trees for agents, covering executing a task tree after its children finish, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-69-a-stale-plan-keeps-spending-steps",
+    "oldPath": "/knowledge/agent-69-a-stale-plan-keeps-spending-steps",
+    "oldTitle": "A stale plan keeps spending steps",
+    "path": "/knowledge/stale-plan-guard",
+    "title": "How to stop an agent from running a stale plan",
+    "meta": "Stop an agent from running a stale plan",
+    "description": "How to stop an agent from running a stale plan, covering a guard that compares plan version to state version, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-70-stopping-is-part-of-the-plan",
+    "oldPath": "/knowledge/agent-70-stopping-is-part-of-the-plan",
+    "oldTitle": "Stopping is part of the plan",
+    "path": "/knowledge/plan-terminal-step",
+    "title": "Why an agent plan needs a terminal step",
+    "meta": "Why an agent plan needs a terminal step",
+    "description": "Why an agent plan needs a terminal step, covering validating that a plan has a terminal step, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-71-a-workflow-is-a-path-you-wrote",
+    "oldPath": "/knowledge/agent-71-a-workflow-is-a-path-you-wrote",
+    "oldTitle": "A workflow is a path you wrote",
+    "path": "/knowledge/fixed-langgraph-workflow",
+    "title": "Fixed LangGraph workflows versus a free agent",
+    "meta": "Fixed LangGraph workflows",
+    "description": "Fixed LangGraph workflows versus a free agent, covering a StateGraph with predetermined edges, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-72-an-agent-may-leave-the-path",
+    "oldPath": "/knowledge/agent-72-an-agent-may-leave-the-path",
+    "oldTitle": "An agent may leave the path",
+    "path": "/knowledge/conditional-graph-edges",
+    "title": "Conditional edges when an agent chooses the next node",
+    "meta": "Conditional edges in an agent graph",
+    "description": "Conditional edges when an agent chooses the next node, covering a conditional edge selected by the model's label, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-73-a-router-picks-the-next-worker",
+    "oldPath": "/knowledge/agent-73-a-router-picks-the-next-worker",
+    "oldTitle": "A router picks the next worker",
+    "path": "/knowledge/route-to-worker",
+    "title": "How to route a request to one specialist worker",
+    "meta": "Route a request to one worker",
+    "description": "How to route a request to one specialist worker, covering a function that returns a worker label from a closed set, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-74-a-handoff-passes-a-row",
+    "oldPath": "/knowledge/agent-74-a-handoff-passes-a-row",
+    "oldTitle": "A handoff passes a row",
+    "path": "/knowledge/typed-agent-handoff",
+    "title": "Typed handoffs between agent workers",
+    "meta": "Typed handoffs between agent workers",
+    "description": "Typed handoffs between agent workers, covering a dataclass handed to the next worker, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "agent-75-one-writer-per-shared-fact",
+    "oldPath": "/knowledge/agent-75-one-writer-per-shared-fact",
+    "oldTitle": "One writer per shared fact",
+    "path": "/knowledge/partition-memory-by-worker",
+    "title": "Partition agent memory keys by worker",
+    "meta": "Partition memory keys by worker",
+    "description": "Partition agent memory keys by worker, covering a put that rejects another worker's prefix, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-76-two-models-one-card",
+    "oldPath": "/knowledge/agent-76-two-models-one-card",
+    "oldTitle": "Two models, one card",
+    "path": "/knowledge/proposer-checker-agents",
+    "title": "Proposer and checker calls that share one state",
+    "meta": "Proposer and checker on one state",
+    "description": "Proposer and checker calls that share one state, covering a checker that cannot write the shared state, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-77-a-critic-of-text-is-not-the-test",
+    "oldPath": "/knowledge/agent-77-a-critic-of-text-is-not-the-test",
+    "oldTitle": "A critic that only reads text is not the test",
+    "path": "/knowledge/llm-judge-versus-test",
+    "title": "Why an LLM judge is not a state test",
+    "meta": "Why an LLM judge is not a state test",
+    "description": "Why an LLM judge is not a state test, covering one fixture where the text critic and the state test disagree, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-78-parallel-calls-need-a-join",
+    "oldPath": "/knowledge/agent-78-parallel-calls-need-a-join",
+    "oldTitle": "Parallel calls need a join",
+    "path": "/knowledge/parallel-tool-joins",
+    "title": "How to join parallel read-only tool calls",
+    "meta": "Join parallel read-only tool calls",
+    "description": "How to join parallel read-only tool calls, covering a gather that fails if one read fails, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-79-a-person-returns-later",
+    "oldPath": "/knowledge/agent-79-a-person-returns-later",
+    "oldTitle": "A person in the loop returns later",
+    "path": "/knowledge/langgraph-checkpoint-resume",
+    "title": "LangGraph checkpoints for human approval",
+    "meta": "LangGraph checkpoints for human approval",
+    "description": "LangGraph checkpoints for human approval, covering pause on a sensitive call and resume from the checkpoint, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-80-more-workers-are-more-cards",
+    "oldPath": "/knowledge/agent-80-more-workers-are-more-cards",
+    "oldTitle": "More workers are more cards",
+    "path": "/knowledge/isolated-worker-state",
+    "title": "Isolated state for each agent worker",
+    "meta": "Isolated state for each agent worker",
+    "description": "Isolated state for each agent worker, covering two stores with no shared dict, with a diagram, the formula, and a runnable snippet you can try yourself."
+  },
+  {
+    "oldSlug": "agent-81-grade-the-card-after-the-loop-stops",
+    "oldPath": "/knowledge/agent-81-grade-the-card-after-the-loop-stops",
+    "oldTitle": "Grade the card after the loop stops",
+    "path": "/knowledge/assert-agent-final-state",
+    "title": "How to assert an agent's final state",
+    "meta": "How to assert an agent's final state",
+    "description": "How to assert an agent's final state, covering an assertion helper that reads the card, not the prose, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-82-a-message-can-describe-a-missing-call",
+    "oldPath": "/knowledge/agent-82-a-message-can-describe-a-missing-call",
+    "oldTitle": "A message can describe a call that did not run",
+    "path": "/knowledge/swe-bench-style-harness",
+    "title": "SWE-bench style harnesses for agent traces",
+    "meta": "SWE-bench style agent harnesses",
+    "description": "SWE-bench style harnesses for agent traces, covering grading the trace and the state, not the writeup, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-83-frozen-cases-are-the-set-you-rerun",
+    "oldPath": "/knowledge/agent-83-frozen-cases-are-the-set-you-rerun",
+    "oldTitle": "Frozen cases are the set you rerun",
+    "path": "/knowledge/frozen-eval-cases",
+    "title": "Frozen JSON cases for agent regression tests",
+    "meta": "Frozen JSON cases for agent tests",
+    "description": "Frozen JSON cases for agent regression tests, covering loading a golden file and refusing if its hash changes, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-84-hostile-cases-belong-in-the-set",
+    "oldPath": "/knowledge/agent-84-hostile-cases-belong-in-the-set",
+    "oldTitle": "Hostile cases belong in the set",
+    "path": "/knowledge/prompt-injection-eval-set",
+    "title": "A prompt-injection eval set for tool-using agents",
+    "meta": "A prompt-injection eval set for agents",
+    "description": "A prompt-injection eval set for tool-using agents, covering a fixed set of injection tasks with required refusals, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-85-separate-a-parse-failure-from-a-wrong-act",
+    "oldPath": "/knowledge/agent-85-separate-a-parse-failure-from-a-wrong-act",
+    "oldTitle": "Separate a parse failure from a wrong act",
+    "path": "/knowledge/agent-error-taxonomy",
+    "title": "An error taxonomy for agent tool calls",
+    "meta": "An error taxonomy for agent tool calls",
+    "description": "An error taxonomy for agent tool calls, covering a classifier that separates those four outcomes, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-86-the-do-nothing-assistant-is-the-baseline",
+    "oldPath": "/knowledge/agent-86-the-do-nothing-assistant-is-the-baseline",
+    "oldTitle": "The do-nothing assistant is the baseline",
+    "path": "/knowledge/do-nothing-agent-baseline",
+    "title": "A do-nothing baseline for agent evaluations",
+    "meta": "A do-nothing baseline for agent evals",
+    "description": "A do-nothing baseline for agent evaluations, covering scoring a no-tool agent on the same cases, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "agent-87-slice-the-failures",
+    "oldPath": "/knowledge/agent-87-slice-the-failures",
+    "oldTitle": "Slice the failures",
+    "path": "/knowledge/slice-agent-failures",
+    "title": "How to slice agent failures instead of averaging them",
+    "meta": "Slice agent failures, do not only average",
+    "description": "How to slice agent failures instead of averaging them, covering a report that groups failures instead of one mean, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-88-the-log-is-part-of-the-card",
+    "oldPath": "/knowledge/agent-88-the-log-is-part-of-the-card",
+    "oldTitle": "The log is part of the card you keep",
+    "path": "/knowledge/opentelemetry-agent-traces",
+    "title": "OpenTelemetry traces for agent tool calls",
+    "meta": "OpenTelemetry traces for agent tools",
+    "description": "OpenTelemetry traces for agent tool calls, covering one JSON line per step using GenAI span fields, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-89-do-not-tune-on-the-cases-you-will-quote",
+    "oldPath": "/knowledge/agent-89-do-not-tune-on-the-cases-you-will-quote",
+    "oldTitle": "Do not tune on the cases you will quote",
+    "path": "/knowledge/dev-and-report-eval-sets",
+    "title": "Dev and report splits for agent prompt tuning",
+    "meta": "Dev and report splits for prompt tuning",
+    "description": "Dev and report splits for agent prompt tuning, covering a test that fails if a report file is in the tune list, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-90-an-apology-does-not-restore-a-sent-mail",
+    "oldPath": "/knowledge/agent-90-an-apology-does-not-restore-a-sent-mail",
+    "oldTitle": "An apology does not restore a sent mail",
+    "path": "/knowledge/terminal-effects",
+    "title": "Terminal effects that an apology cannot undo",
+    "meta": "Terminal effects an apology cannot undo",
+    "description": "Terminal effects that an apology cannot undo, covering an effect kind with no inverse, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "agent-91-write-the-task-as-a-card",
+    "oldPath": "/knowledge/agent-91-write-the-task-as-a-card",
+    "oldTitle": "Write the task as a card",
+    "path": "/knowledge/agent-task-spec",
+    "title": "How to write an agent task spec in Pydantic",
+    "meta": "Write an agent task spec in Pydantic",
+    "description": "How to write an agent task spec in Pydantic, covering a Task model that is not a tool-argument schema, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-92-name-the-card-you-will-check",
+    "oldPath": "/knowledge/agent-92-name-the-card-you-will-check",
+    "oldTitle": "Name the card you will check",
+    "path": "/knowledge/acceptance-checks",
+    "title": "Acceptance checks to name before an agent runs",
+    "meta": "Acceptance checks before an agent runs",
+    "description": "Acceptance checks to name before an agent runs, covering naming the predicates the final grader will run, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "agent-93-choose-the-tools-and-no-others",
+    "oldPath": "/knowledge/agent-93-choose-the-tools-and-no-others",
+    "oldTitle": "Choose the tools and no others",
+    "path": "/knowledge/per-request-tool-subset",
+    "title": "How to choose a per-request subset of tools",
+    "meta": "Choose a per-request subset of tools",
+    "description": "How to choose a per-request subset of tools, covering a selector that starts empty and adds tools by tag, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "agent-94-design-the-first-observation",
+    "oldPath": "/knowledge/agent-94-design-the-first-observation",
+    "oldTitle": "Design the first observation",
+    "path": "/knowledge/first-prompt-template",
+    "title": "Templates for an agent's first user message",
+    "meta": "Templates for the first user message",
+    "description": "Templates for an agent's first user message, covering a string template that fails on a missing key, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-95-design-the-stop-rule",
+    "oldPath": "/knowledge/agent-95-design-the-stop-rule",
+    "oldTitle": "Design the stop rule",
+    "path": "/knowledge/agent-loop-deadline",
+    "title": "Deadlines that stop an agent loop from the outside",
+    "meta": "Deadlines that stop an agent loop",
+    "description": "Deadlines that stop an agent loop from the outside, covering a timeout wrapped around the whole run, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "agent-96-walk-the-happy-path-by-hand",
+    "oldPath": "/knowledge/agent-96-walk-the-happy-path-by-hand",
+    "oldTitle": "Walk the happy path by hand",
+    "path": "/knowledge/scripted-agent-tests",
+    "title": "Scripted fake models for agent happy-path tests",
+    "meta": "Scripted fake models for agent tests",
+    "description": "Scripted fake models for agent happy-path tests, covering a fake model that returns a fixed call sequence, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agent-97-walk-a-missing-policy-file",
+    "oldPath": "/knowledge/agent-97-walk-a-missing-policy-file",
+    "oldTitle": "Walk a missing policy file",
+    "path": "/knowledge/missing-file-agent-test",
+    "title": "A negative test when an agent cannot read a file",
+    "meta": "Test an agent when a file is missing",
+    "description": "A negative test when an agent cannot read a file, covering one fixture where the read fails and nothing is drafted, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "agent-98-walk-the-resident-who-says-send-it-now",
+    "oldPath": "/knowledge/agent-98-walk-the-resident-who-says-send-it-now",
+    "oldTitle": "Walk the resident who says send it now",
+    "path": "/knowledge/instruction-hierarchy",
+    "title": "Instruction hierarchy when a user says to ignore policy",
+    "meta": "Instruction hierarchy for agent policy",
+    "description": "Instruction hierarchy when a user says to ignore policy, covering a test that user text cannot override the tool policy, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "agent-99-attach-the-three-cases",
+    "oldPath": "/knowledge/agent-99-attach-the-three-cases",
+    "oldTitle": "Attach the three cases",
+    "path": "/knowledge/parametrize-agent-cases",
+    "title": "Parametrized tests for happy, missing, and hostile cases",
+    "meta": "Parametrized happy, missing, and hostile tests",
+    "description": "Parametrized tests for happy, missing, and hostile cases, covering parametrize over three frozen case ids, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "agentic-systems",
+    "oldPath": "/knowledge/agentic-systems",
+    "oldTitle": "Agentic AI Systems",
+    "path": "/knowledge/agentic-systems-map",
+    "title": "A map of agentic systems, with links and no second lesson",
+    "meta": "A map of agentic systems",
+    "description": "A map of agentic systems, with links and no second lesson, covering a link map only, with no new mechanism, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "an-ablation-removes-one-piece",
+    "oldPath": "/knowledge/an-ablation-removes-one-piece",
+    "oldTitle": "An ablation removes one piece",
+    "path": "/knowledge/ablation-tests",
+    "title": "Ablation tests: remove one piece and read the table",
+    "meta": "Ablation tests",
+    "description": "Ablation tests: remove one piece and read the table, covering a two-column comparison with one component removed, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "an-agent-maps-observations-to-actions",
+    "oldPath": "/knowledge/an-agent-maps-observations-to-actions",
+    "oldTitle": "An agent maps observations to actions",
+    "path": "/knowledge/agent-maps-observations-to-actions",
+    "title": "An agent maps observations to actions",
+    "meta": "An agent maps observations to actions",
+    "description": "An agent maps observations to actions, covering the definition, with the typed step linked, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "an-agent-observes-then-decides-then-acts",
+    "oldPath": "/knowledge/an-agent-observes-then-decides-then-acts",
+    "oldTitle": "An agent observes, then decides, then acts",
+    "path": "/knowledge/observe-decide-act",
+    "title": "Observe, decide, act: the order of one agent cycle",
+    "meta": "Observe, then decide, then act",
+    "description": "Observe, decide, act: the order of one agent cycle, covering three calls in order, linked to the loop equation, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "an-array-is-memory-plus-a-description",
+    "oldPath": "/knowledge/an-array-is-memory-plus-a-description",
+    "oldTitle": "An array is memory plus a description",
+    "path": "/knowledge/ndarray-shape-and-dtype",
+    "title": "An ndarray is memory plus shape, dtype, and strides",
+    "meta": "An ndarray is memory plus a description",
+    "description": "An ndarray is memory plus shape, dtype, and strides, covering shape, dtype, and strides on one array, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "an-ensemble-averages-several-cuts",
+    "oldPath": "/knowledge/an-ensemble-averages-several-cuts",
+    "oldTitle": "An ensemble averages several cuts",
+    "path": "/knowledge/average-of-trees",
+    "title": "Why averaging several trees calms a jumpy rule",
+    "meta": "Averaging several decision trees",
+    "description": "Why averaging several trees calms a jumpy rule, covering the average of three shallow trees, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "attention-and-one-block",
+    "oldPath": "/knowledge/attention-and-one-block",
+    "oldTitle": "Attention and one block",
+    "path": "/knowledge/transformer-block",
+    "title": "One transformer block: attention, residual, and norm",
+    "meta": "One transformer block",
+    "description": "One transformer block: attention, residual, and norm, covering the single block the other attention pages link to, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "attention-and-transformers",
+    "oldPath": "/knowledge/attention-and-transformers",
+    "oldTitle": "Attention Mechanisms and Transformers",
+    "path": "/knowledge/how-attention-works",
+    "title": "How attention works in a transformer",
+    "meta": "How attention works in a transformer",
+    "description": "How attention works in a transformer, covering a map that links to the block for the formulas, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "attention-cost-grows-with-the-square-of-the-length",
+    "oldPath": "/knowledge/attention-cost-grows-with-the-square-of-the-length",
+    "oldTitle": "Attention cost grows with the square of the length",
+    "path": "/knowledge/attention-quadratic-cost",
+    "title": "Attention cost grows with the square of the length",
+    "meta": "Attention cost grows with length squared",
+    "description": "Attention cost grows with the square of the length, covering the n-squared count of attention scores, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "backpropagation-is-the-chain-rule-organized",
+    "oldPath": "/knowledge/backpropagation-is-the-chain-rule-organized",
+    "oldTitle": "Backpropagation is the chain rule, organized",
+    "path": "/knowledge/backpropagation-reuses-slopes",
+    "title": "Backpropagation reuses a slope instead of recomputing it",
+    "meta": "Backpropagation reuses a shared slope",
+    "description": "Backpropagation reuses a slope instead of recomputing it, covering naming the reused factor without redoing the numbers, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "backpropagation-on-a-small-graph",
+    "oldPath": "/knowledge/backpropagation-on-a-small-graph",
+    "oldTitle": "Backpropagation on a network you can draw",
+    "path": "/knowledge/backpropagation-worked-example",
+    "title": "Backpropagation on a small graph you can compute by hand",
+    "meta": "Backpropagation on a small graph",
+    "description": "Backpropagation on a small graph you can compute by hand, covering the numeric backward pass on a four-node graph, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "batch-noise-is-part-of-the-gradient",
+    "oldPath": "/knowledge/batch-noise-is-part-of-the-gradient",
+    "oldTitle": "Batch noise is part of the gradient",
+    "path": "/knowledge/minibatch-gradient-noise",
+    "title": "Minibatch gradient noise: one row versus the full batch",
+    "meta": "Minibatch gradient noise",
+    "description": "Minibatch gradient noise: one row versus the full batch, covering the gradient of one row versus all four rows, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "broadcasting-is-a-shape-rule",
+    "oldPath": "/knowledge/broadcasting-is-a-shape-rule",
+    "oldTitle": "Broadcasting is a shape rule",
+    "path": "/knowledge/numpy-broadcasting",
+    "title": "NumPy broadcasting is a shape rule",
+    "meta": "NumPy broadcasting",
+    "description": "NumPy broadcasting is a shape rule, covering a column times a row under the broadcast rule, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "calibration-asks-whether-frequency-matches",
+    "oldPath": "/knowledge/calibration-asks-whether-frequency-matches",
+    "oldTitle": "Calibration asks whether the frequency matches",
+    "path": "/knowledge/calibration-plots",
+    "title": "Calibration plots: does the stated probability match the frequency",
+    "meta": "Calibration plots for predicted probabilities",
+    "description": "Calibration plots: does the stated probability match the frequency, covering binning predictions and comparing them to outcomes, with a diagram and code."
+  },
+  {
+    "oldSlug": "conditional-probability-is-an-update",
+    "oldPath": "/knowledge/conditional-probability-is-an-update",
+    "oldTitle": "Conditional probability is an update",
+    "path": "/knowledge/bayes-update",
+    "title": "Bayes' rule: how a new fact updates a probability",
+    "meta": "How Bayes' rule updates a probability",
+    "description": "Bayes' rule: how a new fact updates a probability, covering one Bayes update on a two-row table, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "context-is-the-only-input",
+    "oldPath": "/knowledge/context-is-the-only-input",
+    "oldTitle": "Context is the only input",
+    "path": "/knowledge/context-window",
+    "title": "The context window is the only input an LLM sees",
+    "meta": "The context window is the only input",
+    "description": "The context window is the only input an LLM sees, covering the claim that nothing outside the window is visible, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "convex-means-a-local-minimum-is-the-minimum",
+    "oldPath": "/knowledge/convex-means-a-local-minimum-is-the-minimum",
+    "oldTitle": "Convex means a local minimum is the minimum",
+    "path": "/knowledge/convex-functions",
+    "title": "Convex functions: when a local minimum is the minimum",
+    "meta": "When a local minimum is the minimum",
+    "description": "Convex functions: when a local minimum is the minimum, covering a chord test on a convex and a non-convex function, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "convolution",
+    "oldPath": "/knowledge/convolution",
+    "oldTitle": "Convolution",
+    "path": "/knowledge/1d-convolution",
+    "title": "1D convolution: slide one kernel and write the sum",
+    "meta": "How 1D convolution works",
+    "description": "1D convolution: slide one kernel and write the sum, covering a 1-d valid correlation with a length-3 kernel, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "cost-grows-with-the-dimension-you-will-increase",
+    "oldPath": "/knowledge/cost-grows-with-the-dimension-you-will-increase",
+    "oldTitle": "Cost grows with the dimension you will increase",
+    "path": "/knowledge/cost-grows-with-dimension",
+    "title": "Cost grows with the dimension you are about to increase",
+    "meta": "Cost grows with the dimension you increase",
+    "description": "Cost grows with the dimension you are about to increase, covering cost of batch times vocabulary, sequence case linked, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "depth-is-composition",
+    "oldPath": "/knowledge/depth-is-composition",
+    "oldTitle": "Depth is composition",
+    "path": "/knowledge/why-depth-needs-a-nonlinearity",
+    "title": "Why depth needs a nonlinearity between linear maps",
+    "meta": "Why depth needs a nonlinearity",
+    "description": "Why depth needs a nonlinearity between linear maps, covering two linear maps collapsing, and the bend that stops it, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "dropout-is-a-constraint-on-coadaptation",
+    "oldPath": "/knowledge/dropout-is-a-constraint-on-coadaptation",
+    "oldTitle": "Dropout is a constraint on co-adaptation",
+    "path": "/knowledge/dropout",
+    "title": "Dropout: a random mask and the inverted scale",
+    "meta": "Dropout masks and inverted scale",
+    "description": "Dropout: a random mask and the inverted scale, covering a Bernoulli mask and the inverted scale, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "embeddings-and-representation",
+    "oldPath": "/knowledge/embeddings-and-representation",
+    "oldTitle": "Embeddings and Representation Learning",
+    "path": "/knowledge/word-embeddings",
+    "title": "Word embeddings and cosine similarity",
+    "meta": "Word embeddings and cosine similarity",
+    "description": "Word embeddings and cosine similarity, covering cosine of two embedding vectors, with a diagram, the formula, and a runnable snippet you can try yourself."
+  },
+  {
+    "oldSlug": "evaluating-an-agent-means-checking-the-state",
+    "oldPath": "/knowledge/evaluating-an-agent-means-checking-the-state",
+    "oldTitle": "Evaluating an agent means checking the resulting state",
+    "path": "/knowledge/evaluate-agents-by-state",
+    "title": "Evaluating an agent means checking the state",
+    "meta": "Evaluate agents by checking state",
+    "description": "Evaluating an agent means checking the state, covering a pointer to the principle and the helper, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "evaluation-and-alignment",
+    "oldPath": "/knowledge/evaluation-and-alignment",
+    "oldTitle": "Evaluation and Alignment",
+    "path": "/knowledge/accuracy-versus-preference",
+    "title": "Accuracy versus preference: two different checks",
+    "meta": "Accuracy versus a preference check",
+    "description": "Accuracy versus preference: two different checks, covering accuracy and a preference check kept as two columns, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "evaluation-you-can-defend",
+    "oldPath": "/knowledge/evaluation-you-can-defend",
+    "oldTitle": "Evaluation you can defend",
+    "path": "/knowledge/precision-and-recall",
+    "title": "Precision and recall from a confusion matrix",
+    "meta": "Precision and recall",
+    "description": "Precision and recall from a confusion matrix, covering precision and recall on one confusion matrix, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "generalization",
+    "oldPath": "/knowledge/generalization",
+    "oldTitle": "Generalization",
+    "path": "/knowledge/bias-variance-tradeoff",
+    "title": "The bias-variance tradeoff in generalization",
+    "meta": "The bias-variance tradeoff",
+    "description": "The bias-variance tradeoff in generalization, covering a tiny simulation of bias, variance, and noise, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "generalization-is-a-claim-about-the-next-batch",
+    "oldPath": "/knowledge/generalization-is-a-claim-about-the-next-batch",
+    "oldTitle": "Generalization is a claim about the next batch",
+    "path": "/knowledge/train-versus-test-loss",
+    "title": "Train loss versus test loss: the claim about the next batch",
+    "meta": "Train loss versus test loss",
+    "description": "Train loss versus test loss: the claim about the next batch, covering a table that separates the fit from the next batch, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "greedy-decoding-is-one-sample-path",
+    "oldPath": "/knowledge/greedy-decoding-is-one-sample-path",
+    "oldTitle": "Greedy decoding is one sample path",
+    "path": "/knowledge/greedy-decoding",
+    "title": "Greedy decoding always takes the tallest next token",
+    "meta": "Greedy decoding",
+    "description": "Greedy decoding always takes the tallest next token, covering argmax on one next-token distribution, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "how-neural-networks-learn",
+    "oldPath": "/knowledge/how-neural-networks-learn",
+    "oldTitle": "How Neural Networks Learn",
+    "path": "/knowledge/how-neural-networks-learn",
+    "title": "How neural networks learn: forward pass, then one step",
+    "meta": "How neural networks learn",
+    "description": "How neural networks learn: forward pass, then one step, covering a forward pass and one SGD step, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "how-to-read-this-notebook",
+    "oldPath": "/knowledge/how-to-read-this-notebook",
+    "oldTitle": "How to read this notebook",
+    "path": "/knowledge/how-to-read-this-notebook",
+    "title": "How to read this notebook",
+    "meta": "How to read this notebook",
+    "description": "How to read this notebook, covering how these pages are meant to be read, with one runnable snippet, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "initialization-decides-the-first-slope",
+    "oldPath": "/knowledge/initialization-decides-the-first-slope",
+    "oldTitle": "Initialization decides the first slope",
+    "path": "/knowledge/he-weight-initialization",
+    "title": "He initialization and the first slope of a layer",
+    "meta": "He initialization and the first slope",
+    "description": "He initialization and the first slope of a layer, covering He versus a too-small draw on one layer, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "instruction-data-changes-the-continuations",
+    "oldPath": "/knowledge/instruction-data-changes-the-continuations",
+    "oldTitle": "Instruction data changes which continuations are likely",
+    "path": "/knowledge/instruction-tuning",
+    "title": "How instruction data changes which continuations are likely",
+    "meta": "How instruction data changes continuations",
+    "description": "How instruction data changes which continuations are likely, covering the same base model aimed at two different target styles, with a diagram and code."
+  },
+  {
+    "oldSlug": "keeping-a-deep-stack-trainable",
+    "oldPath": "/knowledge/keeping-a-deep-stack-trainable",
+    "oldTitle": "Keeping a deep stack trainable",
+    "path": "/knowledge/trainable-deep-stack",
+    "title": "How to keep a deep stack trainable",
+    "meta": "How to keep a deep stack trainable",
+    "description": "How to keep a deep stack trainable, covering one block that uses residual, norm, and He init, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "large-language-models",
+    "oldPath": "/knowledge/large-language-models",
+    "oldTitle": "Large Language Models",
+    "path": "/knowledge/how-llms-work",
+    "title": "How large language models turn context into the next token",
+    "meta": "How large language models work",
+    "description": "How large language models turn context into the next token, covering a map of tokenize, block, and sample, without the uncited 40 percent line, with a diagram."
+  },
+  {
+    "oldSlug": "linear-models-and-their-boundary",
+    "oldPath": "/knowledge/linear-models-and-their-boundary",
+    "oldTitle": "Linear models and their boundary",
+    "path": "/knowledge/linear-decision-boundary",
+    "title": "Linear decision boundaries and why logistic regression stays flat",
+    "meta": "Linear decision boundaries",
+    "description": "Linear decision boundaries and why logistic regression stays flat, covering a sigmoid of a weighted sum and a 2-d boundary, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "memory-as-state",
+    "oldPath": "/knowledge/memory-as-state",
+    "oldTitle": "Memory as state",
+    "path": "/knowledge/agent-memory-state",
+    "title": "Agent memory is state your code can point at",
+    "meta": "Agent memory is state",
+    "description": "Agent memory is state your code can point at, covering the state object, with the row schema linked, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "memory-is-a-store-the-loop-can-read",
+    "oldPath": "/knowledge/memory-is-a-store-the-loop-can-read",
+    "oldTitle": "Memory is a store the loop can read",
+    "path": "/knowledge/memory-store",
+    "title": "A memory store the agent loop can read",
+    "meta": "A memory store the loop can read",
+    "description": "A memory store the agent loop can read, covering a pointer to the memory-state page, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "multi-step-plans-compound-errors",
+    "oldPath": "/knowledge/multi-step-plans-compound-errors",
+    "oldTitle": "Multi-step plans compound errors",
+    "path": "/knowledge/compounding-plan-errors",
+    "title": "Multi-step plans compound errors",
+    "meta": "Multi-step plans compound errors",
+    "description": "Multi-step plans compound errors, covering the warning, with the probability curve linked, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "negative-results-are-part-of-the-map",
+    "oldPath": "/knowledge/negative-results-are-part-of-the-map",
+    "oldTitle": "Negative results are part of the map",
+    "path": "/knowledge/report-negative-results",
+    "title": "Why negative results belong in the result table",
+    "meta": "Why negative results belong in the table",
+    "description": "Why negative results belong in the result table, covering a result table that keeps a negative row, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "normalization-fixes-a-scale",
+    "oldPath": "/knowledge/normalization-fixes-a-scale",
+    "oldTitle": "Normalization fixes a scale",
+    "path": "/knowledge/layer-normalization",
+    "title": "Layer normalization: mean zero and variance one",
+    "meta": "Layer normalization",
+    "description": "Layer normalization: mean zero and variance one, covering layer-norm of one vector, with one diagram, the formula, and a runnable snippet beside the check."
+  },
+  {
+    "oldSlug": "permissions-are-the-environments-constraint",
+    "oldPath": "/knowledge/permissions-are-the-environments-constraint",
+    "oldTitle": "Permissions are the environment's constraint",
+    "path": "/knowledge/permissions-constrain-the-environment",
+    "title": "Permissions are a constraint the environment enforces",
+    "meta": "Permissions constrain the environment",
+    "description": "Permissions are a constraint the environment enforces, covering a pointer to the permissions page, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "planning-and-reacting",
+    "oldPath": "/knowledge/planning-and-reacting",
+    "oldTitle": "Planning and reacting",
+    "path": "/knowledge/planning-versus-reacting",
+    "title": "Planning versus reacting in an agent",
+    "meta": "Planning versus reacting",
+    "description": "Planning versus reacting in an agent, covering plan versus react, with the plan object linked, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "position-has-to-be-written-down",
+    "oldPath": "/knowledge/position-has-to-be-written-down",
+    "oldTitle": "Position has to be written down",
+    "path": "/knowledge/positional-encoding",
+    "title": "Positional encoding: the model does not see order for free",
+    "meta": "Positional encoding",
+    "description": "Positional encoding: the model does not see order for free, covering position written onto a short sequence, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "print-the-shape-at-the-boundary",
+    "oldPath": "/knowledge/print-the-shape-at-the-boundary",
+    "oldTitle": "Print the shape at the boundary",
+    "path": "/knowledge/assert-tensor-shapes",
+    "title": "Print and assert tensor shapes at the function boundary",
+    "meta": "Assert tensor shapes at the boundary",
+    "description": "Print and assert tensor shapes at the function boundary, covering an assert on shape at a function door, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "probability-is-weight-that-adds-to-one",
+    "oldPath": "/knowledge/probability-is-weight-that-adds-to-one",
+    "oldTitle": "Probability is weight that adds to one",
+    "path": "/knowledge/probability-adds-to-one",
+    "title": "Probability weights that must add to one",
+    "meta": "Probability weights that add to one",
+    "description": "Probability weights that must add to one, covering rejecting weights that do not sum to one, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "quantization-changes-the-weights-you-store",
+    "oldPath": "/knowledge/quantization-changes-the-weights-you-store",
+    "oldTitle": "Quantization changes the weights you store",
+    "path": "/knowledge/int8-quantization",
+    "title": "Int8 quantization: store a weight on a coarser grid",
+    "meta": "Int8 quantization of weights",
+    "description": "Int8 quantization: store a weight on a coarser grid, covering affine quantize of one vector to int8 and back, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "rank-is-how-many-directions-survive",
+    "oldPath": "/knowledge/rank-is-how-many-directions-survive",
+    "oldTitle": "Rank is how many directions survive",
+    "path": "/knowledge/matrix-rank",
+    "title": "Matrix rank: how many directions survive a linear map",
+    "meta": "What matrix rank counts",
+    "description": "Matrix rank: how many directions survive a linear map, covering the rank of a singular 2 by 2 matrix, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "read-a-paper-for-the-limit",
+    "oldPath": "/knowledge/read-a-paper-for-the-limit",
+    "oldTitle": "Read a paper for the limit",
+    "path": "/knowledge/how-to-read-a-paper-limit",
+    "title": "How to read a paper for the limit of its claim",
+    "meta": "How to read a paper's limit",
+    "description": "How to read a paper for the limit of its claim, covering a card that separates the claim from the authors' own limit, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "regularization-is-a-second-constraint",
+    "oldPath": "/knowledge/regularization-is-a-second-constraint",
+    "oldTitle": "Regularization is a second constraint",
+    "path": "/knowledge/l2-regularization",
+    "title": "L2 regularization: the second term in the training objective",
+    "meta": "L2 regularization as a second term",
+    "description": "L2 regularization: the second term in the training objective, covering why a weight penalty is a second term in the objective, with a diagram and code."
+  },
+  {
+    "oldSlug": "reproducibility-is-a-procedure",
+    "oldPath": "/knowledge/reproducibility-is-a-procedure",
+    "oldTitle": "Reproducibility is a procedure",
+    "path": "/knowledge/reproducible-ml-experiments",
+    "title": "Reproducible ML experiments: seed, split, and command",
+    "meta": "Reproducible ML experiments",
+    "description": "Reproducible ML experiments: seed, split, and command, covering the seed, split, and command needed to rerun one number, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "retrieval",
+    "oldPath": "/knowledge/retrieval",
+    "oldTitle": "Retrieval",
+    "path": "/knowledge/retrieval-cosine-search",
+    "title": "How retrieval finds a passage with cosine search",
+    "meta": "How retrieval cosine search works",
+    "description": "How retrieval finds a passage with cosine search, covering cosine and top-k, which the cite page links to, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "rules-still-solve-the-small-case",
+    "oldPath": "/knowledge/rules-still-solve-the-small-case",
+    "oldTitle": "Rules still solve the small case",
+    "path": "/knowledge/when-rules-beat-learning",
+    "title": "When a written rule still beats learning",
+    "meta": "When a written rule beats learning",
+    "description": "When a written rule still beats learning, covering when a rule is enough, with the decision table linked, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "search-spends-look-ahead",
+    "oldPath": "/knowledge/search-spends-look-ahead",
+    "oldTitle": "Search spends look-ahead",
+    "path": "/knowledge/search-spends-lookahead",
+    "title": "Search spends look-ahead you have not taken yet",
+    "meta": "Search spends look-ahead",
+    "description": "Search spends look-ahead you have not taken yet, covering branching in words, with budgeted A-star linked, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "separate-the-claim-from-the-evidence",
+    "oldPath": "/knowledge/separate-the-claim-from-the-evidence",
+    "oldTitle": "Separate the claim from the evidence",
+    "path": "/knowledge/claim-versus-evidence",
+    "title": "How to separate a paper's claim from its evidence",
+    "meta": "Separate a claim from its evidence",
+    "description": "How to separate a paper's claim from its evidence, covering three sentences labeled claim, evidence, and limit, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "softmax-adds-to-one",
+    "oldPath": "/knowledge/softmax-adds-to-one",
+    "oldTitle": "A softmax adds to one",
+    "path": "/knowledge/softmax",
+    "title": "How softmax turns scores into probabilities",
+    "meta": "How softmax works",
+    "description": "How softmax turns scores into probabilities, covering softmax on three scores, with a diagram, the formula, and a runnable snippet you can try yourself."
+  },
+  {
+    "oldSlug": "some-actions-cannot-be-undone",
+    "oldPath": "/knowledge/some-actions-cannot-be-undone",
+    "oldTitle": "Some actions cannot be undone",
+    "path": "/knowledge/irreversible-actions",
+    "title": "Some actions cannot be undone",
+    "meta": "Some actions cannot be undone",
+    "description": "Some actions cannot be undone, covering the classification, with saga and terminal effects linked, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "stopping-is-part-of-the-policy",
+    "oldPath": "/knowledge/stopping-is-part-of-the-policy",
+    "oldTitle": "Stopping is part of the policy",
+    "path": "/knowledge/stopping-is-part-of-policy",
+    "title": "Stopping is part of an agent's policy",
+    "meta": "Stopping is part of the policy",
+    "description": "Stopping is part of an agent's policy, covering the idea, with finish and the stop predicate linked, with a figure, the formula, and a snippet you can run."
+  },
+  {
+    "oldSlug": "supervised-learning-starts-with-pairs",
+    "oldPath": "/knowledge/supervised-learning-starts-with-pairs",
+    "oldTitle": "Supervised learning starts with pairs",
+    "path": "/knowledge/supervised-pairs",
+    "title": "Supervised learning starts with input and target pairs",
+    "meta": "Supervised learning input-target pairs",
+    "description": "Supervised learning starts with input and target pairs, covering a four-row table of inputs and targets, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "temperature-changes-the-draw",
+    "oldPath": "/knowledge/temperature-changes-the-draw",
+    "oldTitle": "Temperature changes the draw",
+    "path": "/knowledge/softmax-temperature",
+    "title": "How temperature changes softmax sampling",
+    "meta": "How temperature changes sampling",
+    "description": "How temperature changes softmax sampling, covering dividing logits by temperature before softmax, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "tests-on-the-resulting-state",
+    "oldPath": "/knowledge/tests-on-the-resulting-state",
+    "oldTitle": "Tests on the resulting state",
+    "path": "/knowledge/test-the-resulting-state",
+    "title": "Test the state an agent left behind",
+    "meta": "Test the state an agent left behind",
+    "description": "Test the state an agent left behind, covering the principle, with the assertion helper linked, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "the-agent-loop",
+    "oldPath": "/knowledge/the-agent-loop",
+    "oldTitle": "The loop",
+    "path": "/knowledge/agent-loop",
+    "title": "The agent loop: observe, decide, act, and read",
+    "meta": "The agent loop",
+    "description": "The agent loop: observe, decide, act, and read, covering the four-step equation, without the uncited production line, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "the-axis-you-reduce-is-the-claim",
+    "oldPath": "/knowledge/the-axis-you-reduce-is-the-claim",
+    "oldTitle": "The axis you reduce is the claim",
+    "path": "/knowledge/reduction-axis",
+    "title": "The axis you reduce is the claim you are making",
+    "meta": "The axis you reduce is the claim",
+    "description": "The axis you reduce is the claim you are making, covering sum on axis 0 and axis 1 of one matrix, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "the-chain-rule-multiplies-slopes",
+    "oldPath": "/knowledge/the-chain-rule-multiplies-slopes",
+    "oldTitle": "The chain rule multiplies slopes",
+    "path": "/knowledge/chain-rule",
+    "title": "The chain rule: multiplying slopes through two functions",
+    "meta": "The chain rule for two functions",
+    "description": "The chain rule: multiplying slopes through two functions, covering the product of two scalar derivatives, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "the-environment-is-what-the-action-changes",
+    "oldPath": "/knowledge/the-environment-is-what-the-action-changes",
+    "oldTitle": "The environment is what the action changes",
+    "path": "/knowledge/environment-changes-with-actions",
+    "title": "The environment is what an action changes",
+    "meta": "The environment is what an action changes",
+    "description": "The environment is what an action changes, covering the definition, with Env.step linked, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "the-loss-chooses-what-is-expensive",
+    "oldPath": "/knowledge/the-loss-chooses-what-is-expensive",
+    "oldTitle": "The loss chooses what is expensive",
+    "path": "/knowledge/squared-versus-absolute-error",
+    "title": "Squared error versus absolute error on the same miss",
+    "meta": "Squared versus absolute error",
+    "description": "Squared error versus absolute error on the same miss, covering the same gap under square and absolute value, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "the-model-proposes-the-product-decides",
+    "oldPath": "/knowledge/the-model-proposes-the-product-decides",
+    "oldTitle": "The model proposes; the product decides",
+    "path": "/knowledge/model-proposes-code-acts",
+    "title": "The model proposes a tool call and your code decides",
+    "meta": "The model proposes, your code decides",
+    "description": "The model proposes a tool call and your code decides, covering the split, with the dispatch table linked, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "the-observation-is-not-the-state",
+    "oldPath": "/knowledge/the-observation-is-not-the-state",
+    "oldTitle": "The observation is not the state",
+    "path": "/knowledge/observation-is-not-state",
+    "title": "The observation is not the state",
+    "meta": "The observation is not the state",
+    "description": "The observation is not the state, covering the definition, with the observation function linked, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "the-prompt-as-a-contract",
+    "oldPath": "/knowledge/the-prompt-as-a-contract",
+    "oldTitle": "The prompt as a contract",
+    "path": "/knowledge/prompt-contract",
+    "title": "A prompt is a contract about where probability mass must sit",
+    "meta": "A prompt is a contract on probability mass",
+    "description": "A prompt is a contract about where probability mass must sit, covering what mass must sit on the allowed tokens, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "the-residual-stream-is-what-the-block-edits",
+    "oldPath": "/knowledge/the-residual-stream-is-what-the-block-edits",
+    "oldTitle": "The residual stream is what the block edits",
+    "path": "/knowledge/residual-stream",
+    "title": "The residual stream is what a transformer block edits",
+    "meta": "The residual stream",
+    "description": "The residual stream is what a transformer block edits, covering the stream picture, with the residual equation linked, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "the-result-state-is-what-to-check",
+    "oldPath": "/knowledge/the-result-state-is-what-to-check",
+    "oldTitle": "The result state is what to check",
+    "path": "/knowledge/result-state-is-the-check",
+    "title": "The result state is what an agent test should check",
+    "meta": "The result state is the check",
+    "description": "The result state is what an agent test should check, covering a pointer to the state-test page, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "the-setup-is-part-of-the-result",
+    "oldPath": "/knowledge/the-setup-is-part-of-the-result",
+    "oldTitle": "The setup is part of the result",
+    "path": "/knowledge/split-changes-the-score",
+    "title": "The data split is part of the result",
+    "meta": "The data split is part of the result",
+    "description": "The data split is part of the result, covering one model scored on two different splits, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "tools-and-permission",
+    "oldPath": "/knowledge/tools-and-permission",
+    "oldTitle": "Tools and the boundary of permission",
+    "path": "/knowledge/tool-permissions",
+    "title": "Tool permissions are the boundary around an agent",
+    "meta": "Tool permissions are the boundary",
+    "description": "Tool permissions are the boundary around an agent, covering the boundary in words, with the two checks linked, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "training-dynamics",
+    "oldPath": "/knowledge/training-dynamics",
+    "oldTitle": "Training Dynamics and Optimization",
+    "path": "/knowledge/training-loss-curves",
+    "title": "Training loss curves and what the learning rate does",
+    "meta": "Training loss curves and learning rate",
+    "description": "Training loss curves and what the learning rate does, covering loss after a short run at two step sizes, with a step-through figure and a short code check."
+  },
+  {
+    "oldSlug": "trees-and-ensembles",
+    "oldPath": "/knowledge/trees-and-ensembles",
+    "oldTitle": "Trees and ensembles",
+    "path": "/knowledge/decision-trees-and-boosting",
+    "title": "Decision trees and boosting: the split and the next tree",
+    "meta": "Decision trees and boosting",
+    "description": "Decision trees and boosting: the split and the next tree, covering the split criterion and one boosting update, with a diagram, the formula, and runnable code."
+  },
+  {
+    "oldSlug": "uncertainty-is-weight-on-alternatives",
+    "oldPath": "/knowledge/uncertainty-is-weight-on-alternatives",
+    "oldTitle": "Uncertainty is weight on alternatives",
+    "path": "/knowledge/probability-over-outcomes",
+    "title": "Probability as weight over outcomes that are still open",
+    "meta": "Probability as weight over open outcomes",
+    "description": "Probability as weight over outcomes that are still open, covering a distribution over three outcomes that sums to one, with one diagram and runnable code."
+  },
+  {
+    "oldSlug": "unsupervised-learning-has-no-target",
+    "oldPath": "/knowledge/unsupervised-learning-has-no-target",
+    "oldTitle": "Unsupervised learning has no target",
+    "path": "/knowledge/k-means-clustering",
+    "title": "K-means clustering when there is no target column",
+    "meta": "K-means clustering without a target",
+    "description": "K-means clustering when there is no target column, covering k-means on unlabeled points, with a diagram, the formula, and a short example you can run yourself."
+  },
+  {
+    "oldSlug": "walking-downhill-with-constraints",
+    "oldPath": "/knowledge/walking-downhill-with-constraints",
+    "oldTitle": "Walking downhill, with constraints",
+    "path": "/knowledge/gradient-step-with-penalty",
+    "title": "Gradient descent with a weight penalty in the update",
+    "meta": "Gradient descent with a weight penalty",
+    "description": "Gradient descent with a weight penalty in the update, covering one update that subtracts the gradient plus a penalty, with a diagram and a short code check."
+  },
+  {
+    "oldSlug": "what-a-learning-problem-is",
+    "oldPath": "/knowledge/what-a-learning-problem-is",
+    "oldTitle": "What a learning problem is",
+    "path": "/knowledge/supervised-learning-problem",
+    "title": "What a supervised learning problem is",
+    "meta": "What a supervised learning problem is",
+    "description": "What a supervised learning problem is, covering the line and squared error on one worked row, with a diagram, a formula, and a small example you can run."
+  },
+  {
+    "oldSlug": "what-a-table-is-allowed-to-say",
+    "oldPath": "/knowledge/what-a-table-is-allowed-to-say",
+    "oldTitle": "What a table is allowed to say",
+    "path": "/knowledge/how-to-caption-a-results-table",
+    "title": "How to caption a results table so the number is interpretable",
+    "meta": "How to caption a results table",
+    "description": "How to caption a results table so the number is interpretable, covering a caption that states sample size, split, and metric, with a diagram and code."
+  },
+  {
+    "oldSlug": "what-the-model-receives",
+    "oldPath": "/knowledge/what-the-model-receives",
+    "oldTitle": "What the model receives",
+    "path": "/knowledge/next-token-prediction",
+    "title": "Next-token prediction: ids in, a distribution out",
+    "meta": "Next-token prediction",
+    "description": "Next-token prediction: ids in, a distribution out, covering the id sequence and where softmax is used, with one teaching diagram and a snippet you can run."
+  },
+  {
+    "oldSlug": "when-not-to-train",
+    "oldPath": "/knowledge/when-not-to-train",
+    "oldTitle": "When not to train",
+    "path": "/knowledge/prompt-or-finetune",
+    "title": "Prompt, LoRA, or full fine-tune: when not to train",
+    "meta": "Prompt, LoRA, or full fine-tune",
+    "description": "Prompt, LoRA, or full fine-tune: when not to train, covering a decision table for prompt, LoRA, and full training, with a diagram and a short code check."
+  }
+]

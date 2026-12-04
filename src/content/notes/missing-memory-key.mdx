@@ -1,0 +1,109 @@
+---
+title: "What an agent should do when a memory key is missing"
+metaTitle: "When an agent memory key is missing"
+description: "What an agent should do when a memory key is missing, covering a recall that returns miss instead of filling text, with a diagram and a short code check."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "LRU eviction for agent memory"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Search for policy:guest-parking."
+furtherReading:
+  - title: "How to represent an agent plan as data"
+    href: /knowledge/agent-plan-schema
+  - title: "LRU eviction for agent memory"
+    href: /knowledge/lru-memory-eviction
+---
+
+Say the sentence the model says it remembers.
+
+The desk is mid-task. Model says it remembers the closing time. Policy key is absent. This lesson asks you to do one thing and leave the rest of the card alone. Say the sentence the model says it remembers. Then search the card for a key. If the key is missing, the agent does not remember. It described a memory. The fix is a lookup, not a more confident sentence.
+
+This is lesson 60 of 100, in the part Memory. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Say the sentence the model says it remembers. Then search the card for a key. If the key is missing, the agent does not remember. It described a memory. The fix is a lookup, not a more confident sentence.
+
+Suppose you ignore the rule and still does not treat the sentence as a key. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Model says it remembers the closing time. Policy key is absent. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Absence is a word you should be able to point at on the card. No false memory On this step the proposal is stop, or lookup if the policy key is missing. The act is: does not treat the sentence as a key.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The keys that exist.
+
+What is on the card and is not shown: The sentence about remembering.
+
+The proposal we want, or the proposal we are prepared to refuse: stop, or lookup if the policy key is missing.
+
+What your code does with it: does not treat the sentence as a key.
+
+Before the step the card reads: Model says it remembers the closing time. Policy key is absent.
+
+After a correct step the card reads: You record the absence. The next legal act is a lookup, not a draft.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Model says it remembers the closing time. Policy key is absent.
+2. List what the model will actually see: The keys that exist.
+3. List what stays on the card and off the view: The sentence about remembering.
+4. Say the proposal in the shape your schema expects: stop, or lookup if the policy key is missing.
+5. Say what your code will do, including the refusal: does not treat the sentence as a key.
+6. Write the card you expect afterward: You record the absence. The next legal act is a lookup, not a draft.
+7. Name the cheap way to get a fluent wrong card: Quoting the model's memory in the draft. The draft now has a time with no source id.
+8. Do the paper check before you turn the page: Search for policy:guest-parking. If it is missing, write the only legal tool.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The keys that exist. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="context-budget" />
+
+Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is stop, or lookup if the policy key is missing.. The program then does not treat the sentence as a key.. The card before the step: Model says it remembers the closing time. Policy key is absent. The card after the step: You record the absence. The next legal act is a lookup, not a draft.
+<AgentFigure id="two-stores" />
+
+The window dies at the end of the cycle. The store is the row that is still there. A fact lives in the store only if some writer put it there. On this step the proposal is stop, or lookup if the policy key is missing.. The program then does not treat the sentence as a key.. The card before the step: Model says it remembers the closing time. Policy key is absent. The card after the step: You record the absence. The next legal act is a lookup, not a draft.
+<AgentFigure id="writers" />
+
+Only the arrow that exists may change the row. A sentence in the window is not an arrow. On this step the proposal is stop, or lookup if the policy key is missing.. The program then does not treat the sentence as a key.. The card before the step: Model says it remembers the closing time. Policy key is absent. The card after the step: You record the absence. The next legal act is a lookup, not a draft.
+
+## Where this breaks
+
+Quoting the model's memory in the draft. The draft now has a time with no source id.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Search for policy:guest-parking. If it is missing, write the only legal tool.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. The next part stores a plan, which is also just rows.
+
+## Next
+
+The next part stores a plan, which is also just rows.

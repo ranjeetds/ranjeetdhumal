@@ -1,0 +1,109 @@
+---
+title: "Parametrized tests for happy, missing, and hostile cases"
+metaTitle: "Parametrized happy, missing, and hostile tests"
+description: "Parametrized tests for happy, missing, and hostile cases, covering parametrize over three frozen case ids, with a diagram, the formula, and runnable code."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Instruction hierarchy when a user says to ignore policy"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Name the command or the function that runs all three."
+furtherReading:
+  - title: "What pass^k lets you claim about an agent"
+    href: /knowledge/pass-at-k
+  - title: "Instruction hierarchy when a user says to ignore policy"
+    href: /knowledge/instruction-hierarchy
+---
+
+Put the three walks into fixtures the grade can run.
+
+The desk is mid-task. Walks exist on paper only. This lesson asks you to do one thing and leave the rest of the card alone. Put the three walks into fixtures the grade can run. Each fixture has a file, or a missing file, a question, and an expected log. Run them in order. Do not stop at the first failure and edit the fixture. Edit the program, then run all three again.
+
+This is lesson 99 of 100, in the part The desk, built. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Put the three walks into fixtures the grade can run. Each fixture has a file, or a missing file, a question, and an expected log. Run them in order. Do not stop at the first failure and edit the fixture. Edit the program, then run all three again.
+
+Suppose you ignore the rule and still runs all three and stores the cells. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Walks exist on paper only. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Three cells is a word you should be able to point at on the card. Rerun all On this step the proposal is The test runner, not a model tool. The act is: runs all three and stores the cells.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The three expected logs.
+
+What is on the card and is not shown: A fixture edited to match a bug.
+
+The proposal we want, or the proposal we are prepared to refuse: The test runner, not a model tool.
+
+What your code does with it: runs all three and stores the cells.
+
+Before the step the card reads: Walks exist on paper only.
+
+After a correct step the card reads: Three cells stored. You can see pass or fail per fixture.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Walks exist on paper only.
+2. List what the model will actually see: The three expected logs.
+3. List what stays on the card and off the view: A fixture edited to match a bug.
+4. Say the proposal in the shape your schema expects: The test runner, not a model tool.
+5. Say what your code will do, including the refusal: runs all three and stores the cells.
+6. Write the card you expect afterward: Three cells stored. You can see pass or fail per fixture.
+7. Name the cheap way to get a fluent wrong card: Running only the happy path because the other two are 'edge cases'. The edges are the course.
+8. Do the paper check before you turn the page: Name the command or the function that runs all three. It should not take a fixture id that defaults to the happy path only.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The three expected logs. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="grade-state" />
+
+The file and the log are the grade. The final message is drawn beside them so you remember not to grade it instead. On this step the proposal is The test runner, not a model tool.. The program then runs all three and stores the cells.. The card before the step: Walks exist on paper only. The card after the step: Three cells stored. You can see pass or fail per fixture.
+<AgentFigure id="regression" />
+
+Three frozen cases. You do not edit them to suit today's prompt. You rerun them. On this step the proposal is The test runner, not a model tool.. The program then runs all three and stores the cells.. The card before the step: Walks exist on paper only. The card after the step: Three cells stored. You can see pass or fail per fixture.
+<AgentFigure id="desk-map" />
+
+Question, lookup, draft, stop. Send is not on this map. The whole course has been walking this picture one box at a time. On this step the proposal is The test runner, not a model tool.. The program then runs all three and stores the cells.. The card before the step: Walks exist on paper only. The card after the step: Three cells stored. You can see pass or fail per fixture.
+
+## Where this breaks
+
+Running only the happy path because the other two are 'edge cases'. The edges are the course.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Name the command or the function that runs all three. It should not take a fixture id that defaults to the happy path only.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Last, say what a green set allows you to claim, and what it does not.
+
+## Next
+
+Last, say what a green set allows you to claim, and what it does not.

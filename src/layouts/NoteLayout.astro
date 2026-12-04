@@ -20,6 +20,7 @@ import {
   noteHref,
   readingMinutes,
 } from '@/lib/content';
+import { articleTitleMap, titleFor } from '@/lib/article-title';
 import { articleSchema, breadcrumbSchema } from '@/lib/seo';
 import BaseLayout from './BaseLayout.astro';
 
@@ -35,7 +36,7 @@ interface Props {
 }
 
 const { note, headings } = Astro.props;
-const { title, description, publishedAt, maturity, tags, prerequisites, objectives, furtherReading } = note.data;
+const { title, metaTitle, description, publishedAt, maturity, tags, prerequisites, objectives, furtherReading } = note.data;
 const topic = note.data.topic ? getTopic(note.data.topic) : undefined;
 const hub = getSection('knowledge');
 const href = noteHref(note);
@@ -46,6 +47,7 @@ const [notes, guides, paths] = await Promise.all([
   getPublishedGuides(),
   getPublishedPaths(),
 ]);
+const articleTitles = articleTitleMap(notes, guides);
 
 const fold = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const linkedPrerequisites = prerequisites.map((item) => {
@@ -79,15 +81,25 @@ const previousNote = previousNoteId ? notes.find((candidate) => candidate.id ===
 const nextNote = nextNoteId ? notes.find((candidate) => candidate.id === nextNoteId) : undefined;
 
 const previous = previousModule
-  ? { href: previousModule.article ?? `/learning-paths/${path?.id ?? ''}`, title: previousModule.title }
+  ? {
+      href: previousModule.article ?? `/learning-paths/${path?.id ?? ''}`,
+      title: titleFor(articleTitles, previousModule.article, previousModule.title),
+    }
   : previousNote
     ? { href: noteHref(previousNote), title: previousNote.data.title }
     : undefined;
 const next = nextModule
-  ? { href: nextModule.article ?? `/learning-paths/${path?.id ?? ''}`, title: nextModule.title }
+  ? {
+      href: nextModule.article ?? `/learning-paths/${path?.id ?? ''}`,
+      title: titleFor(articleTitles, nextModule.article, nextModule.title),
+    }
   : nextNote
     ? { href: noteHref(nextNote), title: nextNote.data.title }
     : undefined;
+const reading = furtherReading.map((item) => ({
+  href: item.href,
+  title: titleFor(articleTitles, item.href, item.title),
+}));
 const finishedPath = Boolean(path && moduleIndex >= 0 && moduleIndex === path.data.modules.length - 1);
 
 const inLongCourse = Boolean(path && moduleIndex >= 0 && path.data.modules.length > 10);
@@ -100,11 +112,11 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
 ---
 
 <BaseLayout
-  title={title}
+  title={metaTitle}
   description={description}
   type="article"
   structuredData={[
-    articleSchema({ title, description, path: href, publishedAt }),
+    articleSchema({ title: metaTitle, description, path: href, publishedAt }),
     breadcrumbSchema([
       { name: hub.title, path: hub.href },
       ...(topic ? [{ name: topic.title, path: `${hub.href}#${topic.id}` }] : []),
@@ -380,7 +392,7 @@ const showPanel = linkedPrerequisites.length > 0 || objectives.length > 0;
             <section aria-labelledby="further" class="mt-12">
               <h2 id="further" class="mono-label text-ink-faint">Further reading</h2>
               <ul class="mt-3 divide-y divide-line border-y border-line">
-                {furtherReading.map((item) => (
+                {reading.map((item) => (
                   <li>
                     <a
                       href={item.href}

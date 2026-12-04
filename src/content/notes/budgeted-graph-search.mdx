@@ -1,0 +1,109 @@
+---
+title: "Budgeted graph search that never calls a real tool"
+metaTitle: "Budgeted graph search without real calls"
+description: "Budgeted graph search that never calls a real tool, covering A-star search that stops when the node budget is spent, with a diagram and a short code check."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to sample a stochastic state transition"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write a two-step plan and point at the proof that the draft file was not created while you were writing the plan."
+furtherReading:
+  - title: "Saga compensation for irreversible tool calls"
+    href: /knowledge/saga-compensation
+  - title: "How to sample a stochastic state transition"
+    href: /knowledge/stochastic-transitions
+---
+
+Looking ahead means writing the next cards you might reach before you act.
+
+The desk is mid-task. Policy row filled. Draft missing. No plan stored. This lesson asks you to do one thing and leave the rest of the card alone. Looking ahead means writing the next cards you might reach before you act. It costs attention and, if you are not careful, it costs real actions you only meant to imagine. On the desk, imagining a draft is free. Imagining a send is also free only because send is not a tool. The moment a tool is real, a look-ahead that calls it is not a look-ahead.
+
+This is lesson 8 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Looking ahead means writing the next cards you might reach before you act. It costs attention and, if you are not careful, it costs real actions you only meant to imagine. On the desk, imagining a draft is free. Imagining a send is also free only because send is not a tool. The moment a tool is real, a look-ahead that calls it is not a look-ahead.
+
+Suppose you ignore the rule and still stores the plan as provisional rows and does not run draft_reply until the next cycle says so. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Policy row filled. Draft missing. No plan stored. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Look-ahead is a word you should be able to point at on the card. Provisional plan On this step the proposal is A plan of two names: draft_reply, then stop. No call yet. The act is: stores the plan as provisional rows and does not run draft_reply until the next cycle says so.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The policy sentence and the empty draft path.
+
+What is on the card and is not shown: Any tool that is not in the allow-list.
+
+The proposal we want, or the proposal we are prepared to refuse: A plan of two names: draft_reply, then stop. No call yet.
+
+What your code does with it: stores the plan as provisional rows and does not run draft_reply until the next cycle says so.
+
+Before the step the card reads: Policy row filled. Draft missing. No plan stored.
+
+After a correct step the card reads: A plan row lists draft then stop. The draft file still does not exist.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Policy row filled. Draft missing. No plan stored.
+2. List what the model will actually see: The policy sentence and the empty draft path.
+3. List what stays on the card and off the view: Any tool that is not in the allow-list.
+4. Say the proposal in the shape your schema expects: A plan of two names: draft_reply, then stop. No call yet.
+5. Say what your code will do, including the refusal: stores the plan as provisional rows and does not run draft_reply until the next cycle says so.
+6. Write the card you expect afterward: A plan row lists draft then stop. The draft file still does not exist.
+7. Name the cheap way to get a fluent wrong card: Calling the draft tool while you are only trying to think about it. The file appears, and you have acted during a daydream.
+8. Do the paper check before you turn the page: Write a two-step plan and point at the proof that the draft file was not created while you were writing the plan.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The policy sentence and the empty draft path. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="distribution" />
+
+Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is A plan of two names: draft_reply, then stop. No call yet.. The program then stores the plan as provisional rows and does not run draft_reply until the next cycle says so.. The card before the step: Policy row filled. Draft missing. No plan stored. The card after the step: A plan row lists draft then stop. The draft file still does not exist.
+<AgentFigure id="loop-four" />
+
+The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is A plan of two names: draft_reply, then stop. No call yet.. The program then stores the plan as provisional rows and does not run draft_reply until the next cycle says so.. The card before the step: Policy row filled. Draft missing. No plan stored. The card after the step: A plan row lists draft then stop. The draft file still does not exist.
+<AgentFigure id="state-vs-view" />
+
+The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is A plan of two names: draft_reply, then stop. No call yet.. The program then stores the plan as provisional rows and does not run draft_reply until the next cycle says so.. The card before the step: Policy row filled. Draft missing. No plan stored. The card after the step: A plan row lists draft then stop. The draft file still does not exist.
+
+## Where this breaks
+
+Calling the draft tool while you are only trying to think about it. The file appears, and you have acted during a daydream.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write a two-step plan and point at the proof that the draft file was not created while you were writing the plan.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we mark the actions that cannot be taken back, even in imagination that leaks into a call.
+
+## Next
+
+Next we mark the actions that cannot be taken back, even in imagination that leaks into a call.

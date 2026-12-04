@@ -1,0 +1,109 @@
+---
+title: "How a tool timeout becomes a result"
+metaTitle: "How a tool timeout becomes a result"
+description: "How a tool timeout becomes a result, covering mapping a wait_for deadline to a timeout payload, with a diagram, a formula, and a small example you can run."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Why draft and send should be different tools"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the row you store when the clock wins."
+furtherReading:
+  - title: "The tools array is the agent's action space"
+    href: /knowledge/tools-array-action-space
+  - title: "Why draft and send should be different tools"
+    href: /knowledge/draft-and-send-tools
+---
+
+If the file read does not return before your limit, you do not know whether it will yet succeed.
+
+The desk is mid-task. Lookup started. No result. This lesson asks you to do one thing and leave the rest of the card alone. If the file read does not return before your limit, you do not know whether it will yet succeed. Write timeout on the row. Do not write the sentence you expected. The next proposal can be one retry, under the cap, or stop.
+
+This is lesson 39 of 100, in the part Tools. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+If the file read does not return before your limit, you do not know whether it will yet succeed. Write timeout on the row. Do not write the sentence you expected. The next proposal can be one retry, under the cap, or stop.
+
+Suppose you ignore the rule and still records timeout and does not fill the row with 22:00. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Lookup started. No result. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Timeout is a word you should be able to point at on the card. Unknown result On this step the proposal is The original lookup, already started. The act is: records timeout and does not fill the row with 22:00.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: A lookup that has not returned.
+
+What is on the card and is not shown: The sentence you hope is on disk.
+
+The proposal we want, or the proposal we are prepared to refuse: The original lookup, already started.
+
+What your code does with it: records timeout and does not fill the row with 22:00.
+
+Before the step the card reads: Lookup started. No result.
+
+After a correct step the card reads: Row says timeout. retries incremented if you count it. No invented sentence.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Lookup started. No result.
+2. List what the model will actually see: A lookup that has not returned.
+3. List what stays on the card and off the view: The sentence you hope is on disk.
+4. Say the proposal in the shape your schema expects: The original lookup, already started.
+5. Say what your code will do, including the refusal: records timeout and does not fill the row with 22:00.
+6. Write the card you expect afterward: Row says timeout. retries incremented if you count it. No invented sentence.
+7. Name the cheap way to get a fluent wrong card: Filling the row after the timeout because the file 'usually' says 22:00. You have stored a guess under a tool's name.
+8. Do the paper check before you turn the page: Write the row you store when the clock wins. It should not contain a time of day.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: A lookup that has not returned. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="allow-list" />
+
+The tools inside the boundary are the action space. A name outside it can appear in a proposal and still be refused before any function runs. On this step the proposal is The original lookup, already started.. The program then records timeout and does not fill the row with 22:00.. The card before the step: Lookup started. No result. The card after the step: Row says timeout. retries incremented if you count it. No invented sentence.
+<AgentFigure id="proposal-vs-act" />
+
+The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is The original lookup, already started.. The program then records timeout and does not fill the row with 22:00.. The card before the step: Lookup started. No result. The card after the step: Row says timeout. retries incremented if you count it. No invented sentence.
+<AgentFigure id="schema-gate" />
+
+The proposal enters the schema before it enters the function. A shape the schema rejects becomes the next observation, and the function does not run. On this step the proposal is The original lookup, already started.. The program then records timeout and does not fill the row with 22:00.. The card before the step: Lookup started. No result. The card after the step: Row says timeout. retries incremented if you count it. No invented sentence.
+
+## Where this breaks
+
+Filling the row after the timeout because the file 'usually' says 22:00. You have stored a guess under a tool's name.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the row you store when the clock wins. It should not contain a time of day.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next the whole tool list is named as the action space.
+
+## Next
+
+Next the whole tool list is named as the action space.

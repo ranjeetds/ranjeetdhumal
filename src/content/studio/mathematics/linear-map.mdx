@@ -47,7 +47,7 @@ The first column is the image of <Equation tex="(1, 0)" display={false} />, so i
 
 </Chapter>
 
-<Chapter id="rank" title="Rank is how many directions survive" objective="Use Drop the vertical and Onto the diagonal, and say what rank 1 means on each.">
+<Chapter id="rank" title="Matrix rank: how many directions survive a linear map" objective="Use Drop the vertical and Onto the diagonal, and say what rank 1 means on each.">
 
 The determinant of <Equation tex="\begin{pmatrix} a & b \\ c & d \end{pmatrix}" display={false} /> is <Equation tex="ad - bc" display={false} />. For a 2×2 matrix that number is zero exactly when the columns are parallel, including the case where one of them is zero. The figure calls the rank 2 when the determinant is not zero, and 1 when it is zero but a column is still there.
 
@@ -103,7 +103,7 @@ Drop the vertical has scales 1.00 and 0.00. The scale 0 is the collapsed directi
 
 <Chapter id="continue" title="What to open next" objective="Take the map into the place that changes it.">
 
-[A matrix is a map](/guides/a-matrix-is-a-map) is the same claim without the sliders: a weight matrix is this object, and a direction it sends to zero cannot be recovered downstream.
+[When a weight matrix is the map you meant](/guides/weight-matrix-as-a-map) is the same claim without the sliders: a weight matrix is this object, and a direction it sends to zero cannot be recovered downstream.
 
 [Gradient descent](/studio/gradient-descent) is what happens when the numbers inside the matrix are the things you step. The map on this page is fixed. A training step changes it. The slope that chooses the step is local, which is why a large learning rate can leave the region the slope described.
 

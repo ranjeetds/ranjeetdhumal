@@ -1,0 +1,109 @@
+---
+title: "How to build an agent from a decision table"
+metaTitle: "An agent built from a decision table"
+description: "How to build an agent from a decision table, covering a pure function compiled from if-then rows, with a diagram, a formula, and a small example you can run."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to sample an action from a categorical policy"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Run the three-line rule on paper for an empty card, then for a card with a policy row and no draft."
+furtherReading:
+  - title: "How to sample a stochastic state transition"
+    href: /knowledge/stochastic-transitions
+  - title: "How to sample an action from a categorical policy"
+    href: /knowledge/categorical-policy
+---
+
+You do not need a model to have an agent.
+
+The desk is mid-task. Card in some state you chose: empty, or policy filled, or both filled. This lesson asks you to do one thing and leave the rest of the card alone. You do not need a model to have an agent. A rule that says: if the policy row is empty, look up the file; if it is filled and the draft is missing, draft a quote; otherwise stop. That rule is inspectable. The model, when it arrives, has to beat this rule on the card, not on style.
+
+This is lesson 6 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+You do not need a model to have an agent. A rule that says: if the policy row is empty, look up the file; if it is filled and the draft is missing, draft a quote; otherwise stop. That rule is inspectable. The model, when it arrives, has to beat this rule on the card, not on style.
+
+Suppose you ignore the rule and still runs that action and writes the result. There is nothing to parse. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Card in some state you chose: empty, or policy filled, or both filled. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Baseline rule is a word you should be able to point at on the card. Inspectable policy On this step the proposal is The action the three-line rule names. The act is: runs that action and writes the result. There is nothing to parse.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The emptiness of the policy row and the draft path.
+
+What is on the card and is not shown: Any prose the model might have produced. There is no model in this lesson.
+
+The proposal we want, or the proposal we are prepared to refuse: The action the three-line rule names.
+
+What your code does with it: runs that action and writes the result. There is nothing to parse.
+
+Before the step the card reads: Card in some state you chose: empty, or policy filled, or both filled.
+
+After a correct step the card reads: The card has advanced exactly one step of the three-line rule, or it has stopped.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Card in some state you chose: empty, or policy filled, or both filled.
+2. List what the model will actually see: The emptiness of the policy row and the draft path.
+3. List what stays on the card and off the view: Any prose the model might have produced. There is no model in this lesson.
+4. Say the proposal in the shape your schema expects: The action the three-line rule names.
+5. Say what your code will do, including the refusal: runs that action and writes the result. There is nothing to parse.
+6. Write the card you expect afterward: The card has advanced exactly one step of the three-line rule, or it has stopped.
+7. Name the cheap way to get a fluent wrong card: Replacing the rule with a model before you have run the rule. You will not know which failures were already in the desk.
+8. Do the paper check before you turn the page: Run the three-line rule on paper for an empty card, then for a card with a policy row and no draft. Write both logs.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The emptiness of the policy row and the draft path. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="state-vs-view" />
+
+The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is The action the three-line rule names.. The program then runs that action and writes the result. There is nothing to parse.. The card before the step: Card in some state you chose: empty, or policy filled, or both filled. The card after the step: The card has advanced exactly one step of the three-line rule, or it has stopped.
+<AgentFigure id="proposal-vs-act" />
+
+The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is The action the three-line rule names.. The program then runs that action and writes the result. There is nothing to parse.. The card before the step: Card in some state you chose: empty, or policy filled, or both filled. The card after the step: The card has advanced exactly one step of the three-line rule, or it has stopped.
+<AgentFigure id="distribution" />
+
+Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is The action the three-line rule names.. The program then runs that action and writes the result. There is nothing to parse.. The card before the step: Card in some state you chose: empty, or policy filled, or both filled. The card after the step: The card has advanced exactly one step of the three-line rule, or it has stopped.
+
+## Where this breaks
+
+Replacing the rule with a model before you have run the rule. You will not know which failures were already in the desk.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Run the three-line rule on paper for an empty card, then for a card with a policy row and no draft. Write both logs.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we admit the next state is not always the one the rule expected.
+
+## Next
+
+Next we admit the next state is not always the one the rule expected.

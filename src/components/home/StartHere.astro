@@ -5,9 +5,11 @@
  */
 import Icon from '@/components/ui/Icon.astro';
 import SectionHead from '@/components/home/SectionHead.astro';
+import { loadArticleTitles, titleFor } from '@/lib/article-title';
 import { getShellData } from '@/lib/shell';
 
 const primary = (await getShellData()).primary;
+const articleTitles = await loadArticleTitles();
 const hiddenFrom = 4;
 ---
 
@@ -37,7 +39,7 @@ const hiddenFrom = 4;
                 {String(index + 1).padStart(2, '0')}
               </span>
               <span class="min-w-0">
-                <span class="block font-serif text-lg leading-snug text-ink group-hover:text-accent">{module.title}</span>
+                <span class="block font-serif text-lg leading-snug text-ink group-hover:text-accent">{titleFor(articleTitles, module.article, module.title)}</span>
                 <span class="mt-1 line-clamp-2 block text-[0.8125rem] leading-snug text-ink-muted">{module.outcome}</span>
               </span>
             </a>

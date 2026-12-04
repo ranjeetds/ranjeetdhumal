@@ -16,8 +16,8 @@ overview: >
 outcome: Read a modern architecture as a sequence of operations, and trace a gradient from the loss back to a single weight.
 order: 2
 modules:
-  - title: A unit, a layer, a graph
-    article: /knowledge/a-unit-a-layer-a-graph
+  - title: "A neuron: weighted sum, bias, and activation"
+    article: /knowledge/neuron-weighted-sum
     outcome: >
       You can draw a small network as operations on tensors, name every axis, and
       compute the forward pass by hand for a two-layer example.
@@ -33,8 +33,8 @@ modules:
     next: >
       The forward pass produces a loss. The next module carries that loss back to
       the weights.
-  - title: Backpropagation on a network you can draw
-    article: /knowledge/backpropagation-on-a-small-graph
+  - title: "Backpropagation on a small graph you can compute by hand"
+    article: /knowledge/backpropagation-worked-example
     outcome: >
       You can compute one weight's gradient with the chain rule on a tiny graph,
       and check it against a finite difference.
@@ -50,8 +50,8 @@ modules:
     next: >
       With the chain rule in hand, convolution is the first architecture that
       encodes a belief about the data instead of connecting everything to everything.
-  - title: Convolution
-    article: /knowledge/convolution
+  - title: "1D convolution: slide one kernel and write the sum"
+    article: /knowledge/1d-convolution
     outcome: >
       You can explain weight sharing, say what a filter detects, and name a task
       for which throwing away position would be the wrong bet.
@@ -68,8 +68,8 @@ modules:
     next: >
       Convolution looks at a neighbourhood. The next module looks at a whole
       sequence, and replaces the fixed neighbourhood with a computed one.
-  - title: Attention and one block
-    article: /knowledge/attention-and-one-block
+  - title: "One transformer block: attention, residual, and norm"
+    article: /knowledge/transformer-block
     outcome: >
       You can describe a single head as a weighted average of values, and place
       attention and the feed-forward layer on the residual stream of one block.
@@ -86,8 +86,8 @@ modules:
     next: >
       The graph is now complete enough to fail in a specific way. Deep stacks
       lose their gradients unless the scale is looked after.
-  - title: Keeping a deep stack trainable
-    article: /knowledge/keeping-a-deep-stack-trainable
+  - title: "How to keep a deep stack trainable"
+    article: /knowledge/trainable-deep-stack
     outcome: >
       You can recognise a vanishing or exploding gradient from the scale of
       activations, and say what residual connections and normalization change.
