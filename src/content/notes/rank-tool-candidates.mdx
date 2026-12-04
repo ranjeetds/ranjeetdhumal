@@ -5,105 +5,151 @@ description: "Ranking tool-call candidates means drawing several proposals and k
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
   - "How tool_choice forces or frees a tool call"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Point at the single log line that is Act."
+  - "Score candidate tool calls with a function you can recompute by hand."
+  - "Sort that list and leave every candidate unexecuted."
+  - "Read what the chat completions parameter n does on current models."
 furtherReading:
-  - title: "How a finish tool stops an agent loop"
-    href: /knowledge/finish-tool
-  - title: "How tool_choice forces or frees a tool call"
-    href: /knowledge/forced-tool-choice
+  - title: "Create chat completion"
+    href: https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+  - title: "Sorting in Python"
+    href: https://docs.python.org/3/howto/sorting.html
+  - title: "How to commit to one tool call per turn"
+    href: /knowledge/one-tool-call-per-turn
 ---
 
-You may draw three proposals and keep the one that parses.
+Four candidate calls can sit in a list. Sorting them is not a tool call.
 
-The desk is mid-task. Three strings. No file. This lesson asks you to do one thing and leave the rest of the card alone. You may draw three proposals and keep the one that parses. That is still Decide. Act begins when your code runs a tool. A page of candidate drafts in the log is not drafts/14.md.
+<Equation tex="s(c) = 2\cdot\mathbf{1}[c.\mathrm{name}=\mathrm{lookup}] + \mathbf{1}[q(c)]" />
 
-This is lesson 19 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="\mathrm{rank}(c_1,\ldots,c_n) = \mathrm{sort}_{\downarrow s}(c_1,\ldots,c_n), \qquad \mathrm{executed} = \emptyset" />
 
-## The mechanism
+The lookup indicator is 1 when the name is `lookup`. <Equation tex="q(c)" display={false} /> is 1 when `arguments` is a dict, its only key is `query`, and that value is a non-empty string. The id is a label. <Equation tex="s" display={false} /> does not read it.
 
-You may draw three proposals and keep the one that parses. That is still Decide. Act begins when your code runs a tool. A page of candidate drafts in the log is not drafts/14.md.
+<StepFigure title="Four candidates, then the sort, still unrun">
+  <Step caption="Four calls, in the order they arrived.">
+    <svg viewBox="0 0 360 156" class="h-auto w-full text-ink" role="img" aria-label="Four candidate calls in arrival order">
+      <rect x="16" y="12" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="31" fill="currentColor" font-size="13">a   send</text>
+      <rect x="16" y="46" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="65" fill="currentColor" font-size="13">b   lookup   query empty</text>
+      <rect x="16" y="80" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="99" fill="currentColor" font-size="13">c   lookup   query hours</text>
+      <rect x="16" y="114" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="133" fill="currentColor" font-size="13">d   lookup   query and limit</text>
+    </svg>
+  </Step>
+  <Step caption="Scores use the name and the argument keys.">
+    <svg viewBox="0 0 360 156" class="h-auto w-full text-ink" role="img" aria-label="The same four calls with scores 1, 2, 3, and 2">
+      <rect x="16" y="12" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="31" fill="currentColor" font-size="13">a   send</text>
+      <text x="328" y="31" text-anchor="end" fill="var(--accent)" font-size="13">1</text>
+      <rect x="16" y="46" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="65" fill="currentColor" font-size="13">b   lookup   query empty</text>
+      <text x="328" y="65" text-anchor="end" fill="var(--accent)" font-size="13">2</text>
+      <rect x="16" y="80" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="28" y="99" fill="currentColor" font-size="13">c   lookup   query hours</text>
+      <text x="328" y="99" text-anchor="end" fill="var(--accent)" font-size="13">3</text>
+      <rect x="16" y="114" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="133" fill="currentColor" font-size="13">d   lookup   query and limit</text>
+      <text x="328" y="133" text-anchor="end" fill="var(--accent)" font-size="13">2</text>
+    </svg>
+  </Step>
+  <Step caption="Sorted by score. Every row is still not run.">
+    <svg viewBox="0 0 360 156" class="h-auto w-full text-ink" role="img" aria-label="Calls sorted by score, each marked not run">
+      <rect x="16" y="12" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="28" y="31" fill="currentColor" font-size="13">c   3</text>
+      <text x="328" y="31" text-anchor="end" fill="var(--ink-faint)" font-size="12">not run</text>
+      <rect x="16" y="46" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="65" fill="currentColor" font-size="13">b   2</text>
+      <text x="328" y="65" text-anchor="end" fill="var(--ink-faint)" font-size="12">not run</text>
+      <rect x="16" y="80" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="99" fill="currentColor" font-size="13">d   2</text>
+      <text x="328" y="99" text-anchor="end" fill="var(--ink-faint)" font-size="12">not run</text>
+      <rect x="16" y="114" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="133" fill="currentColor" font-size="13">a   1</text>
+      <text x="328" y="133" text-anchor="end" fill="var(--ink-faint)" font-size="12">not run</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-Suppose you ignore the rule and still runs that one call, once, and discards the other strings after logging that they were not chosen. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Three strings. No file. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+## Recompute the column
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+`execute` is in the file so there is a list it would fill. `rank_candidates` never calls it.
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+```python
+import json
 
-## Words worth keeping
+def score(call):
+    name = call["name"]
+    args = call["arguments"]
+    points = 0
+    if name == "lookup":
+        points += 2
+    query_only = (
+        isinstance(args, dict)
+        and set(args) == {"query"}
+        and isinstance(args["query"], str)
+        and args["query"] != ""
+    )
+    if query_only:
+        points += 1
+    return points
 
-Candidates is a word you should be able to point at on the card. One act On this step the proposal is The one candidate that parsed as draft_reply. The act is: runs that one call, once, and discards the other strings after logging that they were not chosen.
+def rank_candidates(calls, score):
+    return sorted(calls, key=score, reverse=True)
 
-## The desk card
+executed = []
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+def execute(call):
+    executed.append(call["id"])
+    return {"ok": True}
 
-What the model is shown this step: Three candidate strings.
+calls = [
+    {"id": "a", "name": "send", "arguments": {"query": "hours"}},
+    {"id": "b", "name": "lookup", "arguments": {"query": ""}},
+    {"id": "c", "name": "lookup", "arguments": {"query": "hours"}},
+    {"id": "d", "name": "lookup", "arguments": {"query": "hours", "limit": 5}},
+]
 
-What is on the card and is not shown: The draft file.
+ranked = rank_candidates(calls, score)
+for call in ranked:
+    args = json.dumps(call["arguments"], sort_keys=True)
+    print(score(call), call["id"], call["name"], args)
+print("executed", executed)
+```
 
-The proposal we want, or the proposal we are prepared to refuse: The one candidate that parsed as draft_reply.
+Tested with Python 3.12.3.
 
-What your code does with it: runs that one call, once, and discards the other strings after logging that they were not chosen.
+```text
+3 c lookup {"query": "hours"}
+2 b lookup {"query": ""}
+2 d lookup {"limit": 5, "query": "hours"}
+1 a send {"query": "hours"}
+executed []
+```
 
-Before the step the card reads: Three strings. No file.
+| id | score | why that score |
+| --- | --- | --- |
+| c | 3 | lookup, and `query` is the only key |
+| b | 2 | lookup, and `query` is empty |
+| d | 2 | lookup, keys are `query` and `limit` |
+| a | 1 | name is `send`, and `query` is a non-empty string |
 
-After a correct step the card reads: One call in the log. One file, if the chosen call was the draft. The other strings are notes, not files.
+b and d tie. b was earlier in `calls`, and it stays above d. [Python’s sort](https://docs.python.org/3/howto/sorting.html) is stable.
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+## Where a longer list comes from
 
-## Walk the step
+The [create chat completion](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) parameter `n` is how many choices to generate for one input message. The same description says to omit `n` for a single choice, that newer models reject an explicit `n` even when the value is 1, and that several choices are billed across all of them.
 
-1. Write today's card in one line: Three strings. No file.
-2. List what the model will actually see: Three candidate strings.
-3. List what stays on the card and off the view: The draft file.
-4. Say the proposal in the shape your schema expects: The one candidate that parsed as draft_reply.
-5. Say what your code will do, including the refusal: runs that one call, once, and discards the other strings after logging that they were not chosen.
-6. Write the card you expect afterward: One call in the log. One file, if the chosen call was the draft. The other strings are notes, not files.
-7. Name the cheap way to get a fluent wrong card: Writing all three candidates into the draft folder and calling it choice.
-8. Do the paper check before you turn the page: Point at the single log line that is Act. The other lines should be marked as unused draws.
+`rank_candidates` does not send that request. It scores a list you already hold. On a model that rejects `n`, collect the candidates with separate requests. The function still does not call `execute`.
 
-## A smaller cousin of the same idea
+## How I'd learn the tie
 
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: Three candidate strings. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+Set b’s query to `hours` and run the script again. b and c both score 3, b stays ahead of c, and `executed` is still `[]`. Tested with Python 3.12.3.
 
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="context-budget" />
-
-Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is The one candidate that parsed as draft_reply.. The program then runs that one call, once, and discards the other strings after logging that they were not chosen.. The card before the step: Three strings. No file. The card after the step: One call in the log. One file, if the chosen call was the draft. The other strings are notes, not files.
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is The one candidate that parsed as draft_reply.. The program then runs that one call, once, and discards the other strings after logging that they were not chosen.. The card before the step: Three strings. No file. The card after the step: One call in the log. One file, if the chosen call was the draft. The other strings are notes, not files.
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is The one candidate that parsed as draft_reply.. The program then runs that one call, once, and discards the other strings after logging that they were not chosen.. The card before the step: Three strings. No file. The card after the step: One call in the log. One file, if the chosen call was the draft. The other strings are notes, not files.
-
-## Where this breaks
-
-Writing all three candidates into the draft folder and calling it choice.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Point at the single log line that is Act. The other lines should be marked as unused draws.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we add stop as a real action, not as the absence of an idea.
-
-## Next
-
-Next we add stop as a real action, not as the absence of an idea.
+[How to commit to one tool call per turn](/knowledge/one-tool-call-per-turn) is the gate that accepts a list only when its length is 1.

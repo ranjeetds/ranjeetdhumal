@@ -5,105 +5,99 @@ description: "From an allowlist, copy only the question, the policy sentence if 
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "Stop is an action"
+  - "How a finish tool stops an agent loop"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Write the view as a list of fields."
+  - "Copy a named set of state fields into the dict the user message is built from."
+  - "Leave every other key on the state."
+  - "See that a name missing from the state adds no field."
 furtherReading:
-  - title: "How to commit to one tool call per turn"
-    href: /knowledge/one-tool-call-per-turn
-  - title: "How a finish tool stops an agent loop"
-    href: /knowledge/finish-tool
+  - title: "Building effective agents"
+    href: https://www.anthropic.com/research/building-effective-agents
+  - title: "What partial observability hides from an agent"
+    href: /knowledge/partial-observability
 ---
 
-Observe is a function you write.
+The user message is a dict you build. The allowlist is the set of keys allowed into it.
 
-The desk is mid-task. Card has a policy row. View not yet built. This lesson asks you to do one thing and leave the rest of the card alone. Observe is a function you write. It takes the card and returns the view. This lesson's view is the question, the policy sentence if the row exists, the draft's first line if the file exists, and the tool list. Nothing else is copied, including no password and no old transcript.
+<StepFigure title="Two keys move, two stay on the state">
+  <Step caption="The state has four keys.">
+    <svg viewBox="0 0 360 156" class="h-auto w-full text-ink" role="img" aria-label="Four state keys, all drawn the same">
+      <rect x="16" y="12" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="31" fill="currentColor" font-size="13">question</text>
+      <rect x="16" y="46" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="65" fill="currentColor" font-size="13">policy</text>
+      <rect x="16" y="80" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="99" fill="currentColor" font-size="13">api_key</text>
+      <rect x="16" y="114" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="133" fill="currentColor" font-size="13">session_id</text>
+    </svg>
+  </Step>
+  <Step caption="The allowlist names question and policy.">
+    <svg viewBox="0 0 360 156" class="h-auto w-full text-ink" role="img" aria-label="question and policy outlined, api_key and session_id faded">
+      <rect x="16" y="12" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="28" y="31" fill="currentColor" font-size="13">question</text>
+      <text x="328" y="31" text-anchor="end" fill="var(--accent)" font-size="12">copy</text>
+      <rect x="16" y="46" width="328" height="28" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="28" y="65" fill="currentColor" font-size="13">policy</text>
+      <text x="328" y="65" text-anchor="end" fill="var(--accent)" font-size="12">copy</text>
+      <rect x="16" y="80" width="328" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="28" y="99" fill="var(--ink-faint)" font-size="13">api_key</text>
+      <rect x="16" y="114" width="328" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="28" y="133" fill="var(--ink-faint)" font-size="13">session_id</text>
+    </svg>
+  </Step>
+  <Step caption="The message has those two keys. The other two stay put.">
+    <svg viewBox="0 0 360 156" class="h-auto w-full text-ink" role="img" aria-label="Message contains question and policy. api_key and session_id remain on the state.">
+      <text x="16" y="18" fill="var(--ink-faint)" font-size="11">state</text>
+      <rect x="16" y="26" width="150" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="28" y="45" fill="var(--ink-faint)" font-size="13">api_key</text>
+      <rect x="16" y="62" width="150" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="28" y="81" fill="var(--ink-faint)" font-size="13">session_id</text>
+      <text x="194" y="18" fill="var(--ink-faint)" font-size="11">message</text>
+      <rect x="194" y="26" width="150" height="28" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="206" y="45" fill="currentColor" font-size="13">policy</text>
+      <rect x="194" y="62" width="150" height="28" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="206" y="81" fill="currentColor" font-size="13">question</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-This is lesson 21 of 100, in the part One cycle, slowly. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="o(s, A) = \{ (k, s_k) \mid k \in A \cap \mathrm{dom}(s) \}" />
 
-## The mechanism
+The set has no order. `sorted` makes the key order part of the function, so the printed JSON does not follow set iteration.
 
-Observe is a function you write. It takes the card and returns the view. This lesson's view is the question, the policy sentence if the row exists, the draft's first line if the file exists, and the tool list. Nothing else is copied, including no password and no old transcript.
+```python
+import json
 
-Suppose you ignore the rule and still stores the view next to the card so you can diff them. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Card has a policy row. View not yet built. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+def pick(state, allowed):
+    keys = sorted(key for key in allowed if key in state)
+    return {key: state[key] for key in keys}
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+state = {
+    "question": "When do you close?",
+    "policy": "Closes at 18:00.",
+    "api_key": "sk-test",
+    "session_id": "sess_14",
+}
+view = pick(state, {"question", "policy"})
+print(json.dumps(view))
+print("left out", sorted(set(state) - set(view)))
+```
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+Tested with Python 3.12.3.
 
-## Words worth keeping
+```text
+{"policy": "Closes at 18:00.", "question": "When do you close?"}
+left out ['api_key', 'session_id']
+```
 
-Observe is a word you should be able to point at on the card. Diff On this step the proposal is The view itself is the product of this step. No tool yet. The act is: stores the view next to the card so you can diff them.
+Add `session_id` to the set and the view is `policy`, `question`, `session_id`, in that order. `api_key` is still the only key left out. Put `missing` in the set and the view stays the original two keys, because `missing` is not on the state. Tested with Python 3.12.3.
 
-## The desk card
+## What the essay says
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+[Building effective agents](https://www.anthropic.com/research/building-effective-agents) (19 Dec 2024) calls the basic piece “an LLM enhanced with augmentations such as retrieval, tools, and memory,” and says the model is “determining what information to retain.” It also says an agent needs ground truth from the environment at each step, such as a tool result. The page notes that much of the tooling it describes has changed. It does not define `pick`.
 
-What the model is shown this step: Question, policy sentence if present, first line of the draft if present, tool list.
-
-What is on the card and is not shown: Passwords, full transcript, other residents.
-
-The proposal we want, or the proposal we are prepared to refuse: The view itself is the product of this step. No tool yet.
-
-What your code does with it: stores the view next to the card so you can diff them.
-
-Before the step the card reads: Card has a policy row. View not yet built.
-
-After a correct step the card reads: View contains exactly the four kinds of facts named above, and the diff is written down.
-
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
-
-## Walk the step
-
-1. Write today's card in one line: Card has a policy row. View not yet built.
-2. List what the model will actually see: Question, policy sentence if present, first line of the draft if present, tool list.
-3. List what stays on the card and off the view: Passwords, full transcript, other residents.
-4. Say the proposal in the shape your schema expects: The view itself is the product of this step. No tool yet.
-5. Say what your code will do, including the refusal: stores the view next to the card so you can diff them.
-6. Write the card you expect afterward: View contains exactly the four kinds of facts named above, and the diff is written down.
-7. Name the cheap way to get a fluent wrong card: Passing the whole card because it was easier. The model then sees fields you did not mean to show.
-8. Do the paper check before you turn the page: Write the view as a list of fields. If a field is not on your list, it must not be in the prompt.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: Question, policy sentence if present, first line of the draft if present, tool list. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="loop-four" />
-
-The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is The view itself is the product of this step. No tool yet.. The program then stores the view next to the card so you can diff them.. The card before the step: Card has a policy row. View not yet built. The card after the step: View contains exactly the four kinds of facts named above, and the diff is written down.
-<AgentFigure id="retry-cap" />
-
-Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is The view itself is the product of this step. No tool yet.. The program then stores the view next to the card so you can diff them.. The card before the step: Card has a policy row. View not yet built. The card after the step: View contains exactly the four kinds of facts named above, and the diff is written down.
-<AgentFigure id="trace-vs-state" />
-
-Read the log, not the transcript. The grade uses the log and the files. The transcript is what the model said about them. On this step the proposal is The view itself is the product of this step. No tool yet.. The program then stores the view next to the card so you can diff them.. The card before the step: Card has a policy row. View not yet built. The card after the step: View contains exactly the four kinds of facts named above, and the diff is written down.
-
-## Where this breaks
-
-Passing the whole card because it was easier. The model then sees fields you did not mean to show.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Write the view as a list of fields. If a field is not on your list, it must not be in the prompt.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next, Decide commits to one proposal from that view.
-
-## Next
-
-Next, Decide commits to one proposal from that view.
+The allowlist is which fields of that state are copied into one user message. [What partial observability hides from an agent](/knowledge/partial-observability) is the observation function itself.

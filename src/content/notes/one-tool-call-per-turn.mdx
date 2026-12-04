@@ -5,105 +5,100 @@ description: "Committing to one tool call per turn means picking a single propos
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
   - "How to build an agent observation from an allowlist"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Circle the single proposal Act is allowed to see."
+  - "Return the single call when a turn contains exactly one."
+  - "Raise when the turn contains zero calls or more than one."
+  - "Keep that check in front of any worker."
 furtherReading:
+  - title: "OpenAI function calling"
+    href: https://developers.openai.com/api/docs/guides/function-calling
+  - title: "How to rank tool-call candidates before acting"
+    href: /knowledge/rank-tool-candidates
   - title: "How a tool dispatch table runs real code"
     href: /knowledge/tool-dispatch-table
-  - title: "How to build an agent observation from an allowlist"
-    href: /knowledge/observation-allowlist
 ---
 
-Decide ends when one proposal is chosen and the others are discarded.
+A turn that dispatches does so with one call. `commit` reads the length and returns that call, or raises.
 
-The desk is mid-task. Three candidate strings and no chosen line. This lesson asks you to do one thing and leave the rest of the card alone. Decide ends when one proposal is chosen and the others are discarded. Leaving three live proposals into Act is how a loop sends two drafts. Write the chosen name on the card and strike the rest.
+<StepFigure title="Several proposals, then one call through the gate">
+  <Step caption="Three proposals are waiting. Nothing has left the gate.">
+    <svg viewBox="0 0 360 120" class="h-auto w-full text-ink" role="img" aria-label="Three proposals on the left of a closed gate">
+      <rect x="16" y="16" width="110" height="24" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="71" y="33" text-anchor="middle" fill="currentColor" font-size="13">lookup</text>
+      <rect x="16" y="48" width="110" height="24" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="71" y="65" text-anchor="middle" fill="currentColor" font-size="13">send</text>
+      <rect x="16" y="80" width="110" height="24" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="71" y="97" text-anchor="middle" fill="currentColor" font-size="13">finish</text>
+      <line x1="168" y1="12" x2="168" y2="108" stroke="var(--line-strong)" stroke-width="3"></line>
+      <text x="250" y="64" fill="var(--ink-faint)" font-size="13">out</text>
+    </svg>
+  </Step>
+  <Step caption="Two calls reach the gate. The length is 2, so the gate stays shut.">
+    <svg viewBox="0 0 360 120" class="h-auto w-full text-ink" role="img" aria-label="lookup and send stopped at the gate">
+      <rect x="16" y="28" width="110" height="24" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="71" y="45" text-anchor="middle" fill="currentColor" font-size="13">lookup</text>
+      <rect x="16" y="64" width="110" height="24" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="71" y="81" text-anchor="middle" fill="currentColor" font-size="13">send</text>
+      <line x1="168" y1="12" x2="168" y2="108" stroke="var(--signal)" stroke-width="4"></line>
+      <text x="184" y="64" fill="var(--signal)" font-size="13">length 2</text>
+    </svg>
+  </Step>
+  <Step caption="One call leaves. That object is what dispatch will see.">
+    <svg viewBox="0 0 360 120" class="h-auto w-full text-ink" role="img" aria-label="A single lookup call on the far side of the gate">
+      <line x1="168" y1="12" x2="168" y2="108" stroke="var(--line-strong)" stroke-width="3"></line>
+      <line x1="126" y1="60" x2="188" y2="60" stroke="var(--accent)" stroke-width="1.5"></line>
+      <rect x="196" y="46" width="140" height="28" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="266" y="65" text-anchor="middle" fill="currentColor" font-size="13">lookup</text>
+      <text x="16" y="64" fill="var(--ink-faint)" font-size="13">length 1</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-This is lesson 22 of 100, in the part One cycle, slowly. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="\mathrm{commit}(C) = \begin{cases} C_1 & |C| = 1 \\ \mathrm{error}(|C|) & |C| \neq 1 \end{cases}" />
 
-## The mechanism
+[How to rank tool-call candidates before acting](/knowledge/rank-tool-candidates) returns every row and runs none of them. `commit` does not score. It demands a length of 1, and it does that before any worker.
 
-Decide ends when one proposal is chosen and the others are discarded. Leaving three live proposals into Act is how a loop sends two drafts. Write the chosen name on the card and strike the rest.
+```python
+import json
 
-Suppose you ignore the rule and still writes the chosen proposal and refuses to carry the others into Act. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Three candidate strings and no chosen line. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+class CommitError(Exception):
+    pass
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+def commit(calls):
+    if len(calls) != 1:
+        raise CommitError(f"expected 1 call, got {len(calls)}")
+    return calls[0]
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+one = [{"name": "lookup", "arguments": {"query": "hours"}}]
+two = one + [{"name": "send", "arguments": {"to": "a@b.c"}}]
+batches = [[], one, two]
+for calls in batches:
+    try:
+        chosen = commit(calls)
+    except CommitError as exc:
+        print(f"len {len(calls)} error {exc}")
+        continue
+    print(f"len {len(calls)} chosen {json.dumps(chosen)}")
+```
 
-## Words worth keeping
+Tested with Python 3.12.3.
 
-Commit is a word you should be able to point at on the card. Unused draws On this step the proposal is One of lookup_policy, draft_reply, or stop. The act is: writes the chosen proposal and refuses to carry the others into Act.
+```text
+len 0 error expected 1 call, got 0
+len 1 chosen {"name": "lookup", "arguments": {"query": "hours"}}
+len 2 error expected 1 call, got 2
+```
 
-## The desk card
+A list of length 4 raises `expected 1 call, got 4`. Tested with Python 3.12.3.
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+## Zero is a different switch
 
-What the model is shown this step: The view from the previous lesson.
+The [function calling guide](https://developers.openai.com/api/docs/guides/function-calling) says the model may call multiple functions in a single turn, and that setting `parallel_tool_calls` to false “ensures exactly zero or one tool is called.”
 
-What is on the card and is not shown: The unchosen strings, except as a log note.
+Zero there is a turn that answered in text. `commit` rejects that turn. Set the flag when the response should carry at most one tool call. Call `commit` when the dispatcher requires one.
 
-The proposal we want, or the proposal we are prepared to refuse: One of lookup_policy, draft_reply, or stop.
-
-What your code does with it: writes the chosen proposal and refuses to carry the others into Act.
-
-Before the step the card reads: Three candidate strings and no chosen line.
-
-After a correct step the card reads: One chosen line. The other two are marked unused.
-
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
-
-## Walk the step
-
-1. Write today's card in one line: Three candidate strings and no chosen line.
-2. List what the model will actually see: The view from the previous lesson.
-3. List what stays on the card and off the view: The unchosen strings, except as a log note.
-4. Say the proposal in the shape your schema expects: One of lookup_policy, draft_reply, or stop.
-5. Say what your code will do, including the refusal: writes the chosen proposal and refuses to carry the others into Act.
-6. Write the card you expect afterward: One chosen line. The other two are marked unused.
-7. Name the cheap way to get a fluent wrong card: Acting on every candidate 'just in case'. You will get extra files.
-8. Do the paper check before you turn the page: Circle the single proposal Act is allowed to see.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The view from the previous lesson. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="retry-cap" />
-
-Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is One of lookup_policy, draft_reply, or stop.. The program then writes the chosen proposal and refuses to carry the others into Act.. The card before the step: Three candidate strings and no chosen line. The card after the step: One chosen line. The other two are marked unused.
-<AgentFigure id="trace-vs-state" />
-
-Read the log, not the transcript. The grade uses the log and the files. The transcript is what the model said about them. On this step the proposal is One of lookup_policy, draft_reply, or stop.. The program then writes the chosen proposal and refuses to carry the others into Act.. The card before the step: Three candidate strings and no chosen line. The card after the step: One chosen line. The other two are marked unused.
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is One of lookup_policy, draft_reply, or stop.. The program then writes the chosen proposal and refuses to carry the others into Act.. The card before the step: Three candidate strings and no chosen line. The card after the step: One chosen line. The other two are marked unused.
-
-## Where this breaks
-
-Acting on every candidate 'just in case'. You will get extra files.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Circle the single proposal Act is allowed to see.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next, Act runs outside the model.
-
-## Next
-
-Next, Act runs outside the model.
+[How a tool dispatch table runs real code](/knowledge/tool-dispatch-table) is the lookup that happens after this function returns.

@@ -5,105 +5,111 @@ description: "Attach a tool result by reading it onto the card, so lookup text b
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
   - "How a tool dispatch table runs real code"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Point at the field Read fills for a lookup, and the field it must not fill."
+  - "Build a chat message with role tool, a call id, and a string content."
+  - "Match that id to the assistant message’s tool_calls id."
+  - "Treat a different id as unattached, even when the payload text is the same."
 furtherReading:
-  - title: "How a missing lookup stays inside the agent loop"
-    href: /knowledge/tool-not-found-result
-  - title: "How a tool dispatch table runs real code"
-    href: /knowledge/tool-dispatch-table
+  - title: "Chat Completions"
+    href: https://developers.openai.com/api/reference/resources/chat
+  - title: "How to parse JSON from a model response"
+    href: /knowledge/parse-model-json
+  - title: "How to return a tool error the model can read"
+    href: /knowledge/tool-error-result
 ---
 
-Read is the move that turns a result object into card fields.
+The result has to name the call it answers. The payload text does not do that. The id does.
 
-The desk is mid-task. Result object in hand. Policy row still empty. This lesson asks you to do one thing and leave the rest of the card alone. Read is the move that turns a result object into card fields. A lookup's text becomes the policy row, with the tool named as writer. A draft's result becomes the path drafts/14.md. If you skip Read, Act happened and the next view will not know.
+<StepFigure title="A tool message matches on tool_call_id">
+  <Step caption="The assistant message carries one tool call, id call_1.">
+    <svg viewBox="0 0 360 96" class="h-auto w-full text-ink" role="img" aria-label="An assistant tool call with id call_1">
+      <rect x="70" y="24" width="220" height="48" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="180" y="44" text-anchor="middle" fill="var(--ink-faint)" font-size="11">assistant</text>
+      <text x="180" y="62" text-anchor="middle" fill="currentColor" font-size="14">call_1</text>
+    </svg>
+  </Step>
+  <Step caption="A tool message with call_9 does not match call_1.">
+    <svg viewBox="0 0 360 96" class="h-auto w-full text-ink" role="img" aria-label="call_1 and call_9 side by side, unmatched">
+      <rect x="16" y="24" width="140" height="48" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="86" y="44" text-anchor="middle" fill="var(--ink-faint)" font-size="11">assistant</text>
+      <text x="86" y="62" text-anchor="middle" fill="currentColor" font-size="14">call_1</text>
+      <rect x="204" y="24" width="140" height="48" rx="6" fill="var(--surface)" stroke="var(--signal)"></rect>
+      <text x="274" y="44" text-anchor="middle" fill="var(--ink-faint)" font-size="11">tool</text>
+      <text x="274" y="62" text-anchor="middle" fill="currentColor" font-size="14">call_9</text>
+      <line x1="156" y1="48" x2="204" y2="48" stroke="var(--signal)" stroke-width="1.5" stroke-dasharray="4 3"></line>
+    </svg>
+  </Step>
+  <Step caption="The same id on both sides attaches the result.">
+    <svg viewBox="0 0 360 96" class="h-auto w-full text-ink" role="img" aria-label="assistant call_1 linked to a tool message call_1">
+      <rect x="16" y="24" width="140" height="48" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="86" y="44" text-anchor="middle" fill="var(--ink-faint)" font-size="11">assistant</text>
+      <text x="86" y="62" text-anchor="middle" fill="currentColor" font-size="14">call_1</text>
+      <rect x="204" y="24" width="140" height="48" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="274" y="44" text-anchor="middle" fill="var(--ink-faint)" font-size="11">tool</text>
+      <text x="274" y="62" text-anchor="middle" fill="currentColor" font-size="14">call_1</text>
+      <line x1="156" y1="48" x2="204" y2="48" stroke="var(--accent)" stroke-width="1.5"></line>
+    </svg>
+  </Step>
+</StepFigure>
 
-This is lesson 24 of 100, in the part One cycle, slowly. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="m(i, r) = (\mathrm{role}=\mathrm{tool},\; \mathrm{tool\_call\_id}=i,\; \mathrm{content}=r)" />
 
-## The mechanism
+<Equation tex="\mathrm{attached}(m, a) = \mathbf{1}[m.\mathrm{tool\_call\_id} \in \{ c.\mathrm{id} \mid c \in a.\mathrm{tool\_calls} \}]" />
 
-Read is the move that turns a result object into card fields. A lookup's text becomes the policy row, with the tool named as writer. A draft's result becomes the path drafts/14.md. If you skip Read, Act happened and the next view will not know.
+<Equation tex="r" display={false} /> is a string. `json.dumps` produces it. The [Chat Completions reference](https://developers.openai.com/api/reference/resources/chat) says the tool message role is `tool`, and that `tool_call_id` is the “Tool call that this message is responding to.” `content` may be a string or an array of text parts. In the array form, only type `text` is supported. This function writes a string.
 
-Suppose you ignore the rule and still copies the result into the named fields and appends the log. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Result object in hand. Policy row still empty. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+On the assistant call, `function.arguments` is also a string, the JSON the model generated. [How to parse JSON from a model response](/knowledge/parse-model-json) is that parse. This page only checks the id.
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+```python
+import json
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+def tool_message(call_id, payload):
+    return {
+        "role": "tool",
+        "tool_call_id": call_id,
+        "content": json.dumps(payload),
+    }
 
-## Words worth keeping
+def attached(assistant, message):
+    ids = [call["id"] for call in assistant.get("tool_calls", [])]
+    return message["role"] == "tool" and message["tool_call_id"] in ids
 
-Read is a word you should be able to point at on the card. Writer field On this step the proposal is No new tool. This step only writes fields. The act is: copies the result into the named fields and appends the log.
+assistant = {
+    "role": "assistant",
+    "content": None,
+    "tool_calls": [
+        {
+            "id": "call_1",
+            "type": "function",
+            "function": {
+                "name": "lookup",
+                "arguments": "{\"query\": \"hours\"}",
+            },
+        }
+    ],
+}
 
-## The desk card
+matched = tool_message("call_1", {"text": "Closes at 18:00."})
+miss = tool_message("call_9", {"text": "Closes at 18:00."})
+print(json.dumps(matched))
+print("matched", attached(assistant, matched))
+print("miss", attached(assistant, miss))
+```
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+Tested with Python 3.12.3.
 
-What the model is shown this step: The result object.
+```text
+{"role": "tool", "tool_call_id": "call_1", "content": "{\"text\": \"Closes at 18:00.\"}"}
+matched True
+miss False
+```
 
-What is on the card and is not shown: The next cycle's view, which does not exist until you build it again.
+The two payloads are the same text. `miss` is false because the id is `call_9`.
 
-The proposal we want, or the proposal we are prepared to refuse: No new tool. This step only writes fields.
+Change the assistant id to `call_2` and leave the tool message on `call_1`. `attached` is false. Tested with Python 3.12.3.
 
-What your code does with it: copies the result into the named fields and appends the log.
-
-Before the step the card reads: Result object in hand. Policy row still empty.
-
-After a correct step the card reads: Policy row filled from the result. Log has the call. Result object can be dropped.
-
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
-
-## Walk the step
-
-1. Write today's card in one line: Result object in hand. Policy row still empty.
-2. List what the model will actually see: The result object.
-3. List what stays on the card and off the view: The next cycle's view, which does not exist until you build it again.
-4. Say the proposal in the shape your schema expects: No new tool. This step only writes fields.
-5. Say what your code will do, including the refusal: copies the result into the named fields and appends the log.
-6. Write the card you expect afterward: Policy row filled from the result. Log has the call. Result object can be dropped.
-7. Name the cheap way to get a fluent wrong card: Leaving the result in a local variable that dies with the process. The next cycle starts from an empty row and repeats the lookup.
-8. Do the paper check before you turn the page: Point at the field Read fills for a lookup, and the field it must not fill. It must not set confirmed to true.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The result object. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is No new tool. This step only writes fields.. The program then copies the result into the named fields and appends the log.. The card before the step: Result object in hand. Policy row still empty. The card after the step: Policy row filled from the result. Log has the call. Result object can be dropped.
-<AgentFigure id="loop-four" />
-
-The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is No new tool. This step only writes fields.. The program then copies the result into the named fields and appends the log.. The card before the step: Result object in hand. Policy row still empty. The card after the step: Policy row filled from the result. Log has the call. Result object can be dropped.
-<AgentFigure id="retry-cap" />
-
-Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is No new tool. This step only writes fields.. The program then copies the result into the named fields and appends the log.. The card before the step: Result object in hand. Policy row still empty. The card after the step: Policy row filled from the result. Log has the call. Result object can be dropped.
-
-## Where this breaks
-
-Leaving the result in a local variable that dies with the process. The next cycle starts from an empty row and repeats the lookup.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Point at the field Read fills for a lookup, and the field it must not fill. It must not set confirmed to true.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a failed lookup is still a result Read must store.
-
-## Next
-
-Next a failed lookup is still a result Read must store.
+[How to return a tool error the model can read](/knowledge/tool-error-result) is where a failure becomes something the model can answer. The message on this page is the id join.
