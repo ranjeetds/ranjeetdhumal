@@ -33,24 +33,9 @@ flowchart TB
   limit[Authors limit] --> card
 ```
 
-Four lines for one paper. The last line is the authors' own limit, not mine.
+Four lines for one paper. The last line is the authors' own limit, from the disclaimer in section 2.
 
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 188" role="img">
-<title>Reading card with claim, data, metric, and the authors' limit</title>
-<rect x="12" y="12" width="336" height="164" rx="8" fill="var(--surface)" stroke="var(--line-strong)"></rect>
-<text x="24" y="36" font-size="12" fill="var(--accent)">Claim</text>
-<text x="24" y="54" font-size="13" fill="currentColor">Four patterns are trending in ML scholarship.</text>
-<text x="24" y="78" font-size="12" fill="var(--accent)">Data</text>
-<text x="24" y="96" font-size="13" fill="currentColor">The abstract names no dataset.</text>
-<text x="24" y="120" font-size="12" fill="var(--accent)">Metric</text>
-<text x="24" y="138" font-size="13" fill="currentColor">The abstract reports no accuracy.</text>
-<text x="24" y="162" font-size="12" fill="var(--accent)">Not this</text>
-</svg>
-
-The limit line, on its own, from the disclaimer in section 2.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 188" role="img">
-<title>The same card with the authors' limit filled in</title>
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 188" role="img" aria-label="Reading card with claim, data, metric, and the authors' limit" class="h-auto w-full text-ink">
 <rect x="12" y="12" width="336" height="164" rx="8" fill="var(--surface)" stroke="var(--line-strong)"></rect>
 <rect x="20" y="148" width="320" height="22" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
 <text x="24" y="36" font-size="12" fill="var(--ink-faint)">Claim</text>

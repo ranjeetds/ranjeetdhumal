@@ -25,6 +25,8 @@ $$
 
 The subtraction is Δ(c) when every other switch stays put. If a second switch moves, the difference is a different system.
 
+<Figure caption="One removed piece is an ablation. Two switches are not.">
+
 ```mermaid
 flowchart TB
   full[Full score] --> one[One piece removed]
@@ -33,10 +35,11 @@ flowchart TB
   both --> stop[Not an ablation]
 ```
 
-Full system. Every piece is on. Score 14.
+</Figure>
 
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 156" role="img">
-<title>Full system score of 14</title>
+<StepFigure id="ablation-table" title="Full system, then one piece removed">
+  <Step caption="Every piece is on. The score is 14.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 156" role="img" aria-label="Full system score of 14" class="h-auto w-full text-ink">
 <rect x="12" y="36" width="336" height="28" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
 <text x="16" y="24" font-size="13" fill="var(--ink-faint)">Run</text>
 <text x="176" y="24" font-size="13" fill="var(--ink-faint)">Score</text>
@@ -54,11 +57,9 @@ Full system. Every piece is on. Score 14.
 <text x="176" y="146" font-size="14" fill="var(--ink-faint)">12</text>
 <text x="268" y="146" font-size="14" fill="var(--ink-faint)">2</text>
 </svg>
-
-Retrieval off, rerank still on. The difference from 14 is 6, and one switch moved.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 156" role="img">
-<title>Ablation with retrieval removed, delta 6</title>
+  </Step>
+  <Step caption="Retrieval is off, and the difference from 14 is 6.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 156" role="img" aria-label="Ablation with retrieval removed, delta 6" class="h-auto w-full text-ink">
 <rect x="12" y="72" width="336" height="28" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
 <text x="16" y="24" font-size="13" fill="var(--ink-faint)">Run</text>
 <text x="176" y="24" font-size="13" fill="var(--ink-faint)">Score</text>
@@ -76,11 +77,9 @@ Retrieval off, rerank still on. The difference from 14 is 6, and one switch move
 <text x="176" y="146" font-size="14" fill="var(--ink-faint)">12</text>
 <text x="268" y="146" font-size="14" fill="var(--ink-faint)">2</text>
 </svg>
-
-Retrieval off and the base term doubled. Two switches moved, so 2 is not Δ(retrieval).
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 156" role="img">
-<title>Confounded run, two switches, difference 2</title>
+  </Step>
+  <Step caption="Two switches moved, so 2 is not the retrieval ablation.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 156" role="img" aria-label="Confounded run, two switches, difference 2" class="h-auto w-full text-ink">
 <rect x="12" y="128" width="336" height="24" rx="4" fill="var(--raised)" stroke="var(--danger)"></rect>
 <text x="16" y="24" font-size="13" fill="var(--ink-faint)">Run</text>
 <text x="176" y="24" font-size="13" fill="var(--ink-faint)">Score</text>
@@ -98,6 +97,8 @@ Retrieval off and the base term doubled. Two switches moved, so 2 is not Δ(retr
 <text x="176" y="145" font-size="14" fill="var(--danger)">12</text>
 <text x="268" y="145" font-size="14" fill="var(--danger)">2</text>
 </svg>
+  </Step>
+</StepFigure>
 
 ## One piece
 

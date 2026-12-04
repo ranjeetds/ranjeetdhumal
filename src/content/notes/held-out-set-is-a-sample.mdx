@@ -27,16 +27,19 @@ $$
 
 The rows go in. The mean comes out. The width still knows n.
 
+<Figure caption="Rows in, mean out, and the width still depends on n.">
+
 ```mermaid
 flowchart LR
   rows[Held-out rows] --> mean[Sample mean]
   mean --> band[Wilson interval]
 ```
 
-Fifteen of the twenty rows are correct. A filled square is a 1.
+</Figure>
 
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 96" role="img">
-<title>Twenty held-out rows, fifteen correct</title>
+<StepFigure id="held-out-interval" title="A held-out mean with n on the whisker">
+  <Step caption="Fifteen of the twenty rows are correct.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 96" role="img" aria-label="Twenty held-out rows, fifteen correct" class="h-auto w-full text-ink">
 <text x="16" y="24" font-size="14" fill="currentColor">15 correct, n = 20</text>
 <rect x="24" y="46" width="12" height="12" rx="2" fill="var(--accent)"></rect>
 <rect x="40" y="46" width="12" height="12" rx="2" fill="var(--accent)"></rect>
@@ -60,11 +63,9 @@ Fifteen of the twenty rows are correct. A filled square is a 1.
 <rect x="328" y="46" width="12" height="12" rx="2" fill="var(--accent)"></rect>
 <text x="16" y="84" font-size="13" fill="var(--ink-faint)">Filled square: correct. Open square: wrong.</text>
 </svg>
-
-The mean of that strip is 0.75.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 110" role="img">
-<title>The same rows with the mean marked</title>
+  </Step>
+  <Step caption="The mean of those rows is 0.75.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 110" role="img" aria-label="The same rows with the mean marked" class="h-auto w-full text-ink">
 <text x="16" y="22" font-size="14" fill="currentColor">mean 0.75</text>
 <rect x="24" y="40" width="12" height="12" rx="2" fill="var(--accent)"></rect>
 <rect x="40" y="40" width="12" height="12" rx="2" fill="var(--accent)"></rect>
@@ -90,11 +91,9 @@ The mean of that strip is 0.75.
 <circle cx="250" cy="78" r="5" fill="var(--accent)"></circle>
 <text x="196" y="100" font-size="13" fill="currentColor">0.75</text>
 </svg>
-
-The whisker is the Wilson interval. n sits on it.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 120" role="img">
-<title>Wilson interval for the held-out accuracy, with n labeled</title>
+  </Step>
+  <Step caption="The whisker is the Wilson interval, and n sits on it.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 120" role="img" aria-label="Wilson interval for the held-out accuracy, with n labeled" class="h-auto w-full text-ink">
 <text x="16" y="22" font-size="14" fill="currentColor">Wilson interval, n = 20</text>
 <line x1="40" y1="62" x2="320" y2="62" stroke="var(--line-strong)"></line>
 <line x1="188.8" y1="48" x2="188.8" y2="76" stroke="var(--accent)" stroke-width="2"></line>
@@ -105,6 +104,8 @@ The whisker is the Wilson interval. n sits on it.
 <text x="312" y="96" font-size="13" fill="var(--ink-faint)">1</text>
 <text x="214" y="44" font-size="13" fill="currentColor">n = 20</text>
 </svg>
+  </Step>
+</StepFigure>
 
 ## The interval
 

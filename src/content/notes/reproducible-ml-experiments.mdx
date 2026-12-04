@@ -27,6 +27,8 @@ $$
 
 `statistics.variance` is that sum. The docs call it the sample variance with Bessel's correction, N−1 degrees of freedom.
 
+<Figure caption="Seed and split go into one command.">
+
 ```mermaid
 flowchart LR
   seed[Seed] --> command[One command]
@@ -34,10 +36,11 @@ flowchart LR
   command --> number[Printed number]
 ```
 
-Seed 0, and a test split of four rows.
+</Figure>
 
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 96" role="img">
-<title>Seed and split size for one rerun</title>
+<StepFigure id="repro-checklist" title="Seed, split, and the command">
+  <Step caption="Seed 0, and a test split of four rows.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 96" role="img" aria-label="Seed and split size for one rerun" class="h-auto w-full text-ink">
 <rect x="16" y="28" width="150" height="48" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
 <text x="28" y="48" font-size="12" fill="var(--accent)">Seed</text>
 <text x="28" y="66" font-size="16" fill="currentColor">0</text>
@@ -45,11 +48,9 @@ Seed 0, and a test split of four rows.
 <text x="198" y="48" font-size="12" fill="var(--ink-faint)">Split</text>
 <text x="198" y="66" font-size="16" fill="var(--ink-faint)">test_n = 4</text>
 </svg>
-
-The command, and the test rows it printed for seed 0.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 108" role="img">
-<title>The command and the four test rows from seed 0</title>
+  </Step>
+  <Step caption="The command, and the test rows it printed for seed 0.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 108" role="img" aria-label="The command and the four test rows from seed 0" class="h-auto w-full text-ink">
 <rect x="16" y="16" width="328" height="36" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
 <text x="28" y="39" font-size="13" fill="currentColor">held_out_mean(seed=0, rows, test_n=4)</text>
 <rect x="16" y="64" width="36" height="28" rx="4" fill="var(--accent)"></rect>
@@ -58,11 +59,9 @@ The command, and the test rows it printed for seed 0.
 <rect x="142" y="64" width="36" height="28" rx="4" fill="var(--raised)" stroke="var(--line-strong)"></rect>
 <text x="190" y="83" font-size="14" fill="currentColor">1, 1, 0, 0</text>
 </svg>
-
-The same command a second time. The mean matches. Eight seeds are the spread, not a second definition of the seed.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 108" role="img">
-<title>A second call with seed 0 matches, and eight seeds have a variance</title>
+  </Step>
+  <Step caption="The same command a second time matches.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 108" role="img" aria-label="A second call with seed 0 matches, and eight seeds have a variance" class="h-auto w-full text-ink">
 <rect x="16" y="16" width="156" height="76" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
 <text x="28" y="40" font-size="12" fill="var(--accent)">Second call</text>
 <text x="28" y="62" font-size="16" fill="currentColor">0.5</text>
@@ -72,6 +71,8 @@ The same command a second time. The mean matches. Eight seeds are the spread, no
 <text x="200" y="62" font-size="14" fill="currentColor">variance</text>
 <text x="200" y="80" font-size="12" fill="currentColor">0.025669642857142856</text>
 </svg>
+  </Step>
+</StepFigure>
 
 ## Seed, split, command
 

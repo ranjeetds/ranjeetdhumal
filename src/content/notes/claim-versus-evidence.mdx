@@ -11,7 +11,7 @@ objectives:
   - Label a claim, the evidence, and a limit as three sentences.
   - Reject a card whose claim copies the evidence, or whose limit is blank.
 furtherReading:
-  - title: Breiman, Statistical Modeling: The Two Cultures
+  - title: "Breiman, Statistical Modeling: The Two Cultures"
     href: https://doi.org/10.1214/ss/1009213726
 ---
 
@@ -23,6 +23,8 @@ $$
 
 The claim has to be a different sentence from the evidence, and the limit has to be filled in.
 
+<Figure caption="Claim, evidence, and limit meet in one check.">
+
 ```mermaid
 flowchart TB
   claim[Claim] --> check[Carry check]
@@ -30,10 +32,11 @@ flowchart TB
   limit[Limit] --> check
 ```
 
-The claim, alone. It is the abstract's first sentence.
+</Figure>
 
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 132" role="img">
-<title>Claim sentence highlighted, evidence and limit still empty</title>
+<StepFigure id="claim-sentences" title="Three labeled sentences">
+  <Step caption="The claim alone is the abstract's first sentence.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 132" role="img" aria-label="Claim sentence highlighted, evidence and limit still empty" class="h-auto w-full text-ink">
 <rect x="12" y="12" width="336" height="32" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
 <text x="20" y="33" font-size="13" fill="currentColor">Claim: two cultures</text>
 <rect x="12" y="52" width="336" height="32" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
@@ -41,11 +44,9 @@ The claim, alone. It is the abstract's first sentence.
 <rect x="12" y="92" width="336" height="32" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
 <text x="20" y="113" font-size="13" fill="var(--ink-faint)">Limit</text>
 </svg>
-
-The evidence line names the two assumptions in the next sentences of the abstract.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 132" role="img">
-<title>Claim and evidence filled, limit still empty</title>
+  </Step>
+  <Step caption="The evidence line names the two assumptions.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 132" role="img" aria-label="Claim and evidence filled, limit still empty" class="h-auto w-full text-ink">
 <rect x="12" y="12" width="336" height="32" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
 <text x="20" y="33" font-size="13" fill="currentColor">Claim: two cultures</text>
 <rect x="12" y="52" width="336" height="32" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
@@ -53,11 +54,9 @@ The evidence line names the two assumptions in the next sentences of the abstrac
 <rect x="12" y="92" width="336" height="32" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
 <text x="20" y="113" font-size="13" fill="var(--ink-faint)">Limit</text>
 </svg>
-
-The limit. Exclusive dependence is the objection. A stochastic model is not banned.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 132" role="img">
-<title>Three labeled sentences, and the carry check passes</title>
+  </Step>
+  <Step caption="The limit is exclusive dependence, not a ban.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 132" role="img" aria-label="Three labeled sentences, and the carry check passes" class="h-auto w-full text-ink">
 <rect x="12" y="12" width="336" height="32" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
 <text x="20" y="33" font-size="13" fill="currentColor">Claim: two cultures</text>
 <rect x="12" y="52" width="336" height="32" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
@@ -65,6 +64,8 @@ The limit. Exclusive dependence is the objection. A stochastic model is not bann
 <rect x="12" y="92" width="336" height="32" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
 <text x="20" y="113" font-size="13" fill="currentColor">Limit: not a ban. Carry is true.</text>
 </svg>
+  </Step>
+</StepFigure>
 
 ## Three sentences
 

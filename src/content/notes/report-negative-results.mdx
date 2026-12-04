@@ -8,7 +8,7 @@ publishedAt: 2026-11-27
 updatedAt: 2026-12-04
 tags: [method, reporting]
 prerequisites:
-  - Ablation tests: remove one piece and read the table
+  - "Ablation tests: remove one piece and read the table"
 objectives:
   - Average every finished delta, including the negative ones.
   - Compare that average with the average after the negative rows are dropped.
@@ -27,6 +27,8 @@ $$
 
 K is every finished delta. The second mean uses only the rows that are not negative.
 
+<Figure caption="Keep every finished delta, or drop the negative rows.">
+
 ```mermaid
 flowchart LR
   finished[Finished deltas] --> kept[Keep every row]
@@ -35,10 +37,11 @@ flowchart LR
   dropped --> keptMean[Mean of the rest]
 ```
 
-Eight finished deltas. The negative ones are still in the row.
+</Figure>
 
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 108" role="img">
-<title>Eight finished deltas, including three negative values</title>
+<StepFigure id="negative-rows" title="A negative row kept in the table">
+  <Step caption="Eight finished deltas. The negative ones are still in the row.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 108" role="img" aria-label="Eight finished deltas, including three negative values" class="h-auto w-full text-ink">
 <text x="16" y="22" font-size="14" fill="currentColor">Eight finished deltas</text>
 <rect x="16" y="40" width="36" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
 <text x="26" y="59" font-size="14" fill="currentColor">4</text>
@@ -58,11 +61,9 @@ Eight finished deltas. The negative ones are still in the row.
 <text x="316" y="59" font-size="14" fill="var(--danger)">-1</text>
 <text x="16" y="92" font-size="13" fill="var(--ink-faint)">Negative cells stay in the row.</text>
 </svg>
-
-The negative cells are marked kept. The tie at 0 stays too. It is not a negative row.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 108" role="img">
-<title>Negative deltas outlined as kept</title>
+  </Step>
+  <Step caption="The negative cells are marked kept. The tie at 0 stays.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 108" role="img" aria-label="Negative deltas outlined as kept" class="h-auto w-full text-ink">
 <text x="16" y="22" font-size="14" fill="currentColor">Negative rows kept</text>
 <rect x="16" y="40" width="36" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
 <text x="26" y="59" font-size="14" fill="currentColor">4</text>
@@ -82,11 +83,9 @@ The negative cells are marked kept. The tie at 0 stays too. It is not a negative
 <text x="316" y="59" font-size="14" fill="var(--danger)">-1</text>
 <text x="16" y="92" font-size="13" fill="var(--accent)">Kept: -2, -5, -1</text>
 </svg>
-
-Both means, from the same eight numbers. The right-hand mean is what the table says if the negative rows are deleted.
-
-<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 132" role="img">
-<title>Mean of all eight deltas beside the mean with negatives removed</title>
+  </Step>
+  <Step caption="Dropping the negative rows moves the mean from 1/4 to 2.">
+<svg style="display:block;width:100%;height:auto;max-width:100%;color:inherit" viewBox="0 0 360 132" role="img" aria-label="Mean of all eight deltas beside the mean with negatives removed" class="h-auto w-full text-ink">
 <text x="16" y="22" font-size="14" fill="currentColor">Same deltas, two means</text>
 <rect x="16" y="40" width="156" height="52" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
 <text x="28" y="62" font-size="13" fill="var(--ink-faint)">All eight</text>
@@ -96,6 +95,8 @@ Both means, from the same eight numbers. The right-hand mean is what the table s
 <text x="200" y="82" font-size="18" fill="currentColor">2</text>
 <text x="16" y="116" font-size="13" fill="var(--ink-faint)">The zero stays in both means.</text>
 </svg>
+  </Step>
+</StepFigure>
 
 ## The two means
 
