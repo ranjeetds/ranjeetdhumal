@@ -1,0 +1,117 @@
+---
+title: "Probability as weight over outcomes that are still open"
+metaTitle: "Probability as weight over open outcomes"
+description: "Probability as weight over outcomes that are still open, covering a distribution over three outcomes that sums to one, with one diagram and runnable code."
+topic: artificial-intelligence
+maturity: budding
+publishedAt: 2026-11-27
+tags: [probability, uncertainty]
+objectives:
+  - Separate a preferred answer from a probability.
+  - Say what has to be true before a score is a chance.
+---
+
+Three outcomes are still open. A weight on each one is how that outcome enters the average. The heaviest outcome is a preferred label. The expectation keeps the other weights in the sum.
+
+$$
+\mathbb{E}[r] = \sum_i p_i r_i
+$$
+
+[Probability weights that must add to one](/knowledge/probability-adds-to-one) owns the rule that the weights are non-negative and sum to 1. This page starts from a triple that already passes, and uses it. Equation (3.9) in Goodfellow, Bengio, and Courville, section 3.8, is that sum for a discrete variable.
+
+## The picture
+
+<StepFigure id="open-outcomes" title="Weights, then the average">
+  <Step caption="A, B, and C are still open.">
+    <svg viewBox="0 0 360 150" class="h-auto w-full text-ink" role="img" aria-label="Three open outcomes labeled A, B, and C.">
+      <rect x="36" y="36" width="72" height="72" rx="8" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="144" y="36" width="72" height="72" rx="8" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="252" y="36" width="72" height="72" rx="8" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="72" y="78" text-anchor="middle" fill="currentColor" font-size="18">A</text>
+      <text x="180" y="78" text-anchor="middle" fill="currentColor" font-size="18">B</text>
+      <text x="288" y="78" text-anchor="middle" fill="currentColor" font-size="18">C</text>
+    </svg>
+  </Step>
+  <Step caption="Weights 1/2, 1/3, and 1/6. They sum to 1.">
+    <svg viewBox="0 0 360 180" class="h-auto w-full text-ink" role="img" aria-label="Bars of height matching weights 1/2, 1/3, and 1/6.">
+      <line x1="28" y1="132" x2="332" y2="132" stroke="var(--line-strong)"></line>
+      <rect x="48" y="36" width="48" height="96" fill="var(--accent)"></rect>
+      <rect x="156" y="68" width="48" height="64" fill="var(--accent)"></rect>
+      <rect x="264" y="100" width="48" height="32" fill="var(--accent)"></rect>
+      <text x="72" y="158" text-anchor="middle" fill="currentColor" font-size="14">A 1/2</text>
+      <text x="180" y="158" text-anchor="middle" fill="currentColor" font-size="14">B 1/3</text>
+      <text x="288" y="158" text-anchor="middle" fill="currentColor" font-size="14">C 1/6</text>
+    </svg>
+  </Step>
+  <Step caption="Terms 0, 2, and 2. The expectation is 4. The mode pays 0.">
+    <svg viewBox="0 0 360 188" class="h-auto w-full text-ink" role="img" aria-label="Payoff terms 0, 2, and 2. Expectation 4. Mode A pays 0.">
+      <line x1="28" y1="120" x2="332" y2="120" stroke="var(--line-strong)"></line>
+      <rect x="48" y="24" width="48" height="96" fill="var(--accent)"></rect>
+      <rect x="156" y="56" width="48" height="64" fill="var(--accent)"></rect>
+      <rect x="264" y="88" width="48" height="32" fill="var(--accent)"></rect>
+      <text x="72" y="146" text-anchor="middle" fill="currentColor" font-size="14">term 0</text>
+      <text x="180" y="146" text-anchor="middle" fill="currentColor" font-size="14">term 2</text>
+      <text x="288" y="146" text-anchor="middle" fill="currentColor" font-size="14">term 2</text>
+      <text x="180" y="176" text-anchor="middle" fill="currentColor" font-size="15">expectation 4 · mode A pays 0</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+Payoffs are 0, 6, and 12. The bar heights are the weights. The terms are weight times payoff.
+
+## Code
+
+```python
+import sys
+from fractions import Fraction
+
+print("python", sys.version.split()[0])
+
+outcomes = [
+    ("A", Fraction(1, 2), 0),
+    ("B", Fraction(1, 3), 6),
+    ("C", Fraction(1, 6), 12),
+]
+total = sum((weight for _, weight, _ in outcomes), Fraction(0))
+print("sum", total)
+mode = max(outcomes, key=lambda item: item[1])
+print("mode", mode[0], "weight", mode[1], "payoff", mode[2])
+expected = Fraction(0)
+for name, weight, payoff in outcomes:
+    term = weight * payoff
+    expected += term
+    print(name, "weight", weight, "payoff", payoff, "term", term)
+print("expected", expected)
+```
+
+```text
+python 3.12.3
+sum 1
+mode A weight 1/2 payoff 0
+A weight 1/2 payoff 0 term 0
+B weight 1/3 payoff 6 term 2
+C weight 1/6 payoff 12 term 2
+expected 4
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+Name the mode and the expectation from the printout. The mode is A, payoff 0. The expectation is 4. The sum line is 1, which is the pass this page assumed.
+
+## Pitfalls
+
+| Mistake | What you answered | What the weights were for |
+| --- | --- | --- |
+| Report the mode and call it the average | The heaviest label | Every term, including the zeros |
+| Drop an open outcome because its payoff is awkward | A smaller set | Put the outcome in the sum, or say the set changed |
+| Treat a weight that fails the sum check as ready | A score in the shape of a chance | Send it through the weights page first |
+
+## Sources
+
+- Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning, chapter 3](https://www.deeplearningbook.org/contents/prob.html). MIT Press, 2016. Section 3.8, Expectation, Variance and Covariance, equation (3.9).
+
+## Next
+
+[Bayes' rule: how a new fact updates a probability](/knowledge/bayes-update) is what happens to these weights when a fact arrives.
