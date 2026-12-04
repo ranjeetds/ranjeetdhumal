@@ -107,7 +107,7 @@ pipeline_inside_cv_mean 0.4950000000000001
 
 ## Groups and time
 
-Four customers, three rows each. `GroupKFold` keeps an id on one side. I ran the snippet on scikit-learn 1.9.1. The asserts passed.
+Four customers, three rows each. `GroupKFold` keeps an id on one side. Tested with Python 3.12.3, scikit-learn 1.9.1, and NumPy 2.5.5. The asserts passed.
 
 ```python
 import numpy as np
@@ -121,7 +121,7 @@ for train, test in GroupKFold(n_splits=4).split(X, groups=groups):
     assert set(groups[train]).isdisjoint(groups[test])
 ```
 
-Rows already in time order. `TimeSeriesSplit` puts each test block after its training block. Same version. The asserts passed.
+Rows already in time order. `TimeSeriesSplit` puts each test block after its training block. Tested with the same versions. The asserts passed.
 
 ```python
 import numpy as np
@@ -152,6 +152,4 @@ for train, test in TimeSeriesSplit(n_splits=3).split(X):
 
 ## How I'd learn it
 
-I work as a senior data scientist in Pune. I fine-tune and deploy language models, and I build multi-agent systems and the evaluation pipelines that score them. I have trained more than 2,000 people on generative AI.
-
-A number from one of those pipelines is only as honest as the split. How I'd learn it: run the script above, then change one thing at a time. Give several rows the same id and separate them with `GroupKFold`. Sort rows by time and separate them with `TimeSeriesSplit`. Delete a column that would not exist at decision time, and watch whether the number collapses.
+Run the script above, then change one thing at a time. Give several rows the same id and separate them with `GroupKFold`. Sort rows by time and separate them with `TimeSeriesSplit`. Delete a column that would not exist at decision time, and watch whether the number collapses.
