@@ -8,8 +8,8 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
     "postinstall": "playwright install chromium",
+    "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

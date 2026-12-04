@@ -1,6 +1,6 @@
 ---
-title: Leakage and the split
-description: A held-out score lies when a test row helped build a feature, a selector, or a threshold. Four leaks, then a script that prints both scores.
+title: 'Data leakage: how to spot and prevent it'
+description: Data leakage is using information during training that would not be available at prediction time, which makes the held-out score flatter the next batch.
 field: machine-learning
 order: 12
 publishedAt: 2026-11-21
@@ -12,9 +12,21 @@ diagram: split
 
 ## What leakage is
 
-Leakage is a path from the answer into the fit: a feature, a statistic computed on every row, a duplicate, or a later timestamp. Training rows may shape the model. A test row that took part in that shaping is no longer a test, and the score measures the shortcut.
+Leakage is using information during training that would not be available at prediction time. A scaler fit on the test rows uses their feature statistics. The label is not what crossed.
 
-The drawing is the preprocess path. The feature was fit on both sides.
+Unseen data:
+
+$$
+\mathbb{E}_{(x,y)\sim P}\bigl[L(f_D(x), y)\bigr]
+$$
+
+Both sides in one fit:
+
+$$
+\phi = \mathrm{fit}_{\phi}(D_{\mathrm{train}} \cup D_{\mathrm{test}})
+$$
+
+`phi` depends on the test fold, so the held-out points are no longer independent of the fitted model.
 
 ## Four kinds
 
@@ -23,11 +35,40 @@ The drawing is the preprocess path. The feature was fit on both sides.
 | Target | A column I would not have at decision time, or a rewrite of the label | Drop it |
 | Preprocess | A scaler, imputer, vocabulary, or `SelectKBest` fit on train and test together | Fit it inside a `Pipeline`, on the training fold only |
 | Time | A later row on the training side of a random split | `TimeSeriesSplit`, or cut on a date |
-| Group | The same person, document, or duplicate on both sides | `GroupKFold`, after every copy of an entity is on one side |
+| Group | The same person, document, or duplicate on both sides | `GroupKFold`, so that every row of an entity stays on one side |
+
+## Inside the fold
+
+Fit on every row, then split. Or split, then fit inside the fold.
+
+```mermaid
+flowchart TB
+  subgraph wrong [Wrong: fit on all, then split]
+    direction LR
+    W1[All rows] --> W2[Fit phi] --> W3[Split] --> W4[Score]
+  end
+  subgraph right [Right: split, then fit inside each fold]
+    direction LR
+    R1[Fold k] --> R2[Fit on train] --> R3[Score on test] --> R4[Average over K]
+  end
+  wrong ~~~ right
+```
+
+$$
+\mathrm{CV}
+=
+\frac{1}{K}
+\sum_{k=1}^{K}
+\frac{1}{\lvert D_{\mathrm{test}}^{(k)}\rvert}
+\sum_{(x,y)\in D_{\mathrm{test}}^{(k)}}
+L\bigl(f_k(\phi_k(x)), y\bigr)
+$$
+
+`phi_k` and `f_k` are fit only on the training fold.
 
 ## What the script printed
 
-Two hundred rows. Ten thousand standard-normal columns. Labels drawn at random, 99 positive and 101 negative. Seed 0. A fair accuracy sits near that balance.
+200 rows. 10,000 standard-normal columns. Random labels. Seed 0.
 
 ```python
 import sys
@@ -81,7 +122,7 @@ report(
 )
 ```
 
-Printed output, copied as it came out:
+Printed:
 
 ```text
 python 3.12.3
@@ -103,11 +144,11 @@ pipeline_inside_cv_mean 0.4950000000000001
 | `select_on_all_rows` | 0.8450000000000001 |
 | `pipeline_inside_cv` | 0.4950000000000001 |
 
-`SelectKBest` fit on every row kept 25 noise columns that matched the labels, including the labels in the test folds. That mean is 0.8450000000000001. The same scaler and selector inside the pipeline, refit on each training fold, printed 0.4950000000000001. The scaler alone, fit on every row, printed 0.5. On this draw, accuracy caught the selector. It did not catch the scaler.
+The selector inflated this accuracy. The scaler did not.
 
 ## Groups and time
 
-Four customers, three rows each. `GroupKFold` keeps an id on one side. Tested with Python 3.12.3, scikit-learn 1.9.1, and NumPy 2.5.5. The asserts passed.
+`GroupKFold`, so that every row of one customer stays on one side.
 
 ```python
 import numpy as np
@@ -121,7 +162,20 @@ for train, test in GroupKFold(n_splits=4).split(X, groups=groups):
     assert set(groups[train]).isdisjoint(groups[test])
 ```
 
-Rows already in time order. `TimeSeriesSplit` puts each test block after its training block. Tested with the same versions. The asserts passed.
+Twelve ordered rows. Three splits.
+
+```mermaid
+flowchart LR
+  subgraph f1 [Fold 1]
+    A1[train 0 to 2] --> B1[test 3 to 5]
+  end
+  subgraph f2 [Fold 2]
+    A2[train 0 to 5] --> B2[test 6 to 8]
+  end
+  subgraph f3 [Fold 3]
+    A3[train 0 to 8] --> B3[test 9 to 11]
+  end
+```
 
 ```python
 import numpy as np
@@ -134,13 +188,15 @@ for train, test in TimeSeriesSplit(n_splits=3).split(X):
     assert int(train.max()) < int(test.min())
 ```
 
+Tested with Python 3.12.3, scikit-learn 1.9.1, and NumPy 2.5.5. The asserts passed.
+
 ## Checklist
 
 | Check | Pass |
 | --- | --- |
 | The preprocess is a step in the pipeline the split fits | Scaler, imputer, selector, and model share one training fold |
 | The target is not hiding in a column | No feature is a function of the label, or known only after the decision |
-| One entity stays on one side | `GroupKFold`, or duplicate keys removed before the shuffle |
+| One entity stays on one side | `GroupKFold`, so that one entity stays on one side, or duplicate keys removed before the shuffle |
 | Test rows are later than train rows | `TimeSeriesSplit`, or a cutoff date |
 | A flattering score is rerun without the suspect column | The number drops when the shortcut is gone |
 
@@ -152,4 +208,4 @@ for train, test in TimeSeriesSplit(n_splits=3).split(X):
 
 ## How I'd learn it
 
-Run the script above, then change one thing at a time. Give several rows the same id and separate them with `GroupKFold`. Sort rows by time and separate them with `TimeSeriesSplit`. Delete a column that would not exist at decision time, and watch whether the number collapses.
+Run the script. Then change the id, the time order, or one column.
