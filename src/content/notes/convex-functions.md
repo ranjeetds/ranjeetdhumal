@@ -31,7 +31,7 @@ $$
 \nabla f(x) = 0
 $$
 
-Top: the chord of w squared from −2 to 2 sits on the endpoints and above the graph. Bottom: the chord between the two printed minima of w to the fourth minus 4 w squared plus w passes below the graph.
+The curves are the two functions in the script below, not a figure from Boyd or Goodfellow. Top: the chord of w squared from −2 to 2 sits on the endpoints and above the graph. Bottom: the chord between the two printed minima of w to the fourth minus 4 w squared plus w passes below the graph.
 
 <svg style="display:block;width:100%;height:auto;max-width:100%" viewBox="0 0 360 372" class="h-auto w-full text-ink" role="img">
 <text x="16" y="16" font-size="13" fill="currentColor">w squared</text>

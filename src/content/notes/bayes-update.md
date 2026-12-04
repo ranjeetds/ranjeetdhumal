@@ -25,7 +25,7 @@ $$
 
 Section 3.11 of Goodfellow, Bengio, and Courville writes that as equation (3.42). The two values of x are the rows H1 and H2, and y is the fact. P(y) is the sum of the unnormalized products, not a third input.
 
-Prior times likelihood, then divide by the sum of those products.
+The flow and the four tables are this worked example. They are not a figure from the book. Prior times likelihood, then divide by the sum of those products.
 
 ```mermaid
 flowchart TB

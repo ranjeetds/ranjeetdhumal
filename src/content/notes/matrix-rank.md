@@ -15,6 +15,8 @@ objectives:
 furtherReading:
   - title: Deep Learning, chapter 2, sections 2.4 and 2.11
     href: https://www.deeplearningbook.org/contents/linear_algebra.html
+  - title: Margalit and Rabinoff, Interactive Linear Algebra, The Rank Theorem
+    href: https://textbooks.math.gatech.edu/ila/rank-thm.html
   - title: numpy.linalg.matrix_rank
     href: https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_rank.html
 ---
@@ -25,9 +27,9 @@ $$
 \operatorname{rank}(A) = \dim(\operatorname{im}(A))
 $$
 
-In the plane, a square map has rank 2 when the columns point different ways, rank 1 when they lie on one line, and rank 0 when both are the origin. Goodfellow, Bengio, and Courville describe the columns as directions you can travel (section 2.4) and a determinant of 0 as space contracted completely along at least one dimension (section 2.11). The count itself is `numpy.linalg.matrix_rank`.
+Margalit and Rabinoff define rank(A) as the dimension of the column space. That column space is the image of the map. In the plane, a square map has rank 2 when the columns point different ways, rank 1 when they lie on one line, and rank 0 when both are the origin. Goodfellow, Bengio, and Courville describe the columns as directions you can travel (section 2.4) and a determinant of 0 as space contracted completely along at least one dimension (section 2.11). They do not define the word rank. The count itself is `numpy.linalg.matrix_rank`.
 
-The singular matrix sends both basis directions onto one line. The vector (2, −1) lands on the origin. Rank 1.
+The picture uses the columns the script prints, (1, 2) and (2, 4), and the kernel (2, −1). It is not a figure from either book. The singular matrix sends both basis directions onto one line. The vector (2, −1) lands on the origin. Rank 1.
 
 <svg style="display:block;width:100%;height:auto;max-width:100%" viewBox="0 0 360 210" class="h-auto w-full text-ink" role="img">
 <text x="16" y="22" font-size="13" fill="currentColor">input</text>
@@ -100,9 +102,11 @@ Column 1 is twice column 0, so both images lie on the line through (1, 2). The d
 
 ## Sources
 
+Dan Margalit and Joseph Rabinoff. [Interactive Linear Algebra](https://textbooks.math.gatech.edu/ila/rank-thm.html), The Rank Theorem: rank(A) is the dimension of the column space.
+
 Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/contents/linear_algebra.html), chapter 2, sections 2.4 and 2.11. MIT Press, 2016.
 
-[`numpy.linalg.matrix_rank`](https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_rank.html).
+[`numpy.linalg.matrix_rank`](https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_rank.html) is the count the script printed.
 
 ## Next
 

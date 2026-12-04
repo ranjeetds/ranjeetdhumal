@@ -29,7 +29,7 @@ $$
 u = 3x + 1, \qquad y = u^2
 $$
 
-Goodfellow, Bengio, and Courville set the same composition up in section 6.5.2: an outer function of an inner function. Walking that product backward through a graph, without redoing this arithmetic, is [Backpropagation reuses a slope instead of recomputing it](/knowledge/backpropagation-reuses-slopes).
+Goodfellow, Bengio, and Courville set the same composition up in section 6.5.2: an outer function of an inner function. The three pictures are the script at x = 2, not a figure from the book. Walking that product backward through a graph, without redoing this arithmetic, is [Backpropagation reuses a slope instead of recomputing it](/knowledge/backpropagation-reuses-slopes).
 
   
 At x = 2 the inner slope du/dx is 3, and u is 7.

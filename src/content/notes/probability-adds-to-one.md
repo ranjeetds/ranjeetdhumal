@@ -21,7 +21,7 @@ $$
 0 \le p_i \le 1, \qquad \sum_i p_i = 1
 $$
 
-Goodfellow, Bengio, and Courville state the same two properties for a probability mass function in section 3.3.1: every value lies between 0 and 1, and the values are normalized.
+Goodfellow, Bengio, and Courville state the same two properties for a probability mass function in section 3.3.1: every value lies between 0 and 1, and the values are normalized. The two stacks are the first two triples in the script below, not a figure from the book.
 
   
 1/5, 1/2, and 3/10 stack to the line at 1.
