@@ -141,7 +141,7 @@ for cut in range(1, len(rows)):
         show(value),
     )
 
-value, cut, left, right = max(scored)
+value, cut, left, right = max(scored, key=lambda item: (item[0], -item[1]))
 print("best_cut", cut)
 print("w_left", show(weight(left)))
 print("w_right", show(weight(right)))
@@ -185,7 +185,7 @@ Tested with Python 3.12.3. No extra packages. A second run printed the same line
 | Quoting 18 as a test score | 18 is the loss reduction on these four rows | Score a later batch on its own |
 | Growing the next tree on the same `g` | `g` was taken at `yhat0` | Recompute `g` at `yhat1` before another tree |
 | Replacing the sum with an average | Each tree here is fit to the current gradient | Averaging is a different combination |
-| A tie in `L_split` | `max` keeps the first maximum | Print every cut, as this script does |
+| A tie in `L_split` | The key `(L_split, -cut)` keeps the earlier cut | Print every cut, as this script does |
 
 Shrinkage is the factor Chen and Guestrin put on a new tree so later trees still have a residual to fit. This script takes one step, at `eta` `1/2`.
 
