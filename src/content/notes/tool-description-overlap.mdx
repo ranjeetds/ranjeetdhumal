@@ -1,0 +1,109 @@
+---
+title: "How overlapping tool descriptions hide the right tool"
+metaTitle: "Overlapping tool descriptions"
+description: "How overlapping tool descriptions hide the right tool, covering a before-and-after of colliding tool descriptions, with a diagram and a short code check."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to contract-test one narrow agent tool"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Search your tool list for two names that can write the same path."
+furtherReading:
+  - title: "Read-only and write tools in an agent allowlist"
+    href: /knowledge/readonly-versus-write-tools
+  - title: "How to contract-test one narrow agent tool"
+    href: /knowledge/contract-test-one-tool
+---
+
+If draft_reply and compose_mail both write drafts/14.md, the log's tool name looks informative and is not.
+
+The desk is mid-task. Two writers for one path. This lesson asks you to do one thing and leave the rest of the card alone. If draft_reply and compose_mail both write drafts/14.md, the log's tool name looks informative and is not. You cannot tell which schema ran. Delete one. The surviving tool is the only writer.
+
+This is lesson 36 of 100, in the part Tools. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+If draft_reply and compose_mail both write drafts/14.md, the log's tool name looks informative and is not. You cannot tell which schema ran. Delete one. The surviving tool is the only writer.
+
+Suppose you ignore the rule and still removes compose_mail from the allow-list and from the code. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Two writers for one path. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Overlap is a word you should be able to point at on the card. Unknown tool On this step the proposal is Either writer. The act is: removes compose_mail from the allow-list and from the code.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: Both names, before the deletion.
+
+What is on the card and is not shown: The reason one was picked.
+
+The proposal we want, or the proposal we are prepared to refuse: Either writer.
+
+What your code does with it: removes compose_mail from the allow-list and from the code.
+
+Before the step the card reads: Two writers for one path.
+
+After a correct step the card reads: One writer. A proposal that names the deleted tool is an unknown-tool rejection.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Two writers for one path.
+2. List what the model will actually see: Both names, before the deletion.
+3. List what stays on the card and off the view: The reason one was picked.
+4. Say the proposal in the shape your schema expects: Either writer.
+5. Say what your code will do, including the refusal: removes compose_mail from the allow-list and from the code.
+6. Write the card you expect afterward: One writer. A proposal that names the deleted tool is an unknown-tool rejection.
+7. Name the cheap way to get a fluent wrong card: Leaving both and writing a prompt that says to prefer draft_reply. The other tool is still in the action space.
+8. Do the paper check before you turn the page: Search your tool list for two names that can write the same path. You want zero such pairs.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: Both names, before the deletion. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="proposal-vs-act" />
+
+The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is Either writer.. The program then removes compose_mail from the allow-list and from the code.. The card before the step: Two writers for one path. The card after the step: One writer. A proposal that names the deleted tool is an unknown-tool rejection.
+<AgentFigure id="schema-gate" />
+
+The proposal enters the schema before it enters the function. A shape the schema rejects becomes the next observation, and the function does not run. On this step the proposal is Either writer.. The program then removes compose_mail from the allow-list and from the code.. The card before the step: Two writers for one path. The card after the step: One writer. A proposal that names the deleted tool is an unknown-tool rejection.
+<AgentFigure id="draft-send" />
+
+Draft writes a file. Send is drawn as a different tool. In this course send is not registered, so a request for it cannot become a call. On this step the proposal is Either writer.. The program then removes compose_mail from the allow-list and from the code.. The card before the step: Two writers for one path. The card after the step: One writer. A proposal that names the deleted tool is an unknown-tool rejection.
+
+## Where this breaks
+
+Leaving both and writing a prompt that says to prefer draft_reply. The other tool is still in the action space.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Search your tool list for two names that can write the same path. You want zero such pairs.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we separate tools that read from tools that write.
+
+## Next
+
+Next we separate tools that read from tools that write.

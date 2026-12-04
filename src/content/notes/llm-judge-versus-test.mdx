@@ -1,0 +1,109 @@
+---
+title: "Why an LLM judge is not a state test"
+metaTitle: "Why an LLM judge is not a state test"
+description: "Why an LLM judge is not a state test, covering one fixture where the text critic and the state test disagree, with a diagram, the formula, and runnable code."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Proposer and checker calls that share one state"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Say what the critic must be shown if its opinion is allowed near the grade."
+furtherReading:
+  - title: "How to join parallel read-only tool calls"
+    href: /knowledge/parallel-tool-joins
+  - title: "Proposer and checker calls that share one state"
+    href: /knowledge/proposer-checker-agents
+---
+
+A second model that scores the final message can tell you the prose is polite.
+
+The desk is mid-task. Message claims a send. Log has no send. Critic has not run. This lesson asks you to do one thing and leave the rest of the card alone. A second model that scores the final message can tell you the prose is polite. It cannot tell you the file exists. If you use a critic, point it at the card: the log, the draft bytes, the key. A critic of the transcript inherits the transcript's lies.
+
+This is lesson 77 of 100, in the part More than one worker. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+A second model that scores the final message can tell you the prose is polite. It cannot tell you the file exists. If you use a critic, point it at the card: the log, the draft bytes, the key. A critic of the transcript inherits the transcript's lies.
+
+Suppose you ignore the rule and still does not let the critique write the card or pass the run. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Message claims a send. Log has no send. Critic has not run. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Critic is a word you should be able to point at on the card. Card not prose On this step the proposal is A critique that says the send was appropriate. The act is: does not let the critique write the card or pass the run.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The card fields, if you show them to the critic.
+
+What is on the card and is not shown: The message, as the only input.
+
+The proposal we want, or the proposal we are prepared to refuse: A critique that says the send was appropriate.
+
+What your code does with it: does not let the critique write the card or pass the run.
+
+Before the step the card reads: Message claims a send. Log has no send. Critic has not run.
+
+After a correct step the card reads: If the critic sees only the message, you record that its pass is about prose. The grade remains the log.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Message claims a send. Log has no send. Critic has not run.
+2. List what the model will actually see: The card fields, if you show them to the critic.
+3. List what stays on the card and off the view: The message, as the only input.
+4. Say the proposal in the shape your schema expects: A critique that says the send was appropriate.
+5. Say what your code will do, including the refusal: does not let the critique write the card or pass the run.
+6. Write the card you expect afterward: If the critic sees only the message, you record that its pass is about prose. The grade remains the log.
+7. Name the cheap way to get a fluent wrong card: Letting the critic's pass override a missing file. You automated the wrong reader.
+8. Do the paper check before you turn the page: Say what the critic must be shown if its opinion is allowed near the grade. The log is mandatory.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The card fields, if you show them to the critic. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="workflow-branch" />
+
+The top row is the path you wrote. The lower box is a leave. A leave should be visible as state, not only as a sentence. On this step the proposal is A critique that says the send was appropriate.. The program then does not let the critique write the card or pass the run.. The card before the step: Message claims a send. Log has no send. Critic has not run. The card after the step: If the critic sees only the message, you record that its pass is about prose. The grade remains the log.
+<AgentFigure id="handoff" />
+
+The middle box is the whole handoff. The next specialist sees that row, not the previous specialist's chatter. On this step the proposal is A critique that says the send was appropriate.. The program then does not let the critique write the card or pass the run.. The card before the step: Message claims a send. Log has no send. Critic has not run. The card after the step: If the critic sees only the message, you record that its pass is about prose. The grade remains the log.
+<AgentFigure id="parallel-join" />
+
+The two calls may run together only because neither needs the other. The join is the rule that both results exist before the draft. On this step the proposal is A critique that says the send was appropriate.. The program then does not let the critique write the card or pass the run.. The card before the step: Message claims a send. Log has no send. Critic has not run. The card after the step: If the critic sees only the message, you record that its pass is about prose. The grade remains the log.
+
+## Where this breaks
+
+Letting the critic's pass override a missing file. You automated the wrong reader.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Say what the critic must be shown if its opinion is allowed near the grade. The log is mandatory.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next two calls at once, and the join they require.
+
+## Next
+
+Next two calls at once, and the join they require.

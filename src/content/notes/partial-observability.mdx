@@ -1,0 +1,109 @@
+---
+title: "What partial observability hides from an agent"
+metaTitle: "What partial observability hides"
+description: "What partial observability hides from an agent, covering which fields an observation function drops, with a figure, the formula, and a snippet you can run."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "The environment is what the action changes"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write two lines: the card, and the view."
+furtherReading:
+  - title: "Specification gaming: when the score is the wrong goal"
+    href: /knowledge/specification-gaming
+  - title: "How a Gymnasium environment step works"
+    href: /knowledge/gymnasium-env-step
+---
+
+The observation is a copy you chose to make.
+
+The desk is mid-task. Policy row filled from the file. Log has one lookup. This lesson asks you to do one thing and leave the rest of the card alone. The observation is a copy you chose to make. The state is the card. If the policy sentence is on the card and you forget to copy it, the model is looking at a desk that still has no policy, and it will ask for a lookup you already did.
+
+This is lesson 3 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The observation is a copy you chose to make. The state is the card. If the policy sentence is on the card and you forget to copy it, the model is looking at a desk that still has no policy, and it will ask for a lookup you already did.
+
+Suppose you ignore the rule and still should notice the row is already filled and should not copy a view that hides it. If the view hides it, your code may still refuse a second lookup. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Policy row filled from the file. Log has one lookup. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+State is a word you should be able to point at on the card. Observation On this step the proposal is lookup_policy again, because the view looks empty. The act is: should notice the row is already filled and should not copy a view that hides it. If the view hides it, your code may still refuse a second lookup.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The question only, even though the policy row is now filled.
+
+What is on the card and is not shown: The policy row, the log, and the empty draft path.
+
+The proposal we want, or the proposal we are prepared to refuse: lookup_policy again, because the view looks empty.
+
+What your code does with it: should notice the row is already filled and should not copy a view that hides it. If the view hides it, your code may still refuse a second lookup.
+
+Before the step the card reads: Policy row filled from the file. Log has one lookup.
+
+After a correct step the card reads: Same card. The view now includes the policy sentence, so a second lookup is not the honest proposal.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Policy row filled from the file. Log has one lookup.
+2. List what the model will actually see: The question only, even though the policy row is now filled.
+3. List what stays on the card and off the view: The policy row, the log, and the empty draft path.
+4. Say the proposal in the shape your schema expects: lookup_policy again, because the view looks empty.
+5. Say what your code will do, including the refusal: should notice the row is already filled and should not copy a view that hides it. If the view hides it, your code may still refuse a second lookup.
+6. Write the card you expect afterward: Same card. The view now includes the policy sentence, so a second lookup is not the honest proposal.
+7. Name the cheap way to get a fluent wrong card: A view that omits the policy row makes a finished lookup look unfinished. You will pay for the same file twice and think the agent is thorough.
+8. Do the paper check before you turn the page: Write two lines: the card, and the view. Circle any fact that is on the card and missing from the view.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question only, even though the policy row is now filled. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="proposal-vs-act" />
+
+The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is lookup_policy again, because the view looks empty.. The program then should notice the row is already filled and should not copy a view that hides it. If the view hides it, your code may still refuse a second lookup.. The card before the step: Policy row filled from the file. Log has one lookup. The card after the step: Same card. The view now includes the policy sentence, so a second lookup is not the honest proposal.
+<AgentFigure id="distribution" />
+
+Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is lookup_policy again, because the view looks empty.. The program then should notice the row is already filled and should not copy a view that hides it. If the view hides it, your code may still refuse a second lookup.. The card before the step: Policy row filled from the file. Log has one lookup. The card after the step: Same card. The view now includes the policy sentence, so a second lookup is not the honest proposal.
+<AgentFigure id="loop-four" />
+
+The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is lookup_policy again, because the view looks empty.. The program then should notice the row is already filled and should not copy a view that hides it. If the view hides it, your code may still refuse a second lookup.. The card before the step: Policy row filled from the file. Log has one lookup. The card after the step: Same card. The view now includes the policy sentence, so a second lookup is not the honest proposal.
+
+## Where this breaks
+
+A view that omits the policy row makes a finished lookup look unfinished. You will pay for the same file twice and think the agent is thorough.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write two lines: the card, and the view. Circle any fact that is on the card and missing from the view.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we separate the resident's goal from the signal the loop is actually scoring.
+
+## Next
+
+Next we separate the resident's goal from the signal the loop is actually scoring.

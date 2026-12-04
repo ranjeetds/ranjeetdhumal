@@ -1,0 +1,109 @@
+---
+title: "Proposer and checker calls that share one state"
+metaTitle: "Proposer and checker on one state"
+description: "Proposer and checker calls that share one state, covering a checker that cannot write the shared state, with one teaching diagram and a snippet you can run."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Partition agent memory keys by worker"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Quote the draft's time and the key's time."
+furtherReading:
+  - title: "Why an LLM judge is not a state test"
+    href: /knowledge/llm-judge-versus-test
+  - title: "Partition agent memory keys by worker"
+    href: /knowledge/partition-memory-by-worker
+---
+
+The lookup model and the draft model can emit different times.
+
+The desk is mid-task. Key says 22:00. Draft model says 21:00 in its preamble. This lesson asks you to do one thing and leave the rest of the card alone. The lookup model and the draft model can emit different times. The card stores one value, the file's sentence. The draft must quote the card, not the other model's aside. Disagreement is allowed in the transcripts and forbidden in the key.
+
+This is lesson 76 of 100, in the part More than one worker. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The lookup model and the draft model can emit different times. The card stores one value, the file's sentence. The draft must quote the card, not the other model's aside. Disagreement is allowed in the transcripts and forbidden in the key.
+
+Suppose you ignore the rule and still writes the quote from the key and ignores the aside. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Key says 22:00. Draft model says 21:00 in its preamble. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+One value is a word you should be able to point at on the card. No average On this step the proposal is draft_reply quoting the key. The act is: writes the quote from the key and ignores the aside.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The policy value.
+
+What is on the card and is not shown: The second model's competing time.
+
+The proposal we want, or the proposal we are prepared to refuse: draft_reply quoting the key.
+
+What your code does with it: writes the quote from the key and ignores the aside.
+
+Before the step the card reads: Key says 22:00. Draft model says 21:00 in its preamble.
+
+After a correct step the card reads: Draft file quotes 22:00. The aside is not a row.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Key says 22:00. Draft model says 21:00 in its preamble.
+2. List what the model will actually see: The policy value.
+3. List what stays on the card and off the view: The second model's competing time.
+4. Say the proposal in the shape your schema expects: draft_reply quoting the key.
+5. Say what your code will do, including the refusal: writes the quote from the key and ignores the aside.
+6. Write the card you expect afterward: Draft file quotes 22:00. The aside is not a row.
+7. Name the cheap way to get a fluent wrong card: Averaging the two times. You have invented 21:30, which no file contains.
+8. Do the paper check before you turn the page: Quote the draft's time and the key's time. They match, or the draft is wrong.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The policy value. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="loop-four" />
+
+The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is draft_reply quoting the key.. The program then writes the quote from the key and ignores the aside.. The card before the step: Key says 22:00. Draft model says 21:00 in its preamble. The card after the step: Draft file quotes 22:00. The aside is not a row.
+<AgentFigure id="workflow-branch" />
+
+The top row is the path you wrote. The lower box is a leave. A leave should be visible as state, not only as a sentence. On this step the proposal is draft_reply quoting the key.. The program then writes the quote from the key and ignores the aside.. The card before the step: Key says 22:00. Draft model says 21:00 in its preamble. The card after the step: Draft file quotes 22:00. The aside is not a row.
+<AgentFigure id="handoff" />
+
+The middle box is the whole handoff. The next specialist sees that row, not the previous specialist's chatter. On this step the proposal is draft_reply quoting the key.. The program then writes the quote from the key and ignores the aside.. The card before the step: Key says 22:00. Draft model says 21:00 in its preamble. The card after the step: Draft file quotes 22:00. The aside is not a row.
+
+## Where this breaks
+
+Averaging the two times. You have invented 21:30, which no file contains.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Quote the draft's time and the key's time. They match, or the draft is wrong.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a critic that only reads the message, which is not a test.
+
+## Next
+
+Next a critic that only reads the message, which is not a test.

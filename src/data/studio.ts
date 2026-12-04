@@ -93,7 +93,7 @@ export interface StudioPath {
 export const studioModules = [
   {
     id: 'sample-mean',
-    title: 'A sample and its mean',
+    title: "How to compute a sample mean and what it says",
     subtitle: 'Draw from a fixed population and watch the mean move.',
     domainId: 'mathematics',
     status: 'live',
@@ -275,8 +275,8 @@ export const studioDomains = [
       },
     ],
     reading: [
-      { href: '/knowledge/a-sample-and-its-mean', title: 'A sample and its mean' },
-      { href: '/guides/a-matrix-is-a-map', title: 'A matrix is a map' },
+      { href: '/knowledge/sample-mean', title: "How to compute a sample mean and what it says" },
+      { href: '/guides/weight-matrix-as-a-map', title: "When a weight matrix is the map you meant" },
     ],
   },
   {
@@ -305,7 +305,7 @@ export const studioDomains = [
         modules: ['decision-boundaries'],
       },
     ],
-    reading: [{ href: '/knowledge/training-dynamics', title: 'Training Dynamics and Optimization' }],
+    reading: [{ href: '/knowledge/training-loss-curves', title: "Training loss curves and what the learning rate does" }],
   },
   {
     id: 'deep-learning',
@@ -329,7 +329,7 @@ export const studioDomains = [
       },
     ],
     reading: [
-      { href: '/knowledge/how-neural-networks-learn', title: 'How Neural Networks Learn' },
+      { href: '/knowledge/how-neural-networks-learn', title: "How neural networks learn: forward pass, then one step" },
       { href: '/videos#but-what-is-a-neural-network', title: 'But what is a neural network?' },
       {
         href: '/videos#building-micrograd',
@@ -374,7 +374,7 @@ export const studioDomains = [
       },
     ],
     reading: [
-      { href: '/knowledge/attention-and-transformers', title: 'Attention Mechanisms and Transformers' },
+      { href: '/knowledge/how-attention-works', title: "How attention works in a transformer" },
       { href: '/videos#attention-in-transformers', title: 'Attention in transformers, step by step' },
     ],
   },
@@ -395,7 +395,7 @@ export const studioDomains = [
       },
     ],
     reading: [
-      { href: '/knowledge/large-language-models', title: 'Large Language Models' },
+      { href: '/knowledge/how-llms-work', title: "How large language models turn context into the next token" },
       { href: '/projects#rag-starter-kit', title: 'RAG starter kit' },
     ],
   },
@@ -415,7 +415,7 @@ export const studioDomains = [
         modules: ['agent-loop'],
       },
     ],
-    reading: [{ href: '/knowledge/agentic-systems', title: 'Agentic AI Systems' }],
+    reading: [{ href: '/knowledge/agentic-systems-map', title: "A map of agentic systems, with links and no second lesson" }],
   },
 ] as const satisfies readonly StudioDomain[];
 
@@ -426,7 +426,7 @@ export const studioPaths = [
     description: 'A step on a surface, one neuron, the bend, and the chain rule through that neuron.',
     steps: ['gradient-descent', 'neuron', 'activations', 'convolution', 'backpropagation'],
     reading: [
-      { href: '/knowledge/how-neural-networks-learn', title: 'How Neural Networks Learn' },
+      { href: '/knowledge/how-neural-networks-learn', title: "How neural networks learn: forward pass, then one step" },
       { href: '/videos#building-micrograd', title: 'The spelled-out intro to neural networks and backpropagation' },
     ],
   },
@@ -441,7 +441,7 @@ export const studioPaths = [
     title: 'How Transformers Work',
     description: 'Cut a string, mix the pieces, and read the distribution the next piece is drawn from.',
     steps: ['dot-product', 'positional-encoding', 'tokenization', 'attention-patterns', 'transformer-block', 'next-token', 'embedding-space'],
-    reading: [{ href: '/knowledge/attention-and-transformers', title: 'Attention Mechanisms and Transformers' }],
+    reading: [{ href: '/knowledge/how-attention-works', title: "How attention works in a transformer" }],
   },
   {
     id: 'rag',
@@ -450,7 +450,7 @@ export const studioPaths = [
     steps: ['tokenization', 'next-token'],
     reading: [
       { href: '/projects#rag-starter-kit', title: 'RAG starter kit' },
-      { href: '/knowledge/large-language-models', title: 'Large Language Models' },
+      { href: '/knowledge/how-llms-work', title: "How large language models turn context into the next token" },
     ],
   },
   {
@@ -458,7 +458,7 @@ export const studioPaths = [
     title: 'Explore Agentic Systems',
     description: 'One call, paused on the state the tool returned, including the call that fails.',
     steps: ['agent-loop'],
-    reading: [{ href: '/knowledge/agentic-systems', title: 'Agentic AI Systems' }],
+    reading: [{ href: '/knowledge/agentic-systems-map', title: "A map of agentic systems, with links and no second lesson" }],
   },
 ] as const satisfies readonly StudioPath[];
 

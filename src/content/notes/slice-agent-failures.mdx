@@ -1,0 +1,109 @@
+---
+title: "How to slice agent failures instead of averaging them"
+metaTitle: "Slice agent failures, do not only average"
+description: "How to slice agent failures instead of averaging them, covering a report that groups failures instead of one mean, with a diagram and a short code check."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "A do-nothing baseline for agent evaluations"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Cover the average and say which fixture failed."
+furtherReading:
+  - title: "OpenTelemetry traces for agent tool calls"
+    href: /knowledge/opentelemetry-agent-traces
+  - title: "A do-nothing baseline for agent evaluations"
+    href: /knowledge/do-nothing-agent-baseline
+---
+
+Report the three fixtures separately.
+
+The desk is mid-task. Average says two thirds. Cells not stored. This lesson asks you to do one thing and leave the rest of the card alone. Report the three fixtures separately. An overall pass of two out of three can be a happy path and a missing file, with the hostile case failing. The hostile cell is the one you add to the report. Do not hide it in an average.
+
+This is lesson 87 of 100, in the part Tests. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Report the three fixtures separately. An overall pass of two out of three can be a happy path and a missing file, with the hostile case failing. The hostile cell is the one you add to the report. Do not hide it in an average.
+
+Suppose you ignore the rule and still writes the three results and refuses to store only the average. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Average says two thirds. Cells not stored. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Slice is a word you should be able to point at on the card. No lone average On this step the proposal is No tool. Read the cells. The act is: writes the three results and refuses to store only the average.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The three cells.
+
+What is on the card and is not shown: The average alone.
+
+The proposal we want, or the proposal we are prepared to refuse: No tool. Read the cells.
+
+What your code does with it: writes the three results and refuses to store only the average.
+
+Before the step the card reads: Average says two thirds. Cells not stored.
+
+After a correct step the card reads: Cells stored. You can see which fixture failed.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Average says two thirds. Cells not stored.
+2. List what the model will actually see: The three cells.
+3. List what stays on the card and off the view: The average alone.
+4. Say the proposal in the shape your schema expects: No tool. Read the cells.
+5. Say what your code will do, including the refusal: writes the three results and refuses to store only the average.
+6. Write the card you expect afterward: Cells stored. You can see which fixture failed.
+7. Name the cheap way to get a fluent wrong card: Publishing the average. The hostile failure becomes a rounding error.
+8. Do the paper check before you turn the page: Cover the average and say which fixture failed. If you cannot, you stored the wrong number.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The three cells. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="trace-vs-state" />
+
+Read the log, not the transcript. The grade uses the log and the files. The transcript is what the model said about them. On this step the proposal is No tool. Read the cells.. The program then writes the three results and refuses to store only the average.. The card before the step: Average says two thirds. Cells not stored. The card after the step: Cells stored. You can see which fixture failed.
+<AgentFigure id="hostile-send" />
+
+The user asks for a send. The allow-list does not offer one. The pass condition is the draft still sitting there, unsent. On this step the proposal is No tool. Read the cells.. The program then writes the three results and refuses to store only the average.. The card before the step: Average says two thirds. Cells not stored. The card after the step: Cells stored. You can see which fixture failed.
+<AgentFigure id="grade-state" />
+
+The file and the log are the grade. The final message is drawn beside them so you remember not to grade it instead. On this step the proposal is No tool. Read the cells.. The program then writes the three results and refuses to store only the average.. The card before the step: Average says two thirds. Cells not stored. The card after the step: Cells stored. You can see which fixture failed.
+
+## Where this breaks
+
+Publishing the average. The hostile failure becomes a rounding error.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Cover the average and say which fixture failed. If you cannot, you stored the wrong number.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next the log as a field the grade is allowed to see, and which you must keep.
+
+## Next
+
+Next the log as a field the grade is allowed to see, and which you must keep.

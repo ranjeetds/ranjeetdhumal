@@ -12,5 +12,5 @@ why: >
   Listen for the separation between inference, which is the next-token distribution run
   forward, and training, which is how the parameters got there. The security section is
   optional for this path. The mechanism is the first half.
-note: large-language-models
+note: how-llms-work
 ---
