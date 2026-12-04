@@ -1,0 +1,155 @@
+---
+title: "A sample is not the population: when a mean overclaims"
+metaTitle: "A sample is not the population"
+description: "A sample is not the population: when a mean overclaims, covering when a sample mean is the wrong claim about everyone, with one diagram and runnable code."
+field: mathematics
+order: 1
+publishedAt: 2026-11-21
+useWhen: You are about to report a mean as if the rows you left out were not part of the claim.
+avoidWhen: Every row the claim covers is already inside the average.
+check: The low subset averages to 2.0 and the four largest average to 11.75. All twelve average to 6.0.
+---
+
+import Step from '../../components/figures/Step.astro';
+import StepFigure from '../../components/figures/StepFigure.astro';
+
+A mean describes the rows that entered it. [How to compute a sample mean and what it says](/knowledge/sample-mean) does that for five numbers. The twelve values here are a population I wrote down, so its mean is a fact about all twelve. Two subsets produce two other means.
+
+$$
+\mu=\frac{1}{12}\sum_{i=1}^{12} x_i
+$$
+
+<StepFigure id="sample-versus-population" title="Two subsets, two means, one population">
+  <Step caption="All twelve values. Their mean is 6.0.">
+    <svg viewBox="0 0 320 128" class="h-auto w-full text-ink" role="img" aria-label="Twelve dots and a mark at the population mean 6.">
+      <line x1="24" y1="78" x2="304" y2="78" stroke="var(--line-strong)"></line>
+      <circle cx="43" cy="66" r="5" fill="currentColor"></circle>
+      <circle cx="43" cy="90" r="5" fill="currentColor"></circle>
+      <circle cx="61" cy="66" r="5" fill="currentColor"></circle>
+      <circle cx="61" cy="90" r="5" fill="currentColor"></circle>
+      <circle cx="80" cy="66" r="5" fill="currentColor"></circle>
+      <circle cx="80" cy="90" r="5" fill="currentColor"></circle>
+      <circle cx="99" cy="78" r="5" fill="currentColor"></circle>
+      <circle cx="192" cy="78" r="5" fill="currentColor"></circle>
+      <circle cx="211" cy="78" r="5" fill="currentColor"></circle>
+      <circle cx="229" cy="78" r="5" fill="currentColor"></circle>
+      <circle cx="248" cy="78" r="5" fill="currentColor"></circle>
+      <circle cx="285" cy="78" r="5" fill="currentColor"></circle>
+      <line x1="136" y1="28" x2="136" y2="108" stroke="var(--signal)" stroke-width="2"></line>
+      <text x="136" y="20" text-anchor="middle" fill="var(--signal)" font-size="12">6.0</text>
+    </svg>
+  </Step>
+  <Step caption="Values at most 3 average to 2.0. The other six values are still in the population.">
+    <svg viewBox="0 0 320 128" class="h-auto w-full text-ink" role="img" aria-label="The six small values marked, with their mean at 2.">
+      <line x1="24" y1="78" x2="304" y2="78" stroke="var(--line-strong)"></line>
+      <circle cx="43" cy="66" r="5" fill="var(--accent)"></circle>
+      <circle cx="43" cy="90" r="5" fill="var(--accent)"></circle>
+      <circle cx="61" cy="66" r="5" fill="var(--accent)"></circle>
+      <circle cx="61" cy="90" r="5" fill="var(--accent)"></circle>
+      <circle cx="80" cy="66" r="5" fill="var(--accent)"></circle>
+      <circle cx="80" cy="90" r="5" fill="var(--accent)"></circle>
+      <circle cx="99" cy="78" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="192" cy="78" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="211" cy="78" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="229" cy="78" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="248" cy="78" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="285" cy="78" r="5" fill="var(--ink-faint)"></circle>
+      <line x1="61" y1="28" x2="61" y2="108" stroke="var(--signal)" stroke-width="2"></line>
+      <text x="61" y="20" text-anchor="middle" fill="var(--signal)" font-size="12">2.0</text>
+    </svg>
+  </Step>
+  <Step caption="The four largest average to 11.75. That is a third number, not 6.0 and not 2.0.">
+    <svg viewBox="0 0 320 128" class="h-auto w-full text-ink" role="img" aria-label="The four largest values marked, with their mean at 11.75.">
+      <line x1="24" y1="78" x2="304" y2="78" stroke="var(--line-strong)"></line>
+      <circle cx="43" cy="66" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="43" cy="90" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="61" cy="66" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="61" cy="90" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="80" cy="66" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="80" cy="90" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="99" cy="78" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="192" cy="78" r="5" fill="var(--ink-faint)"></circle>
+      <circle cx="211" cy="78" r="5" fill="var(--accent)"></circle>
+      <circle cx="229" cy="78" r="5" fill="var(--accent)"></circle>
+      <circle cx="248" cy="78" r="5" fill="var(--accent)"></circle>
+      <circle cx="285" cy="78" r="5" fill="var(--accent)"></circle>
+      <line x1="243" y1="28" x2="243" y2="108" stroke="var(--signal)" stroke-width="2"></line>
+      <text x="243" y="20" text-anchor="middle" fill="var(--signal)" font-size="12">11.75</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+```mermaid
+flowchart TB
+  rows[Twelve values] --> low[Values at most 3]
+  rows --> high[Four largest]
+  low --> m2[Mean 2.0]
+  high --> m1175[Mean 11.75]
+```
+
+```python
+import sys
+
+print("python", sys.version.split()[0])
+
+population = (1, 1, 2, 2, 3, 3, 4, 9, 10, 11, 12, 14)
+low = tuple(value for value in population if value <= 3)
+high = tuple(sorted(population)[-4:])
+
+
+def mean(values):
+    return sum(values) / len(values)
+
+
+print("population_n", len(population))
+print("population_sum", sum(population))
+print("population_mean", mean(population))
+print("low_rule", low)
+print("low_mean", mean(low))
+print("high_rule", high)
+print("high_sum", sum(high))
+print("high_mean", mean(high))
+print("low_equals_population", mean(low) == mean(population))
+print("high_equals_population", mean(high) == mean(population))
+```
+
+Printed:
+
+```text
+python 3.12.3
+population_n 12
+population_sum 72
+population_mean 6.0
+low_rule (1, 1, 2, 2, 3, 3)
+low_mean 2.0
+high_rule (10, 11, 12, 14)
+high_sum 47
+high_mean 11.75
+low_equals_population False
+high_equals_population False
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+| List | Rows | Mean |
+| --- | --- | --- |
+| All twelve | 12 | 6.0 |
+| Values at most 3 | 6 | 2.0 |
+| Four largest | 4 | 11.75 |
+
+NIST defines the mean as the sum of the data points you used, divided by how many you used. The three rows are three different lists.
+
+## Pitfalls
+
+Reporting 2.0 as the mean of everyone drops the six values the low rule left out. The script's population mean is 6.0. A held-out accuracy is a sample of a different kind: a proportion with a sample size. Its interval is the Wilson interval on [A held-out set is still a sample, not the population](/knowledge/held-out-set-is-a-sample). These twelve numbers are a population only because the list is the whole claim.
+
+## Sources
+
+- NIST/SEMATECH. [e-Handbook of Statistical Methods, section 1.3.5.1, Measures of Location](https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm). The mean is the sum of the data points divided by the number of data points.
+- NIST/SEMATECH. [Section 7.2.2, Are the data consistent with the assumed process mean?](https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm). A random sample is what you have when the question is about the true mean of the population.
+
+## Next
+
+[A point estimate needs an interval beside it](/guides/point-estimate-and-interval)

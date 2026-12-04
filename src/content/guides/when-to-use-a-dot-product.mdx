@@ -1,0 +1,152 @@
+---
+title: "When to compare vectors with a dot product"
+metaTitle: "When to use a dot product"
+description: "When to compare vectors with a dot product, covering when a dot product is the comparison you want, with a figure, the formula, and a snippet you can run."
+field: mathematics
+order: 2
+publishedAt: 2026-11-21
+useWhen: You are ranking two vectors and you have not said whether length should count.
+avoidWhen: The coordinates do not share axes, or both vectors are already unit length and only the angle is left.
+check: The raw dot ranks (3, 3) above (1, 0). The cosine ranks (1, 0) above (3, 3).
+---
+
+import Step from '../../components/figures/Step.astro';
+import StepFigure from '../../components/figures/StepFigure.astro';
+
+[How the dot product measures agreement of two vectors](/knowledge/dot-product) multiplies coordinates that share an axis. The question on this page is which comparison you want. Goodfellow writes the same product as the two Euclidean norms times the cosine of the angle between them.
+
+$$
+a\cdot b=\|a\|_2\|b\|_2\cos\theta
+$$
+
+Length is inside that product. Divide by both norms when only the angle should rank the pair. Leave the lengths in when a longer vector in a similar direction should outrank a short one.
+
+<StepFigure id="dot-or-cosine" title="Length changes the ranking">
+  <Step caption="The query is (2, 0). (1, 0) lies on it. (3, 3) leaves at 45 degrees.">
+    <svg viewBox="0 0 320 168" class="h-auto w-full text-ink" role="img" aria-label="Two vectors from one origin, with the angle marked.">
+      <line x1="28" y1="128" x2="300" y2="128" stroke="var(--line)"></line>
+      <line x1="48" y1="20" x2="48" y2="148" stroke="var(--line)"></line>
+      <line x1="48" y1="128" x2="128" y2="128" stroke="currentColor" stroke-width="2.5"></line>
+      <polygon points="122,123 132,128 122,133" fill="currentColor"></polygon>
+      <line x1="48" y1="128" x2="88" y2="128" stroke="var(--signal)" stroke-width="2.5"></line>
+      <path d="M78 128 A30 30 0 0 0 69 107" fill="none" stroke="var(--accent)"></path>
+      <line x1="48" y1="128" x2="133" y2="43" stroke="var(--accent)" stroke-width="2.5"></line>
+      <polygon points="126,49 133,43 137,52" fill="var(--accent)"></polygon>
+      <text x="140" y="124" fill="currentColor" font-size="12">query</text>
+      <text x="96" y="146" fill="var(--signal)" font-size="12">(1, 0)</text>
+      <text x="140" y="40" fill="var(--accent)" font-size="12">(3, 3)</text>
+    </svg>
+  </Step>
+  <Step caption="The raw dots are 2.0 and 6.0. The longer angled vector wins.">
+    <svg viewBox="0 0 320 168" class="h-auto w-full text-ink" role="img" aria-label="The same vectors labeled with dot products 2 and 6.">
+      <line x1="28" y1="128" x2="300" y2="128" stroke="var(--line)"></line>
+      <line x1="48" y1="20" x2="48" y2="148" stroke="var(--line)"></line>
+      <line x1="48" y1="128" x2="128" y2="128" stroke="currentColor" stroke-width="2.5"></line>
+      <polygon points="122,123 132,128 122,133" fill="currentColor"></polygon>
+      <line x1="48" y1="128" x2="88" y2="128" stroke="var(--signal)" stroke-width="2.5"></line>
+      <line x1="48" y1="128" x2="133" y2="43" stroke="var(--accent)" stroke-width="2.5"></line>
+      <polygon points="126,49 133,43 137,52" fill="var(--accent)"></polygon>
+      <text x="96" y="146" fill="var(--signal)" font-size="12">dot 2.0</text>
+      <text x="140" y="40" fill="var(--accent)" font-size="12">dot 6.0</text>
+      <text x="200" y="90" fill="var(--accent)" font-size="13">angled wins</text>
+    </svg>
+  </Step>
+  <Step caption="The cosines are 1.0 and 0.707. The short aligned vector wins.">
+    <svg viewBox="0 0 320 168" class="h-auto w-full text-ink" role="img" aria-label="The same vectors labeled with cosines 1 and 0.707.">
+      <line x1="28" y1="128" x2="300" y2="128" stroke="var(--line)"></line>
+      <line x1="48" y1="20" x2="48" y2="148" stroke="var(--line)"></line>
+      <line x1="48" y1="128" x2="128" y2="128" stroke="currentColor" stroke-width="2.5"></line>
+      <polygon points="122,123 132,128 122,133" fill="currentColor"></polygon>
+      <line x1="48" y1="128" x2="88" y2="128" stroke="var(--signal)" stroke-width="2.5"></line>
+      <line x1="48" y1="128" x2="133" y2="43" stroke="var(--accent)" stroke-width="2.5"></line>
+      <polygon points="126,49 133,43 137,52" fill="var(--accent)"></polygon>
+      <text x="96" y="146" fill="var(--signal)" font-size="12">cosine 1.0</text>
+      <text x="140" y="36" fill="var(--accent)" font-size="12">cosine 0.707</text>
+      <text x="188" y="110" fill="var(--signal)" font-size="13">aligned wins</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+```mermaid
+flowchart TB
+  axes[Same axes?] -->|no| stop[Do not rank the pair]
+  axes -->|yes| length[Should length count?]
+  length -->|yes| raw[Raw dot product]
+  length -->|no| cos[Divide by both norms]
+```
+
+```python
+import sys
+
+print("python", sys.version.split()[0])
+
+
+def dot(left, right):
+    return sum(a * b for a, b in zip(left, right, strict=True))
+
+
+def norm(vector):
+    return dot(vector, vector) ** 0.5
+
+
+def cosine(left, right):
+    return dot(left, right) / (norm(left) * norm(right))
+
+
+query = (2.0, 0.0)
+aligned = (1.0, 0.0)
+angled = (3.0, 3.0)
+zero = (0.0, 0.0)
+unit_query = tuple(part / norm(query) for part in query)
+unit_angled = tuple(part / norm(angled) for part in angled)
+
+print("dot_aligned", dot(query, aligned))
+print("dot_angled", dot(query, angled))
+print("cosine_aligned", cosine(query, aligned))
+print("cosine_angled", cosine(query, angled))
+print("dot_winner", "angled" if dot(query, angled) > dot(query, aligned) else "aligned")
+print("cosine_winner", "aligned" if cosine(query, aligned) > cosine(query, angled) else "angled")
+print("dot_zero", dot(query, zero))
+print("norm_zero", norm(zero))
+print("dot_units", dot(unit_query, unit_angled))
+print("units_match_cosine", dot(unit_query, unit_angled) == cosine(query, angled))
+```
+
+Printed:
+
+```text
+python 3.12.3
+dot_aligned 2.0
+dot_angled 6.0
+cosine_aligned 1.0
+cosine_angled 0.7071067811865476
+dot_winner angled
+cosine_winner aligned
+dot_zero 0.0
+norm_zero 0.0
+dot_units 0.7071067811865476
+units_match_cosine True
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+| Pair with (2, 0) | Dot | Cosine | Rank |
+| --- | --- | --- | --- |
+| (1, 0) | 2.0 | 1.0 | Cosine prefers this pair |
+| (3, 3) | 6.0 | 0.7071067811865476 | The raw dot prefers this pair |
+
+After both vectors are divided by their norms, the dot of the unit vectors equals the cosine. That is the comparison that ignores length.
+
+## Pitfalls
+
+The raw dot is large because (3, 3) is long, not because it points the same way. Its norm is the square root of 18. A zero vector dots to 0.0 and has norm 0.0, so there is no cosine to compute. If the coordinates do not name the same axes, the sum is still a number and it is a different comparison. Swapping one vector is the worked case on the dot-product note.
+
+## Sources
+
+- Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/contents/linear_algebra.html), chapter 2. MIT Press, 2016. Equation (2.30) is the L2 norm. Equation (2.34) is the dot product as the product of the two Euclidean norms and the cosine of the angle.
+
+## Next
+
+[How retrieval finds a passage with cosine search](/knowledge/retrieval-cosine-search)

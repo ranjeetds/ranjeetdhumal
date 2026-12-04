@@ -1,0 +1,201 @@
+---
+title: "When to check calibration before you set a threshold"
+metaTitle: "When to check calibration first"
+description: "When to check calibration before you set a threshold, covering the decision to bin probabilities before you threshold, with one diagram and runnable code."
+field: statistics
+order: 8
+publishedAt: 2026-11-21
+useWhen: You are about to treat a confidence cutoff as the rate at which the predicted label is right.
+avoidWhen: The score is only a rank, and nothing downstream reads it as a chance.
+check: Above a cutoff of 4/5, one of four predictions is right. The ECE on all eight rows is 61/160.
+---
+
+import Step from '../../components/figures/Step.astro';
+import StepFigure from '../../components/figures/StepFigure.astro';
+
+A cutoff is a rule. It is not the frequency of being right. [Calibration plots: does the stated probability match the frequency](/knowledge/calibration-plots) bins eight other confidences into two intervals and prints an ECE of 1/16. These eight rows are a different set. Guo, Pleiss, Sun, and Weinberger group confidence into M intervals of width 1/M,
+
+$$
+I_m=\left(\frac{m-1}{M},\frac{m}{M}\right],
+$$
+
+and compare accuracy in the bin with average confidence. Equation (3) weights the absolute gaps by the share of rows in each bin. Empty bins have no accuracy, so they add nothing.
+
+$$
+\mathrm{ECE}=\sum_{m=1}^{M}\frac{|B_m|}{n}\left|\mathrm{acc}(B_m)-\mathrm{conf}(B_m)\right|
+$$
+
+Read the gaps before you keep a threshold. On this set, a cutoff of 4/5 keeps four rows whose accuracy is 1/4.
+
+<StepFigure id="bin-before-threshold" title="Bin the confidences, then look at a cutoff">
+  <Step caption="Four of the eight confidences are at least 4/5. The cutoff is the vertical line.">
+    <svg viewBox="0 0 320 132" class="h-auto w-full text-ink" role="img" aria-label="Eight confidences on a line, with a cutoff at 4/5.">
+      <line x1="28" y1="78" x2="292" y2="78" stroke="var(--line-strong)"></line>
+      <line x1="239" y1="28" x2="239" y2="100" stroke="var(--signal)" stroke-width="2"></line>
+      <circle cx="186" cy="64" r="5" fill="var(--accent)"></circle>
+      <circle cx="186" cy="92" r="5" fill="var(--accent)"></circle>
+      <circle cx="211" cy="64" r="5" fill="var(--accent)"></circle>
+      <circle cx="211" cy="92" r="5" fill="none" stroke="var(--accent)" stroke-width="2"></circle>
+      <circle cx="264" cy="58" r="5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <circle cx="264" cy="74" r="5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <circle cx="264" cy="90" r="5" fill="var(--accent)"></circle>
+      <circle cx="278" cy="74" r="5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <text x="28" y="112" fill="currentColor" font-size="12">0</text>
+      <text x="239" y="20" text-anchor="middle" fill="var(--signal)" font-size="12">4/5</text>
+      <text x="292" y="112" text-anchor="end" fill="currentColor" font-size="12">1</text>
+    </svg>
+  </Step>
+  <Step caption="Bin 3 is (1/2, 3/4]. Bin 4 is (3/4, 1]. The first two bins are empty.">
+    <svg viewBox="0 0 320 132" class="h-auto w-full text-ink" role="img" aria-label="Four equal-width bins, the last two occupied.">
+      <rect x="28" y="36" width="66" height="56" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="94" y="36" width="66" height="56" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="160" y="36" width="66" height="56" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="226" y="36" width="66" height="56" fill="var(--raised)" stroke="var(--signal)"></rect>
+      <text x="61" y="68" text-anchor="middle" fill="var(--ink-faint)" font-size="12">empty</text>
+      <text x="127" y="68" text-anchor="middle" fill="var(--ink-faint)" font-size="12">empty</text>
+      <text x="193" y="68" text-anchor="middle" fill="var(--accent)" font-size="12">bin 3</text>
+      <text x="259" y="68" text-anchor="middle" fill="var(--signal)" font-size="12">bin 4</text>
+      <text x="28" y="116" fill="currentColor" font-size="12">0</text>
+      <text x="160" y="116" text-anchor="middle" fill="currentColor" font-size="12">1/2</text>
+      <text x="292" y="116" text-anchor="end" fill="currentColor" font-size="12">1</text>
+    </svg>
+  </Step>
+  <Step caption="Bin 3 is above the diagonal, 3/4 against 13/20. Bin 4 is below it, 1/4 against 73/80.">
+    <svg viewBox="0 0 320 168" class="h-auto w-full text-ink" role="img" aria-label="Reliability diagram with two bins off the diagonal.">
+      <line x1="44" y1="132" x2="220" y2="132" stroke="var(--line-strong)"></line>
+      <line x1="44" y1="28" x2="44" y2="132" stroke="var(--line-strong)"></line>
+      <line x1="44" y1="132" x2="200" y2="32" stroke="var(--ink-faint)" stroke-dasharray="4 3"></line>
+      <circle cx="120" cy="57" r="5" fill="var(--accent)"></circle>
+      <circle cx="168" cy="107" r="5" fill="var(--signal)"></circle>
+      <text x="132" y="48" text-anchor="middle" fill="var(--accent)" font-size="12">3/4 vs 13/20</text>
+      <text x="230" y="112" fill="var(--signal)" font-size="12">1/4 vs 73/80</text>
+      <text x="120" y="154" text-anchor="middle" fill="currentColor" font-size="12">confidence</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+```mermaid
+flowchart TB
+  scores[Stated confidences] --> choice{Bin before the cutoff?}
+  choice -->|no| early[The cutoff is not a frequency]
+  choice -->|yes| bins[Intervals of width 1/M]
+  bins --> gap[Accuracy against mean confidence]
+  gap --> cutoff[Then choose a cutoff]
+```
+
+```python
+import math
+import sys
+from fractions import Fraction
+
+print("python", sys.version.split()[0])
+
+rows = (
+    (Fraction(3, 5), 1),
+    (Fraction(3, 5), 1),
+    (Fraction(7, 10), 1),
+    (Fraction(7, 10), 0),
+    (Fraction(9, 10), 0),
+    (Fraction(9, 10), 0),
+    (Fraction(9, 10), 1),
+    (Fraction(19, 20), 0),
+)
+bins = 4
+groups = [[] for _ in range(bins)]
+
+
+def bin_index(confidence):
+    # I_m = ((m-1)/M, m/M]. math.ceil on a Fraction stays exact.
+    slot = math.ceil(confidence * bins)
+    return min(max(slot, 1), bins) - 1
+
+
+for confidence, correct in rows:
+    groups[bin_index(confidence)].append((confidence, correct))
+
+ece = Fraction(0)
+n = len(rows)
+for index, group in enumerate(groups):
+    count = len(group)
+    print("bin", index + 1)
+    print("interval", f"({Fraction(index, bins)}, {Fraction(index + 1, bins)}]")
+    print("count", count)
+    if count == 0:
+        print("empty", True)
+        continue
+    accuracy = Fraction(sum(flag for _, flag in group), count)
+    confidence = sum((p for p, _ in group), Fraction(0)) / count
+    gap = abs(accuracy - confidence)
+    ece += Fraction(count, n) * gap
+    print("accuracy", accuracy)
+    print("confidence", confidence)
+    print("gap", gap)
+
+cutoff = Fraction(4, 5)
+above = [row for row in rows if row[0] >= cutoff]
+above_n = len(above)
+above_accuracy = Fraction(sum(flag for _, flag in above), above_n)
+above_confidence = sum((p for p, _ in above), Fraction(0)) / above_n
+print("ece", ece)
+print("cutoff", cutoff)
+print("above_n", above_n)
+print("above_accuracy", above_accuracy)
+print("above_confidence", above_confidence)
+print("cutoff_equals_accuracy", cutoff == above_accuracy)
+```
+
+Printed:
+
+```text
+python 3.12.3
+bin 1
+interval (0, 1/4]
+count 0
+empty True
+bin 2
+interval (1/4, 1/2]
+count 0
+empty True
+bin 3
+interval (1/2, 3/4]
+count 4
+accuracy 3/4
+confidence 13/20
+gap 1/10
+bin 4
+interval (3/4, 1]
+count 4
+accuracy 1/4
+confidence 73/80
+gap 53/80
+ece 61/160
+cutoff 4/5
+above_n 4
+above_accuracy 1/4
+above_confidence 73/80
+cutoff_equals_accuracy False
+```
+
+Tested with Python 3.12.3. The `fractions` module is in the standard library.
+
+## Check
+
+| Bin | Interval | Count | Accuracy | Confidence | Gap |
+| --- | --- | --- | --- | --- | --- |
+| 3 | (1/2, 3/4] | 4 | 3/4 | 13/20 | 1/10 |
+| 4 | (3/4, 1] | 4 | 1/4 | 73/80 | 53/80 |
+| Above 4/5 | cutoff | 4 | 1/4 | 73/80 | cutoff is not 1/4 |
+
+The ECE is 61/160. Bins 1 and 2 are empty, so they are not in that sum. The two-bin table with ECE 1/16 is the other page.
+
+## Pitfalls
+
+Setting the cutoff at 4/5 before the bins treats that line as a frequency. The four rows on or above it are right once. Their mean confidence is 73/80. An empty bin has no accuracy; this split has two, and the script skips them rather than dividing by zero. A Wilson interval around a held-out accuracy is a different claim. It lives on [A held-out set is still a sample, not the population](/knowledge/held-out-set-is-a-sample). Confidence here is the probability of the predicted label, which is the quantity Guo bins.
+
+## Sources
+
+- Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger. [On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599). Proceedings of the 34th International Conference on Machine Learning, PMLR 70, 2017. [PMLR](https://proceedings.mlr.press/v70/guo17a.html). Reliability diagrams use bins of width 1/M. Equation (3) is the expected calibration error.
+
+## Next
+
+[Calibration plots: does the stated probability match the frequency](/knowledge/calibration-plots)

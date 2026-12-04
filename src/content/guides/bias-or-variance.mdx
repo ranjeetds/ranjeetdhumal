@@ -1,0 +1,148 @@
+---
+title: "Bias or variance: which failure you are looking at"
+metaTitle: "Bias or variance"
+description: "Bias or variance: which failure you are looking at, covering which failure the generalization formula is naming, with a diagram and a short code check."
+field: statistics
+order: 6
+publishedAt: 2026-11-21
+useWhen: Repeated estimates of one target sit together off to the side, or they scatter around it.
+avoidWhen: You are comparing model families with a train score and a test score. That split, including noise, is the tradeoff note.
+check: Bias squared plus variance is 4.5 for the shifted estimates and 8.0 for the scattered ones. Each sum equals that list's mean squared error.
+---
+
+import Step from '../../components/figures/Step.astro';
+import StepFigure from '../../components/figures/StepFigure.astro';
+
+Goodfellow's equation (5.54) splits the mean squared error of an estimator into bias squared and variance. [The bias-variance tradeoff in generalization](/knowledge/bias-variance-tradeoff) runs that split on a model class and adds a fresh-label noise term. Here the target is the number 5, and each draw is one estimate of it. Four estimates show which term is the failure.
+
+$$
+\frac{1}{4}\sum_{k=1}^{4}(\hat\theta_k-5)^2
+=
+(\bar\theta-5)^2
++
+\frac{1}{4}\sum_{k=1}^{4}(\hat\theta_k-\bar\theta)^2
+$$
+
+The first term on the right is bias squared. The second divides by 4, the number of estimates, so the two terms add to the average squared gap. Equation (5.54) is the expectation of that gap. These four numbers are one finite split, not that expectation.
+
+<StepFigure id="estimator-mse" title="Off to one side, or scattered around 5">
+  <Step caption="Shifted estimates are 6, 7, 7, and 8. They sit together to the right of 5.">
+    <svg viewBox="0 0 320 150" class="h-auto w-full text-ink" role="img" aria-label="Four estimates clustered to the right of a target at 5.">
+      <line x1="28" y1="78" x2="292" y2="78" stroke="var(--line-strong)"></line>
+      <circle cx="160" cy="78" r="6" fill="none" stroke="var(--accent)" stroke-width="2"></circle>
+      <circle cx="186" cy="62" r="5" fill="var(--accent)"></circle>
+      <circle cx="213" cy="62" r="5" fill="var(--accent)"></circle>
+      <circle cx="213" cy="94" r="5" fill="var(--accent)"></circle>
+      <circle cx="239" cy="78" r="5" fill="var(--accent)"></circle>
+      <text x="160" y="118" text-anchor="middle" fill="var(--accent)" font-size="12">target 5</text>
+      <text x="213" y="40" text-anchor="middle" fill="currentColor" font-size="12">6, 7, 7, 8</text>
+    </svg>
+  </Step>
+  <Step caption="Bias squared is 4.0 and variance is 0.5. The mean of the four estimates is 7.0.">
+    <svg viewBox="0 0 320 150" class="h-auto w-full text-ink" role="img" aria-label="The shifted cluster with its mean marked at 7.">
+      <line x1="28" y1="78" x2="292" y2="78" stroke="var(--line-strong)"></line>
+      <circle cx="160" cy="78" r="6" fill="none" stroke="var(--accent)" stroke-width="2"></circle>
+      <circle cx="186" cy="62" r="5" fill="var(--accent)"></circle>
+      <circle cx="213" cy="62" r="5" fill="var(--accent)"></circle>
+      <circle cx="213" cy="94" r="5" fill="var(--accent)"></circle>
+      <circle cx="239" cy="78" r="5" fill="var(--accent)"></circle>
+      <line x1="213" y1="28" x2="213" y2="110" stroke="var(--signal)" stroke-width="2"></line>
+      <text x="213" y="22" text-anchor="middle" fill="var(--signal)" font-size="12">mean 7.0</text>
+      <text x="160" y="136" text-anchor="middle" fill="currentColor" font-size="12">bias squared 4.0</text>
+    </svg>
+  </Step>
+  <Step caption="Scattered estimates are 1, 5, 5, and 9. Bias squared is 0.0 and variance is 8.0.">
+    <svg viewBox="0 0 320 150" class="h-auto w-full text-ink" role="img" aria-label="Estimates at 1, 5, and 9 around a target at 5.">
+      <line x1="28" y1="78" x2="292" y2="78" stroke="var(--line-strong)"></line>
+      <circle cx="160" cy="78" r="6" fill="none" stroke="var(--accent)" stroke-width="2"></circle>
+      <circle cx="54" cy="78" r="5" fill="currentColor"></circle>
+      <circle cx="160" cy="58" r="5" fill="currentColor"></circle>
+      <circle cx="160" cy="98" r="5" fill="currentColor"></circle>
+      <circle cx="266" cy="78" r="5" fill="currentColor"></circle>
+      <text x="54" y="64" text-anchor="middle" fill="currentColor" font-size="12">1</text>
+      <text x="160" y="40" text-anchor="middle" fill="currentColor" font-size="12">5 and 5</text>
+      <text x="266" y="64" text-anchor="middle" fill="currentColor" font-size="12">9</text>
+      <text x="160" y="132" text-anchor="middle" fill="currentColor" font-size="12">variance 8.0</text>
+    </svg>
+  </Step>
+</StepFigure>
+
+```mermaid
+flowchart TB
+  estimates[Four estimates of 5] --> gap[Squared gap from 5]
+  gap --> bias[Bias squared]
+  gap --> var[Variance about their mean]
+```
+
+```python
+import sys
+
+print("python", sys.version.split()[0])
+
+target = 5.0
+shifted = (7.0, 7.0, 8.0, 6.0)
+scattered = (1.0, 5.0, 9.0, 5.0)
+
+
+def parts(fits):
+    count = len(fits)
+    mean = sum(fits) / count
+    bias = mean - target
+    bias2 = bias * bias
+    variance = sum((fit - mean) ** 2 for fit in fits) / count
+    mse = sum((fit - target) ** 2 for fit in fits) / count
+    return mean, bias, bias2, variance, mse
+
+
+print("target", target)
+for name, fits in (("shifted", shifted), ("scattered", scattered)):
+    mean, bias, bias2, variance, mse = parts(fits)
+    print(name + "_mean", mean)
+    print(name + "_bias", bias)
+    print(name + "_bias2", bias2)
+    print(name + "_variance", variance)
+    print(name + "_mse", mse)
+    print(name + "_adds", bias2 + variance == mse)
+```
+
+Printed:
+
+```text
+python 3.12.3
+target 5.0
+shifted_mean 7.0
+shifted_bias 2.0
+shifted_bias2 4.0
+shifted_variance 0.5
+shifted_mse 4.5
+shifted_adds True
+scattered_mean 5.0
+scattered_bias 0.0
+scattered_bias2 0.0
+scattered_variance 8.0
+scattered_mse 8.0
+scattered_adds True
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+| Estimates | Mean | Bias squared | Variance | Mean squared error |
+| --- | --- | --- | --- | --- |
+| 6, 7, 7, 8 | 7.0 | 4.0 | 0.5 | 4.5 |
+| 1, 5, 5, 9 | 5.0 | 0.0 | 8.0 | 8.0 |
+
+The shifted list is mostly bias: 4.0 of the 4.5. The scattered list is all variance. Its mean is the target. One of its draws is not.
+
+## Pitfalls
+
+Averaging more copies of the shifted procedure stays at 7.0. The failure is the procedure, not a short list. The scattered mean lands on 5.0 while the separate estimates do not, so quoting one draw quotes the variance. Fresh labels and the noise term that makes the sum match a noisy observation are on the tradeoff page. A train loss beside a test loss is [Train loss versus test loss: the claim about the next batch](/knowledge/train-versus-test-loss).
+
+## Sources
+
+- Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/contents/ml.html), chapter 5, section 5.4.4. MIT Press, 2016. Equation (5.53) is the expected squared gap between an estimator and the parameter. Equation (5.54) writes that gap as bias squared plus variance.
+
+## Next
+
+[Train loss versus test loss: the claim about the next batch](/knowledge/train-versus-test-loss)
