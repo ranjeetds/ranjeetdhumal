@@ -101,4 +101,4 @@ Tested with Python 3.12.3.
 
 Eight further steps from the dead start print `w=-1.5000 b=-0.5000`. A larger learning rate multiplies the same zero.
 
-When a unit looks stuck, I print `z` and the slope before I touch the learning rate. A negative `z` is this page. A slope that is merely small, with `z` still positive, is a different knob. Goodfellow, Bengio, and Courville treat the rectified linear unit in [chapter 6](https://www.deeplearningbook.org/contents/mlp.html).
+When a unit looks stuck, I print `z` and the slope before I touch the learning rate. A negative `z` is this page. If `z` is positive, the ReLU slope is 1, so a small step is a small $$(h - y) x$$. That is a different knob. Goodfellow, Bengio, and Courville treat the rectified linear unit in [chapter 6](https://www.deeplearningbook.org/contents/mlp.html).

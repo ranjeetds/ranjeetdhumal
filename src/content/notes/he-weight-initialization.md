@@ -31,42 +31,46 @@ $$
 
 He et al. also point at a fixed standard deviation of 0.01 as a scale that stalls deeper rectifier networks. On one layer the effect is a smaller slope, which you can measure.
 
-Fan-in 8 makes the He standard deviation $$\sqrt{2/8} = 0.5$$. The comparison draw uses standard deviation 0.01 and the same seed, so each small weight is the He weight times 0.02. Thirty-two units, 256 weights. The bins run from -1.5 to 1.5 in the steps the script prints.
+Fan-in 8 makes the He standard deviation $$\sqrt{2/8} = 0.5$$. The comparison draw uses standard deviation 0.01 and the same seed, so each small weight is the He weight times 0.02. Thirty-two units, 256 weights. The edges are in the script. Outer bins are 0.5 wide and the four bins around zero are 0.25 wide. The bars below use those widths.
 
 <figure class="not-prose" style="margin:1.25rem 0;max-width:100%">
-<svg viewBox="0 0 360 268" role="img" aria-label="Histograms of 256 weights on one vertical scale. He counts are 4, 34, 33, 46, 52, 43, 39, and 5. The standard deviation 0.01 draw has 117 and 139 in the two central bins and 0 elsewhere." style="width:100%;height:auto;display:block">
+<svg viewBox="0 0 360 268" role="img" aria-label="Histograms of 256 weights. Bar width matches the bin width: outer bins are 0.5 wide and the four bins around zero are 0.25 wide. He counts are 4, 34, 33, 46, 52, 43, 39, and 5. The standard deviation 0.01 draw has 117 and 139 in the two bins around zero." style="width:100%;height:auto;display:block">
 <text x="16" y="16" fill="currentColor" font-size="13">He, std 0.5</text>
-<rect x="28" y="86.6" width="32" height="1.4" rx="2" fill="var(--accent)"></rect>
-<text x="44" y="82" text-anchor="middle" fill="currentColor" font-size="11">4</text>
-<rect x="68" y="75.8" width="32" height="12.2" rx="2" fill="var(--accent)"></rect>
-<text x="84" y="71" text-anchor="middle" fill="currentColor" font-size="11">34</text>
-<rect x="108" y="76.1" width="32" height="11.9" rx="2" fill="var(--accent)"></rect>
-<text x="124" y="72" text-anchor="middle" fill="currentColor" font-size="11">33</text>
-<rect x="148" y="71.5" width="32" height="16.5" rx="2" fill="var(--accent)"></rect>
-<text x="164" y="67" text-anchor="middle" fill="currentColor" font-size="11">46</text>
-<rect x="188" y="69.3" width="32" height="18.7" rx="2" fill="var(--accent)"></rect>
-<text x="204" y="65" text-anchor="middle" fill="currentColor" font-size="11">52</text>
-<rect x="228" y="72.5" width="32" height="15.5" rx="2" fill="var(--accent)"></rect>
-<text x="244" y="68" text-anchor="middle" fill="currentColor" font-size="11">43</text>
-<rect x="268" y="74.0" width="32" height="14.0" rx="2" fill="var(--accent)"></rect>
-<text x="284" y="70" text-anchor="middle" fill="currentColor" font-size="11">39</text>
-<rect x="308" y="86.2" width="32" height="1.8" rx="2" fill="var(--accent)"></rect>
-<text x="324" y="82" text-anchor="middle" fill="currentColor" font-size="11">5</text>
+<rect x="28" y="86.6" width="52" height="1.4" fill="var(--accent)"></rect>
+<text x="54" y="82" text-anchor="middle" fill="currentColor" font-size="11">4</text>
+<rect x="80" y="75.8" width="52" height="12.2" fill="var(--accent)"></rect>
+<text x="106" y="71" text-anchor="middle" fill="currentColor" font-size="11">34</text>
+<rect x="132" y="76.1" width="26" height="11.9" fill="var(--accent)"></rect>
+<text x="145" y="72" text-anchor="middle" fill="currentColor" font-size="11">33</text>
+<rect x="158" y="71.5" width="26" height="16.5" fill="var(--accent)"></rect>
+<text x="171" y="67" text-anchor="middle" fill="currentColor" font-size="11">46</text>
+<rect x="184" y="69.3" width="26" height="18.7" fill="var(--accent)"></rect>
+<text x="197" y="65" text-anchor="middle" fill="currentColor" font-size="11">52</text>
+<rect x="210" y="72.5" width="26" height="15.5" fill="var(--accent)"></rect>
+<text x="223" y="68" text-anchor="middle" fill="currentColor" font-size="11">43</text>
+<rect x="236" y="74" width="52" height="14" fill="var(--accent)"></rect>
+<text x="262" y="70" text-anchor="middle" fill="currentColor" font-size="11">39</text>
+<rect x="288" y="86.2" width="52" height="1.8" fill="var(--accent)"></rect>
+<text x="314" y="82" text-anchor="middle" fill="currentColor" font-size="11">5</text>
 <line x1="28" y1="88" x2="340" y2="88" stroke="var(--line-strong)"></line>
 <text x="28" y="102" fill="currentColor" font-size="11">-1.5</text>
-<text x="188" y="102" text-anchor="middle" fill="currentColor" font-size="11">0</text>
+<text x="132" y="102" text-anchor="middle" fill="currentColor" font-size="11">-0.5</text>
+<text x="184" y="102" text-anchor="middle" fill="currentColor" font-size="11">0</text>
+<text x="236" y="102" text-anchor="middle" fill="currentColor" font-size="11">0.5</text>
 <text x="340" y="102" text-anchor="end" fill="currentColor" font-size="11">1.5</text>
 <text x="16" y="132" fill="currentColor" font-size="13">std 0.01, same seed</text>
-<rect x="148" y="187.9" width="32" height="42.1" rx="2" fill="var(--signal)"></rect>
-<text x="164" y="183" text-anchor="middle" fill="currentColor" font-size="11">117</text>
-<rect x="188" y="180" width="32" height="50" rx="2" fill="var(--signal)"></rect>
-<text x="204" y="176" text-anchor="middle" fill="currentColor" font-size="11">139</text>
+<rect x="158" y="187.9" width="26" height="42.1" fill="var(--signal)"></rect>
+<text x="171" y="183" text-anchor="middle" fill="currentColor" font-size="11">117</text>
+<rect x="184" y="180" width="26" height="50" fill="var(--signal)"></rect>
+<text x="197" y="176" text-anchor="middle" fill="currentColor" font-size="11">139</text>
 <line x1="28" y1="230" x2="340" y2="230" stroke="var(--line-strong)"></line>
 <text x="28" y="246" fill="currentColor" font-size="11">-1.5</text>
-<text x="188" y="246" text-anchor="middle" fill="currentColor" font-size="11">0</text>
+<text x="132" y="246" text-anchor="middle" fill="currentColor" font-size="11">-0.5</text>
+<text x="184" y="246" text-anchor="middle" fill="currentColor" font-size="11">0</text>
+<text x="236" y="246" text-anchor="middle" fill="currentColor" font-size="11">0.5</text>
 <text x="340" y="246" text-anchor="end" fill="currentColor" font-size="11">1.5</text>
 </svg>
-<figcaption style="margin-top:0.4rem;color:var(--ink-muted);font-size:0.875rem">Both panels use the same bins and the same count scale, with 139 at full height. The small draw's other six bins are 0.</figcaption>
+<figcaption style="margin-top:0.4rem;color:var(--ink-muted);font-size:0.875rem">Bar width matches the bin. Outer bins are 0.5 wide and the four around zero are 0.25 wide. Both panels share a count scale, with 139 at full height. The small draw's other six bins are 0.</figcaption>
 </figure>
 
 The probe is the sum of the ReLU outputs, so the upstream derivative on every unit is 1. The mean absolute input gradient is then the scale of the active weights. Two hundred standard-normal inputs.

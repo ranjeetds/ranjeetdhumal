@@ -25,7 +25,7 @@ furtherReading:
     href: /knowledge/dead-relu
 ---
 
-A deep stack multiplies one local slope per layer. Four factors of one half leave a small product. A residual add contributes a one beside the branch, so the same four factors become one plus one half. [Residual connections: y equals x plus f(x)](/knowledge/residual-connection) owns that derivative. [He, Zhang, Ren, and Sun](https://arxiv.org/abs/1512.03385) write the block as the branch plus the input.
+A deep stack multiplies one local slope per layer. Four factors of one half leave a small product. A residual add contributes a one beside the branch, so each of those four factors is replaced by <Equation tex="1 + \frac{1}{2}" display={false} />. Their product is <Equation tex="\left(1 + \frac{1}{2}\right)^{4}" display={false} />, which the script prints as 5.0625. [Residual connections: y equals x plus f(x)](/knowledge/residual-connection) owns that derivative. [He, Zhang, Ren, and Sun](https://arxiv.org/abs/1512.03385) write the block as the branch plus the input.
 
 <Equation tex="\prod_{k=1}^{4} \frac{1}{2} \qquad \prod_{k=1}^{4}\left(1 + \frac{1}{2}\right)" />
 

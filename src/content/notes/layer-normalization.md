@@ -8,7 +8,7 @@ publishedAt: 2026-11-27
 updatedAt: 2026-12-04
 tags: [normalization, scale]
 objectives:
-  - Normalize one vector to mean 0 and variance 1, dividing by its length.
+  - Normalize one vector to mean 0 and variance 1 by subtracting its mean and dividing by its standard deviation.
   - Show that changing one entry moves every normalized coordinate.
 furtherReading:
   - title: "Layer Normalization"
