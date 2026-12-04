@@ -25,48 +25,23 @@ $$
 \mathrm{ECE}=\sum_{m=1}^{M}\frac{|B_m|}{n}\lvert\mathrm{acc}(B_m)-\mathrm{conf}(B_m)\rvert
 $$
 
-<StepFigure title="Confidence against frequency">
-  <Step caption="Eight confidences. A filled dot means the predicted label was right.">
-    <svg viewBox="0 0 320 140" class="h-auto w-full text-ink">
-      <line x1="28" y1="88" x2="292" y2="88" stroke="var(--line-strong)"></line>
-      <text x="28" y="112" fill="currentColor" font-size="12">0</text>
-      <text x="160" y="112" text-anchor="middle" fill="currentColor" font-size="12">0.5</text>
-      <text x="292" y="112" text-anchor="end" fill="currentColor" font-size="12">1</text>
-      <circle cx="94" cy="70" r="6" fill="var(--accent)"></circle>
-      <circle cx="94" cy="88" r="6" fill="none" stroke="var(--signal)" stroke-width="2"></circle>
-      <circle cx="94" cy="106" r="6" fill="none" stroke="var(--signal)" stroke-width="2"></circle>
-      <circle cx="226" cy="62" r="6" fill="var(--accent)"></circle>
-      <circle cx="226" cy="80" r="6" fill="none" stroke="var(--signal)" stroke-width="2"></circle>
-      <circle cx="226" cy="98" r="6" fill="var(--accent)"></circle>
-      <circle cx="292" cy="74" r="6" fill="var(--accent)"></circle>
-      <circle cx="292" cy="92" r="6" fill="var(--accent)"></circle>
-    </svg>
-  </Step>
-  <Step caption="Bin 1 is (0, 1/2]. Bin 2 is (1/2, 1]. The cut is at one half.">
-    <svg viewBox="0 0 320 140" class="h-auto w-full text-ink">
-      <line x1="28" y1="88" x2="292" y2="88" stroke="var(--line-strong)"></line>
-      <rect x="28" y="48" width="132" height="56" fill="var(--surface)" stroke="var(--line-strong)"></rect>
-      <rect x="160" y="48" width="132" height="56" fill="var(--raised)" stroke="var(--accent)"></rect>
-      <text x="94" y="80" text-anchor="middle" fill="currentColor" font-size="13">bin 1</text>
-      <text x="226" y="80" text-anchor="middle" fill="var(--accent)" font-size="13">bin 2</text>
-      <text x="28" y="124" fill="currentColor" font-size="12">0</text>
-      <text x="160" y="124" text-anchor="middle" fill="currentColor" font-size="12">1/2</text>
-      <text x="292" y="124" text-anchor="end" fill="currentColor" font-size="12">1</text>
-    </svg>
-  </Step>
-  <Step caption="Bin 1 is above the diagonal: 1/3 versus 1/4. Bin 2 is below it: 4/5 versus 17/20.">
-    <svg viewBox="0 0 320 180" class="h-auto w-full text-ink">
-      <line x1="48" y1="148" x2="188" y2="148" stroke="var(--line-strong)"></line>
-      <line x1="48" y1="28" x2="48" y2="148" stroke="var(--line-strong)"></line>
-      <line x1="48" y1="148" x2="168" y2="28" stroke="var(--ink-faint)" stroke-dasharray="4 3"></line>
-      <circle cx="78" cy="108" r="6" fill="var(--accent)"></circle>
-      <circle cx="150" cy="52" r="6" fill="var(--signal)"></circle>
-      <text x="196" y="112" fill="var(--accent)" font-size="12">1/3 vs 1/4</text>
-      <text x="196" y="56" fill="var(--signal)" font-size="12">4/5 vs 17/20</text>
-      <text x="108" y="168" text-anchor="middle" fill="currentColor" font-size="12">confidence</text>
-    </svg>
-  </Step>
-</StepFigure>
+<figure class="not-prose my-8 min-w-0 max-w-full overflow-hidden rounded-md border border-line bg-surface">
+<p class="border-b border-line px-4 py-2 text-sm text-ink">Confidence against frequency</p>
+<div class="min-w-0 px-3 py-4">
+<div>
+<svg viewBox="0 0 320 140" class="h-auto w-full text-ink"><line x1="28" y1="88" x2="292" y2="88" stroke="var(--line-strong)"></line><text x="28" y="112" fill="currentColor" font-size="12">0</text><text x="160" y="112" text-anchor="middle" fill="currentColor" font-size="12">0.5</text><text x="292" y="112" text-anchor="end" fill="currentColor" font-size="12">1</text><circle cx="94" cy="70" r="6" fill="var(--accent)"></circle><circle cx="94" cy="88" r="6" fill="none" stroke="var(--signal)" stroke-width="2"></circle><circle cx="94" cy="106" r="6" fill="none" stroke="var(--signal)" stroke-width="2"></circle><circle cx="226" cy="62" r="6" fill="var(--accent)"></circle><circle cx="226" cy="80" r="6" fill="none" stroke="var(--signal)" stroke-width="2"></circle><circle cx="226" cy="98" r="6" fill="var(--accent)"></circle><circle cx="292" cy="74" r="6" fill="var(--accent)"></circle><circle cx="292" cy="92" r="6" fill="var(--accent)"></circle></svg>
+<p class="mt-2 text-sm leading-snug text-ink">Eight confidences. A filled dot means the predicted label was right.</p>
+</div>
+<div class="mt-4 border-t border-line pt-4">
+<svg viewBox="0 0 320 140" class="h-auto w-full text-ink"><line x1="28" y1="88" x2="292" y2="88" stroke="var(--line-strong)"></line><rect x="28" y="48" width="132" height="56" fill="var(--surface)" stroke="var(--line-strong)"></rect><rect x="160" y="48" width="132" height="56" fill="var(--raised)" stroke="var(--accent)"></rect><text x="94" y="80" text-anchor="middle" fill="currentColor" font-size="13">bin 1</text><text x="226" y="80" text-anchor="middle" fill="var(--accent)" font-size="13">bin 2</text><text x="28" y="124" fill="currentColor" font-size="12">0</text><text x="160" y="124" text-anchor="middle" fill="currentColor" font-size="12">1/2</text><text x="292" y="124" text-anchor="end" fill="currentColor" font-size="12">1</text></svg>
+<p class="mt-2 text-sm leading-snug text-ink">Bin 1 is (0, 1/2]. Bin 2 is (1/2, 1]. The cut is at one half.</p>
+</div>
+<div class="mt-4 border-t border-line pt-4">
+<svg viewBox="0 0 320 180" class="h-auto w-full text-ink"><line x1="48" y1="148" x2="188" y2="148" stroke="var(--line-strong)"></line><line x1="48" y1="28" x2="48" y2="148" stroke="var(--line-strong)"></line><line x1="48" y1="148" x2="168" y2="28" stroke="var(--ink-faint)" stroke-dasharray="4 3"></line><circle cx="78" cy="108" r="6" fill="var(--accent)"></circle><circle cx="150" cy="52" r="6" fill="var(--signal)"></circle><text x="196" y="112" fill="var(--accent)" font-size="12">1/3 vs 1/4</text><text x="196" y="56" fill="var(--signal)" font-size="12">4/5 vs 17/20</text><text x="108" y="168" text-anchor="middle" fill="currentColor" font-size="12">confidence</text></svg>
+<p class="mt-2 text-sm leading-snug text-ink">Bin 1 is above the diagonal: 1/3 versus 1/4. Bin 2 is below it: 4/5 versus 17/20.</p>
+</div>
+</div>
+</figure>
 
 ```mermaid
 flowchart TB
