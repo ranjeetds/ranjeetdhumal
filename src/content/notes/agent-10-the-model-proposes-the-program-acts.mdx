@@ -149,17 +149,20 @@ print(json.dumps({
 
 name, arguments = from_anthropic(anthropic_block)
 print(json.dumps({
-    "type": "tool_result",
-    "tool_use_id": anthropic_block["id"],
-    "content": json.dumps(execute(name, arguments)),
+    "role": "user",
+    "content": [{
+        "type": "tool_result",
+        "tool_use_id": anthropic_block["id"],
+        "content": json.dumps(execute(name, arguments)),
+    }],
 }))
 ```
 
-The first five lines are the offline loop: one sum, then four refusals. The last two lines are what you would append before calling the model again.
+The first five lines are the offline loop: one sum, then four refusals. The OpenAI line is an input item. The Anthropic line is the next user message, and the `tool_result` block is inside its `content` array.
 
-On the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/function-calling), a call is an output item with `type` `function_call`, a `name`, a `call_id`, and `arguments` as a JSON string. Parse that string. Send the result back as a `function_call_output` with the same `call_id`. The `output` field is a string.
+On the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/function-calling), a call is an output item with `type` `function_call`, a `name`, a `call_id`, and `arguments` as a JSON string. Parse that string. The printed `function_call_output` is the item you append to `input`. It carries the same `call_id`, and `output` is a string.
 
-On the [Anthropic Messages API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview), a call is a content block with `type` `tool_use`, a `name`, an `id`, and `input` as an object. Do not parse `input` again. Send the result back as a `tool_result` whose `tool_use_id` is that `id`.
+On the [Anthropic Messages API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview), a call is a content block with `type` `tool_use`, a `name`, an `id`, and `input` as an object. Do not parse `input` again. The result is a `tool_result` block whose `tool_use_id` is that `id`. The [handling guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) puts that block in the `content` array of a user message. The script prints that message. The block by itself is not a message.
 
 Same `execute` either way. The provider object is only a different envelope.
 
@@ -178,7 +181,7 @@ Same `execute` either way. The provider object is only a different envelope.
 | A required field is missing | The call has `a` and no `b` | Refuse. Do not fill in a number the call did not contain |
 | OpenAI `arguments` is a string | The schema sees text, not fields | `json.loads` it. Do not `eval` it |
 | Anthropic `input` is an object | `json.loads` on a dict raises | Pass `input` through |
-| The result never goes back | The next turn cannot see the sum | Append the `function_call_output` or the `tool_result` |
+| The result never goes back | The next turn cannot see the sum | Append the `function_call_output` to `input`. Put the `tool_result` inside the next user message |
 | `True` passes an `int` check | In Python, `bool` is a subclass of `int` | Reject `bool` when the schema says number |
 
 A tool that sends mail or deletes a row is the same shape as `add`. Leave it off the allow-list until you mean for it to run. The list is the boundary. A sentence in the prompt is not.

@@ -30,9 +30,9 @@ A convolution decides its neighbourhood in advance: the cells next door, with sh
 
 ## How it works
 
-For one query <Equation tex="q" display={false} /> and keys and values at each position <Equation tex="j" display={false} />, the score is a dot product scaled by the key length <Equation tex="d" display={false} />:
+For one query <Equation tex="q" display={false} /> and keys and values at each position <Equation tex="j" display={false} />, the score is a dot product scaled by the square root of the key dimension, <Equation tex="\sqrt{d_k}" display={false} />:
 
-<Equation tex="s_j = \frac{q \cdot k_j}{\sqrt{d}}" />
+<Equation tex="s_j = \frac{q \cdot k_j}{\sqrt{d_k}}" />
 
 The scale is a constant for a given model. It does not change which position has the largest score. It does change the softmax, because softmax is not linear. The weights are
 
@@ -44,7 +44,7 @@ Stack every query into <Equation tex="Q" display={false} />, every key into <Equ
 
 <Equation tex="\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^{\mathsf{T}}}{\sqrt{d_k}}\right)V" />
 
-<Equation tex="d" display={false} /> in the row formula is <Equation tex="d_k" display={false} /> here. Softmax runs over the key axis, so each row of weights adds to 1. One row of this product is <Equation tex="\sum_j a_j v_j" display={false} />.
+Softmax runs over the key axis, so each row of weights adds to 1. One row of this product is <Equation tex="\sum_j a_j v_j" display={false} />.
 
 Several heads are several of those averages. The paper mixes them by concatenation and one more matrix, not by averaging the heads together:
 
