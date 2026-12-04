@@ -1,108 +1,188 @@
 ---
 title: "The model proposes and the program acts"
-description: "From here a language model may sit in the Decide box."
+description: "The model emits a structured call. Your code checks the allow-list, runs the tool or refuses, and sends that result back."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "Some actions cannot be undone"
+  - "An agent observes, then decides, then acts"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Point at the line of your program that is allowed to touch the disk."
+  - "Parse a proposed tool call and refuse text that is not that object."
+  - "Run a call only when the name is on the allow-list and the arguments match the schema."
+  - "Return the tool result, including a refusal, as the next observation."
 furtherReading:
-  - title: "The model returns a distribution"
-    href: /knowledge/agent-11-the-model-returns-a-distribution
-  - title: "Some actions cannot be undone"
-    href: /knowledge/agent-09-some-actions-cannot-be-undone
+  - title: "OpenAI function calling"
+    href: https://developers.openai.com/api/docs/guides/function-calling
+  - title: "Anthropic tool use"
+    href: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+  - title: "ReAct: Synergizing Reasoning and Acting in Language Models"
+    href: https://arxiv.org/abs/2210.03629
+  - title: "Toolformer: Language Models Can Teach Themselves to Use Tools"
+    href: https://arxiv.org/abs/2302.04761
+  - title: "The loop"
+    href: /knowledge/the-agent-loop
 ---
 
-From here a language model may sit in the Decide box.
+A tool call is a proposal. The model writes a name and some arguments. It does not run them. I treat that message as data until the function below accepts it. Your program parses the object, checks an allow-list and a schema, and either calls a function you wrote or writes a refusal. Whatever comes back is the next thing the model is allowed to read.
 
-The desk is mid-task. Card as the rule left it. No model has run. This lesson asks you to do one thing and leave the rest of the card alone. From here a language model may sit in the Decide box. It reads the view and returns a proposal. Your program parses it, checks the allow-list, and either runs a tool or writes a refusal. The model never becomes the environment.
+<Equation tex="a_t = \mathrm{parse}(\mathrm{model}(o_t))" />
 
-This is lesson 10 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="o_{t+1} = \begin{cases} \mathrm{execute}(a_t) & \text{if the call is allowed} \\ \mathrm{refuse}(a_t) & \text{otherwise} \end{cases}" />
 
-## The mechanism
+<Equation tex="o_t" display={false} /> is the view you showed the model. <Equation tex="a_t" display={false} /> is the parsed call, not a paragraph. <Equation tex="\mathrm{execute}" display={false} /> is your function. The model is only the middle map. [The loop](/knowledge/the-agent-loop) is the same split, written for a whole cycle.
 
-From here a language model may sit in the Decide box. It reads the view and returns a proposal. Your program parses it, checks the allow-list, and either runs a tool or writes a refusal. The model never becomes the environment.
+## How it works
 
-Suppose you ignore the rule and still parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Card as the rule left it. No model has run. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+| Step | Who | Pass |
+| --- | --- | --- |
+| Parse | Your code | One JSON object with `name` and `arguments` |
+| Allow-list | Your code | `name` is a tool you registered |
+| Schema | Your code | Required fields, right types, no extra fields |
+| Execute | Your code | The function returns, or you return the refusal |
+| Hand back | Your code | That value is the next observation |
 
-<Equation tex="a = \mathrm{model}(o)" />
+```mermaid
+sequenceDiagram
+  participant Model
+  participant Program
+  participant Tool
+  Model->>Program: name and arguments
+  Program->>Program: allow-list and schema
+  alt allowed
+    Program->>Tool: call the function
+    Tool-->>Program: result
+  else refused
+    Program->>Program: write the refusal
+  end
+  Program-->>Model: result or refusal
+```
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+A refusal is still a result. Drop it, and the next call is about a world the model was not shown.
 
-## Words worth keeping
+## Code
 
-Proposal is a word you should be able to point at on the card. Program On this step the proposal is Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply. The act is: parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.
+No API key. The “model” is a string you pass in. The program is everything else. `add` is the only registered tool. `send_email` is a name the model is free to invent and the program is required to reject.
 
-## The desk card
+```python
+import json
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
-What the model is shown this step: The question, the policy row if any, and the tool list.
+def add(arguments):
+    return {"sum": arguments["a"] + arguments["b"]}
 
-What is on the card and is not shown: The disk, the draft file, and the log, except as copies you placed in the view.
+TOOLS = {
+    "add": {"fields": {"a": is_number, "b": is_number}, "run": add},
+}
 
-The proposal we want, or the proposal we are prepared to refuse: Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.
+def execute(name, arguments):
+    if not isinstance(name, str) or name not in TOOLS:
+        return {"error": f"{name} is not on the allow-list"}
+    tool = TOOLS[name]
+    if not isinstance(arguments, dict):
+        return {"error": "arguments must be an object"}
+    missing = [key for key in tool["fields"] if key not in arguments]
+    if missing:
+        return {"error": "missing " + ", ".join(missing)}
+    extra = [key for key in arguments if key not in tool["fields"]]
+    if extra:
+        return {"error": "unexpected " + ", ".join(extra)}
+    for key, check in tool["fields"].items():
+        if not check(arguments[key]):
+            return {"error": f"{key} has the wrong type"}
+    return tool["run"](arguments)
 
-What your code does with it: parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.
+def run_turn(text):
+    try:
+        call = json.loads(text)
+    except json.JSONDecodeError as exc:
+        return json.dumps({"error": f"invalid JSON ({exc.msg})"})
+    if not isinstance(call, dict) or "name" not in call or "arguments" not in call:
+        return json.dumps({"error": "expected an object with name and arguments"})
+    return json.dumps(execute(call["name"], call["arguments"]))
 
-Before the step the card reads: Card as the rule left it. No model has run.
+samples = [
+    '{"name": "add", "arguments": {"a": 2, "b": 3}}',
+    '{"name": "send_email", "arguments": {"to": "a@b.c"}}',
+    '{"name": "add", "arguments": {"a": 2}}',
+    '{"name": "add", "arguments": {"a": true, "b": 1}}',
+    "not json",
+]
+for sample in samples:
+    print(run_turn(sample))
 
-After a correct step the card reads: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
+def from_openai(item):
+    # Responses API function_call. arguments is a JSON string.
+    if item.get("type") != "function_call":
+        raise ValueError("not a function_call")
+    return item["name"], json.loads(item["arguments"])
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+def from_anthropic(block):
+    # Messages API tool_use block. input is already an object.
+    if block.get("type") != "tool_use":
+        raise ValueError("not a tool_use block")
+    return block["name"], block["input"]
 
-## Walk the step
+# Fixtures in the documented shape. Not a captured API response.
+openai_item = {
+    "type": "function_call",
+    "call_id": "call_example",
+    "name": "add",
+    "arguments": "{\"a\": 2, \"b\": 3}",
+}
+anthropic_block = {
+    "type": "tool_use",
+    "id": "toolu_example",
+    "name": "add",
+    "input": {"a": 2, "b": 3},
+}
 
-1. Write today's card in one line: Card as the rule left it. No model has run.
-2. List what the model will actually see: The question, the policy row if any, and the tool list.
-3. List what stays on the card and off the view: The disk, the draft file, and the log, except as copies you placed in the view.
-4. Say the proposal in the shape your schema expects: Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.
-5. Say what your code will do, including the refusal: parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.
-6. Write the card you expect afterward: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
-7. Name the cheap way to get a fluent wrong card: Pasting the model's paragraph into the draft file without a tool. You acted with your editor and called it the model.
-8. Do the paper check before you turn the page: Point at the line of your program that is allowed to touch the disk. It should not be the line that calls the model.
+name, arguments = from_openai(openai_item)
+print(json.dumps({
+    "type": "function_call_output",
+    "call_id": openai_item["call_id"],
+    "output": json.dumps(execute(name, arguments)),
+}))
 
-## A smaller cousin of the same idea
+name, arguments = from_anthropic(anthropic_block)
+print(json.dumps({
+    "type": "tool_result",
+    "tool_use_id": anthropic_block["id"],
+    "content": json.dumps(execute(name, arguments)),
+}))
+```
 
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question, the policy row if any, and the tool list. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+The first five lines are the offline loop: one sum, then four refusals. The last two lines are what you would append before calling the model again.
 
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+On the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/function-calling), a call is an output item with `type` `function_call`, a `name`, a `call_id`, and `arguments` as a JSON string. Parse that string. Send the result back as a `function_call_output` with the same `call_id`. The `output` field is a string.
 
-## Three pictures
+On the [Anthropic Messages API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview), a call is a content block with `type` `tool_use`, a `name`, an `id`, and `input` as an object. Do not parse `input` again. Send the result back as a `tool_result` whose `tool_use_id` is that `id`.
 
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+Same `execute` either way. The provider object is only a different envelope.
 
-<AgentFigure id="state-vs-view" />
+## Papers
 
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.. The program then parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.. The card before the step: Card as the rule left it. No model has run. The card after the step: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
-<AgentFigure id="proposal-vs-act" />
+[ReAct](https://arxiv.org/abs/2210.03629) (Yao et al.) writes a turn as a reasoning trace, then an action, then the observation that comes back. This page is the action and the observation. The trace is optional. The hand-back is not.
 
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.. The program then parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.. The card before the step: Card as the rule left it. No model has run. The card after the step: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
-<AgentFigure id="distribution" />
+[Toolformer](https://arxiv.org/abs/2302.04761) (Schick et al.) trains a model to insert API calls into text, have those calls executed, and continue from the result. The training method is different. The split is the same: the model proposes the call, and something outside the model runs it.
 
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is Whatever name the model emits, which your code will accept only if it is lookup_policy or draft_reply.. The program then parses the proposal, runs it only when the name is allowed and the arguments match, and otherwise logs a refusal.. The card before the step: Card as the rule left it. No model has run. The card after the step: The log shows either an allowed call or a refusal. The card changed only if the call was allowed and returned.
+## Pitfalls
 
-## Where this breaks
+| Mistake | What happens | Fix |
+| --- | --- | --- |
+| You grade the model's paragraph | A turn that never called a tool can still look right | Grade the value `execute` returned |
+| The name is not registered | `send_email` is a string, not a tool | Return the refusal. Do not register it because the wording was careful |
+| A required field is missing | The call has `a` and no `b` | Refuse. Do not fill in a number the call did not contain |
+| OpenAI `arguments` is a string | The schema sees text, not fields | `json.loads` it. Do not `eval` it |
+| Anthropic `input` is an object | `json.loads` on a dict raises | Pass `input` through |
+| The result never goes back | The next turn cannot see the sum | Append the `function_call_output` or the `tool_result` |
+| `True` passes an `int` check | In Python, `bool` is a subclass of `int` | Reject `bool` when the schema says number |
 
-Pasting the model's paragraph into the draft file without a tool. You acted with your editor and called it the model.
+A tool that sends mail or deletes a row is the same shape as `add`. Leave it off the allow-list until you mean for it to run. The list is the boundary. A sentence in the prompt is not.
 
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+## How I'd learn it
 
-## A check on paper
-
-Point at the line of your program that is allowed to touch the disk. It should not be the line that calls the model.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. The next part stays inside Decide and asks what the model actually returns.
-
-## Next
-
-The next part stays inside Decide and asks what the model actually returns.
+I build multi-agent systems and evaluation pipelines. I have trained more than 2,000 people on generative AI. The exercise I would start with is this script, before any API key: run it, then break one field at a time until each refusal in the table fires. Only then point `from_openai` or `from_anthropic` at a real response. A check that only reads the model's sentence will pass a turn whose tool never ran.

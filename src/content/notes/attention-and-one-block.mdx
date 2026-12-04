@@ -4,66 +4,136 @@ description: One attention head is a weighted average of values. The weights com
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-28
+updatedAt: 2026-12-04
 tags: [attention, transformers]
 prerequisites:
   - Read a convolution as one filter reused at every position.
 objectives:
   - Compute a small softmax and the weighted average it defines.
+  - Implement scaled dot-product attention, with a causal mask, in NumPy.
   - Place attention and the feed-forward step on the residual stream of one block.
   - Say what attention does not fetch.
 furtherReading:
+  - title: Attention Is All You Need
+    href: https://arxiv.org/abs/1706.03762
+  - title: The Illustrated Transformer
+    href: https://jalammar.github.io/illustrated-transformer/
+  - title: torch.nn.functional.scaled_dot_product_attention
+    href: https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html
   - title: Attention and transformers
     href: /knowledge/attention-and-transformers
-  - title: Softmax adds to one
+  - title: A softmax adds to one
     href: /knowledge/softmax-adds-to-one
 ---
 
-A convolution decides its neighbourhood in advance: the cells next door, with shared weights. Attention decides the neighbourhood from the sequence in front of it. A position builds a query, compares it with a key at every position, and takes a weighted average of the values. Nothing in that average reaches outside the sequence you handed in.
+A convolution decides its neighbourhood in advance: the cells next door, with shared weights. Attention decides the neighbourhood from the sequence in front of it. One position builds a query, compares it with a key at every position, and takes a weighted average of the values. Nothing in that average reaches outside the sequence you handed in.
 
-## Scores, then weights that add to one
+## How it works
 
-Give each position a vector. From the query position, a learned map produces a query vector <Equation tex="q" display={false} />. From each position <Equation tex="j" display={false} />, the same kind of map produces a key <Equation tex="k_j" display={false} /> and a value <Equation tex="v_j" display={false} />. The score against position <Equation tex="j" display={false} /> is a dot product, scaled so that the size of the vectors does not by itself blow the score up:
+For one query <Equation tex="q" display={false} /> and keys and values at each position <Equation tex="j" display={false} />, the score is a dot product scaled by the key length <Equation tex="d" display={false} />:
 
 <Equation tex="s_j = \frac{q \cdot k_j}{\sqrt{d}}" />
 
-<Equation tex="d" display={false} /> is the length of the key. The scale is a constant for a given model. It does not change which position wins if you only care about the largest score, but it changes the softmax, because softmax is not linear.
-
-Turn scores into weights with a softmax:
+The scale is a constant for a given model. It does not change which position has the largest score. It does change the softmax, because softmax is not linear. The weights are
 
 <Equation tex="a_j = \frac{\exp(s_j)}{\sum_{t} \exp(s_t)}" />
 
-Every <Equation tex="a_j" display={false} /> is positive, and the weights add to 1. Raising one score lowers the share of the others. The output of the head, at that query, is the weighted average of the values:
+Every <Equation tex="a_j" display={false} /> is positive, and the weights add to 1. The output at that query is <Equation tex="\sum_j a_j v_j" display={false} />.
 
-<Equation tex="\sum_j a_j v_j" />
+Stack every query into <Equation tex="Q" display={false} />, every key into <Equation tex="K" display={false} />, every value into <Equation tex="V" display={false} />. The same average, for every query at once, is the formula in [Attention Is All You Need](https://arxiv.org/abs/1706.03762):
 
-Work four scores, 0, 0, 0, and 2, and skip the square-root scale by pretending it is already inside the scores. The exponentials are 1, 1, 1, and about 7.39. The last weight is about 7.39 / 10.39, roughly 0.71, and the other three share the remaining 0.29. The winning position contributes most of the average and does not contribute all of it. Softmax does not pick a single index unless one score is far above the rest.
+<Equation tex="\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^{\mathsf{T}}}{\sqrt{d_k}}\right)V" />
 
-A causal mask refuses future positions. Those scores are replaced by a large negative number before the softmax, so their weights fall to about zero, and the remaining weights are renormalised and still add to 1. The model is then predicting a position from earlier positions only. That is a constraint you add, not a property of the dot product.
+<Equation tex="d" display={false} /> in the row formula is <Equation tex="d_k" display={false} /> here. Softmax runs over the key axis, so each row of weights adds to 1. One row of this product is <Equation tex="\sum_j a_j v_j" display={false} />.
+
+Several heads are several of those averages. The paper mixes them by concatenation and one more matrix, not by averaging the heads together:
+
+<Equation tex="\mathrm{head}_i = \mathrm{Attention}(QW_i^{Q}, KW_i^{K}, VW_i^{V})" />
+
+<Equation tex="\mathrm{MultiHead}(Q, K, V) = \mathrm{Concat}(\mathrm{head}_1, \ldots, \mathrm{head}_h)\, W^{O}" />
+
+In that paper the base model uses <Equation tex="h = 8" display={false} /> heads and <Equation tex="d_k = d_v = d_{\mathrm{model}} / h = 64" display={false} />.
+
+Work four scores, 0, 0, 0, and 2, and skip the square-root scale by pretending it is already inside the scores. In float64 that softmax is:
+
+| score | exp(score) | weight |
+| --- | --- | --- |
+| 0 | 1 | 0.096255 |
+| 0 | 1 | 0.096255 |
+| 0 | 1 | 0.096255 |
+| 2 | 7.389056 | 0.711235 |
+
+The weights are rounded to 6 decimals. Unrounded, they add to 1. The other three share 0.288765. The winning position contributes most of the average and does not contribute all of it. Softmax does not pick a single index unless one score is far above the rest.
+
+A causal mask refuses future positions. Those scores are set to negative infinity before the softmax, so their weights become 0, and the remaining weights are renormalised and still add to 1. Vaswani et al. do that inside the decoder so position <Equation tex="i" display={false} /> cannot read a position that has not been written yet. It is a constraint you add, not a property of the dot product.
+
+```python
+import numpy as np
+
+def scaled_dot_product_attention(q, k, v, causal=False):
+    """q, k, v have shape (..., seq, d). causal hides keys after the query."""
+    scores = q @ np.swapaxes(k, -1, -2) / np.sqrt(q.shape[-1])
+    if causal:
+        query_len, key_len = scores.shape[-2], scores.shape[-1]
+        if query_len != key_len:
+            raise ValueError("causal mask expects the same number of queries and keys")
+        future = np.triu(np.ones((query_len, key_len), dtype=bool), k=1)
+        scores = np.where(future, -np.inf, scores)
+    # Subtracting the row max does not change the softmax. It keeps exp finite.
+    scores = scores - np.max(scores, axis=-1, keepdims=True)
+    weights = np.exp(scores)
+    weights /= np.sum(weights, axis=-1, keepdims=True)
+    return weights @ v
+
+q = np.array([[[1.0, 0.0], [0.0, 1.0]]])
+k = np.array([[[1.0, 0.0], [1.0, 0.0]]])
+v = np.array([[[1.0, 0.0], [0.0, 1.0]]])
+print(scaled_dot_product_attention(q, k, v))
+print(scaled_dot_product_attention(q, k, v, causal=True))
+```
+
+Both keys are <Equation tex="[1, 0]" display={false} />, so each query gives the two keys the same score and splits its weight in half. The output is <Equation tex="[0.5, 0.5]" display={false} /> at both positions. With the causal mask, the first query can see only the first value, so that row is <Equation tex="[1, 0]" display={false} />. The second query can still see both keys, so it stays <Equation tex="[0.5, 0.5]" display={false} />.
 
 <Viz id="attention-patterns" />
 
-The heatmap is one head’s weights on a designed sequence, not a trace from a trained language model. Select a query token and read its row. The row adds to one. Switch the causal mask on and the cells that look forward empty out. Select the other head and the pattern changes, because a different set of maps produced different scores. One head is one average. A model with many heads computes several averages and mixes them. This figure shows one at a time so the row stays readable.
+The heatmap is one head’s weights on a designed sequence, not a trace from a trained language model. Select a query token and read its row. The row adds to one. Switch the causal mask on and the cells that look forward empty out. Select the other head and the pattern changes, because a different set of maps produced different scores. One head is one average. This figure shows one head at a time so the row stays readable.
 
 ## The block around the average
 
-The average is not the whole block. A standard block does four writes, and the last two are easy to under-read.
-
-Start with a vector at each position, the residual stream. Attention mixes across positions and proposes an update. The block adds that update to the stream, rather than replacing the stream:
+The average is not the whole block. Start with a vector at each position, the residual stream. Attention mixes across positions and proposes an update. The block adds that update to the stream, rather than replacing the stream:
 
 <Equation tex="x \leftarrow x + \mathrm{Attention}(x)" />
 
-Then a feed-forward network looks at each position alone. It is the same kind of unit-and-bend as the first chapter of this path, applied separately at every position, with weights shared across positions. Its update is added too:
+Then a feed-forward network looks at each position alone, with weights shared across positions. Its update is added too:
 
 <Equation tex="x \leftarrow x + \mathrm{FeedForward}(x)" />
 
-The stream is what the next block reads. Each block writes a correction. A stack of blocks is a stack of corrections. The feed-forward step is where a position can change its own coordinates without looking at anyone else. Attention is where it can copy something another position wrote. Drop the feed-forward step and the block can only remix existing vectors. Drop the residual add and the block must rebuild the whole representation instead of editing it.
+The stream is what the next block reads. Each block writes a correction. Drop the feed-forward step and the block can only remix existing vectors. Drop the residual add and the block must rebuild the whole representation instead of editing it. Only attention can move information from one position to another inside the block.
 
 <Viz id="transformer-block" />
 
-Step through the five stops: input, mix, add, feed-forward, add. Switch from token A to token B. One coordinate at the last stop is written by one token and not the other. That is the feed-forward step doing position-wise work on top of a shared mix. The numbers are designed so you can see the edit. They are not the hidden state of a large model.
+Step through the five stops: input, mix, add, feed-forward, add. Switch from token A to token B. The numbers are designed so you can see the edit. They are not the hidden state of a large model.
 
-## What the average is not
+## Tools and papers
 
-The value vectors come from the sequence you passed in, after a linear map. If a fact is not in that sequence and not in the weights, the weighted average cannot contain it. Attention is not a search over a document store. A retrieval system, on the language-model path, searches first and then places the found text into the sequence. Only then can a head average it.
+The formula above is equation (1) in the scaled-dot-product section of [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (Vaswani et al.). The multi-head form is the next subsection of the same paper.
 
-[Softmax adds to one](/knowledge/softmax-adds-to-one) is the weight formula on its own. [Attention and transformers](/knowledge/attention-and-transformers) is the longer essay this chapter is the working version of. The last chapter of this path is why a stack of these blocks can be trained at all: products of slopes, and the residual path that keeps a slope from vanishing.
+[The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) (Jay Alammar) draws the same <Equation tex="Q" display={false} />, <Equation tex="K" display={false} />, and <Equation tex="V" display={false} /> as pictures. I would keep it open beside the paper.
+
+[`torch.nn.functional.scaled_dot_product_attention`](https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html) computes this product. Left at the default, `scale` is <Equation tex="1/\sqrt{E}" display={false} />, where <Equation tex="E" display={false} /> is the last dimension of the query. `is_causal=True` applies a causal mask. The docs say it cannot be combined with `attn_mask`.
+
+[A softmax adds to one](/knowledge/softmax-adds-to-one) is the weight formula on its own. [Attention and transformers](/knowledge/attention-and-transformers) is the longer essay this chapter is the working version of.
+
+## Pitfalls
+
+| Pitfall | What breaks |
+| --- | --- |
+| Drop <Equation tex="1/\sqrt{d_k}" display={false} /> | Vaswani et al. note that if the components of <Equation tex="q" display={false} /> and <Equation tex="k" display={false} /> are independent with mean 0 and variance 1, the dot product has variance <Equation tex="d_k" display={false} />. Large scores push softmax into a flat region. |
+| Zero a future weight after the softmax | The row no longer adds to 1, unless you divide by the new sum. Put negative infinity in the score, and let the softmax renormalise. |
+| Leave the future score in | That value leaks into the average. The mask is part of the product, not a comment beside it. |
+| Let `exp` see a huge score | `exp` overflows. Subtract the row max first. The weights are unchanged. The function above does this. |
+| Read attention as a search over a store | The values come from the sequence you passed in, after a linear map. A fact that is not in that sequence and not in the weights is not in the average. Retrieval, on the language-model path, searches first and then places the found text into the sequence. |
+
+## How I'd learn it
+
+I am a Senior Data Scientist in Pune. I fine-tune and deploy language models, so I want a version of this block I can recompute before I trust a library call. I would learn it by finishing the four-score table by hand, matching the two printed arrays from the script, and only then reading Vaswani et al. with <Equation tex="Q" display={false} />, <Equation tex="K" display={false} />, and <Equation tex="V" display={false} /> already named. Alammar’s pictures are the step between the table and the paper. The PyTorch function is the same product once the row is no longer in doubt.
