@@ -12,5 +12,5 @@ why: >
   Stay for the backward pass on one expression before the network appears. The point is
   that a gradient at a weight is the chain rule along a path, and that a library is that
   arithmetic with the names hidden. It is long. The first hour is the chapter.
-note: training-dynamics
+note: training-loss-curves
 ---

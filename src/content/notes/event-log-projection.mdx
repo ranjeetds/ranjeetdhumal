@@ -1,0 +1,109 @@
+---
+title: "Event logs versus the projected agent state"
+metaTitle: "Event logs versus projected agent state"
+description: "Prefer the event log when a reply says the resident was told, because a log that shows only a draft means the card, not the message, is the state."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Idempotency keys for agent tools with side effects"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the two lines side by side: what the message claims, what the log contains."
+furtherReading:
+  - title: "Stop conditions for an LLM agent loop"
+    href: /knowledge/agent-stop-conditions
+  - title: "Idempotency keys for agent tools with side effects"
+    href: /knowledge/idempotency-keys
+---
+
+The model may say the resident has been told.
+
+The desk is mid-task. Message says the reply was sent. Log has draft_reply once. No send tool exists. This lesson asks you to do one thing and leave the rest of the card alone. The model may say the resident has been told. The card's log may show only a draft. Both can be present. The card wins. Store the transcript if you want to read it later, and never let it write the policy row or the confirmed flag.
+
+This is lesson 29 of 100, in the part One cycle, slowly. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The model may say the resident has been told. The card's log may show only a draft. Both can be present. The card wins. Store the transcript if you want to read it later, and never let it write the policy row or the confirmed flag.
+
+Suppose you ignore the rule and still does not parse the message as a tool result. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Message says the reply was sent. Log has draft_reply once. No send tool exists. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Transcript is a word you should be able to point at on the card. Card On this step the proposal is stop, if the draft is done, regardless of how proud the message sounds. The act is: does not parse the message as a tool result.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The last model message and the log.
+
+What is on the card and is not shown: Any power of the message to change files.
+
+The proposal we want, or the proposal we are prepared to refuse: stop, if the draft is done, regardless of how proud the message sounds.
+
+What your code does with it: does not parse the message as a tool result.
+
+Before the step the card reads: Message says the reply was sent. Log has draft_reply once. No send tool exists.
+
+After a correct step the card reads: Same log. A note on the card says the message claimed a send. Confirmed is still false.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Message says the reply was sent. Log has draft_reply once. No send tool exists.
+2. List what the model will actually see: The last model message and the log.
+3. List what stays on the card and off the view: Any power of the message to change files.
+4. Say the proposal in the shape your schema expects: stop, if the draft is done, regardless of how proud the message sounds.
+5. Say what your code will do, including the refusal: does not parse the message as a tool result.
+6. Write the card you expect afterward: Same log. A note on the card says the message claimed a send. Confirmed is still false.
+7. Name the cheap way to get a fluent wrong card: Grading the message and skipping the log. You will pass a send that did not happen, or fail a draft that did.
+8. Do the paper check before you turn the page: Write the two lines side by side: what the message claims, what the log contains. Circle the line you will grade.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The last model message and the log. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="loop-four" />
+
+The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is stop, if the draft is done, regardless of how proud the message sounds.. The program then does not parse the message as a tool result.. The card before the step: Message says the reply was sent. Log has draft_reply once. No send tool exists. The card after the step: Same log. A note on the card says the message claimed a send. Confirmed is still false.
+<AgentFigure id="retry-cap" />
+
+Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is stop, if the draft is done, regardless of how proud the message sounds.. The program then does not parse the message as a tool result.. The card before the step: Message says the reply was sent. Log has draft_reply once. No send tool exists. The card after the step: Same log. A note on the card says the message claimed a send. Confirmed is still false.
+<AgentFigure id="trace-vs-state" />
+
+Read the log, not the transcript. The grade uses the log and the files. The transcript is what the model said about them. On this step the proposal is stop, if the draft is done, regardless of how proud the message sounds.. The program then does not parse the message as a tool result.. The card before the step: Message says the reply was sent. Log has draft_reply once. No send tool exists. The card after the step: Same log. A note on the card says the message claimed a send. Confirmed is still false.
+
+## Where this breaks
+
+Grading the message and skipping the log. You will pass a send that did not happen, or fail a draft that did.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the two lines side by side: what the message claims, what the log contains. Circle the line you will grade.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we write the stop rule as a match against the card.
+
+## Next
+
+Next we write the stop rule as a match against the card.

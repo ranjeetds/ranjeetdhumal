@@ -1,0 +1,109 @@
+---
+title: "Compare-and-swap for agent memory writes"
+metaTitle: "Compare-and-swap for agent memory"
+description: "Assign one compare-and-swap writer per key, letting lookup alone write the parking policy, the drafter alone write the draft, and nobody write confirmed."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to store agent memory as a row you can point at"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Fill a table of key and writer."
+furtherReading:
+  - title: "Why only tool results should write agent memory"
+    href: /knowledge/memory-writes-from-tools
+  - title: "How to store agent memory as a row you can point at"
+    href: /knowledge/agent-memory-row
+---
+
+Decide, per key, who may write it.
+
+The desk is mid-task. Writer rules not written. This lesson asks you to do one thing and leave the rest of the card alone. Decide, per key, who may write it. policy:guest-parking may be written only by lookup_policy. drafts/14.md may be written only by draft_reply. confirmed may be written by nobody in this course. A second writer is a second way to be wrong.
+
+This is lesson 53 of 100, in the part Memory. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Decide, per key, who may write it. policy:guest-parking may be written only by lookup_policy. drafts/14.md may be written only by draft_reply. confirmed may be written by nobody in this course. A second writer is a second way to be wrong.
+
+Suppose you ignore the rule and still rejects the update. The row stays as the tool left it. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Writer rules not written. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Writer rule is a word you should be able to point at on the card. One writer On this step the proposal is An update whose writer is the model. The act is: rejects the update. The row stays as the tool left it.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The writer field of the row.
+
+What is on the card and is not shown: A model sentence that wishes to update the row.
+
+The proposal we want, or the proposal we are prepared to refuse: An update whose writer is the model.
+
+What your code does with it: rejects the update. The row stays as the tool left it.
+
+Before the step the card reads: Writer rules not written.
+
+After a correct step the card reads: Three keys, three writer rules, one of them is nobody.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Writer rules not written.
+2. List what the model will actually see: The writer field of the row.
+3. List what stays on the card and off the view: A model sentence that wishes to update the row.
+4. Say the proposal in the shape your schema expects: An update whose writer is the model.
+5. Say what your code will do, including the refusal: rejects the update. The row stays as the tool left it.
+6. Write the card you expect afterward: Three keys, three writer rules, one of them is nobody.
+7. Name the cheap way to get a fluent wrong card: Letting the model 'correct' the policy row when it thinks 22:00 is wrong. The file is the source. The tool is the writer.
+8. Do the paper check before you turn the page: Fill a table of key and writer. Model should not appear in the writer column.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The writer field of the row. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="two-stores" />
+
+The window dies at the end of the cycle. The store is the row that is still there. A fact lives in the store only if some writer put it there. On this step the proposal is An update whose writer is the model.. The program then rejects the update. The row stays as the tool left it.. The card before the step: Writer rules not written. The card after the step: Three keys, three writer rules, one of them is nobody.
+<AgentFigure id="writers" />
+
+Only the arrow that exists may change the row. A sentence in the window is not an arrow. On this step the proposal is An update whose writer is the model.. The program then rejects the update. The row stays as the tool left it.. The card before the step: Writer rules not written. The card after the step: Three keys, three writer rules, one of them is nobody.
+<AgentFigure id="stale-row" />
+
+The file and the row disagree. Until a tool re-reads the file, the observation that copies the row is wrong. On this step the proposal is An update whose writer is the model.. The program then rejects the update. The row stays as the tool left it.. The card before the step: Writer rules not written. The card after the step: Three keys, three writer rules, one of them is nobody.
+
+## Where this breaks
+
+Letting the model 'correct' the policy row when it thinks 22:00 is wrong. The file is the source. The tool is the writer.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Fill a table of key and writer. Model should not appear in the writer column.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we prefer tool results as those writers.
+
+## Next
+
+Next we prefer tool results as those writers.

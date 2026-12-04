@@ -1,0 +1,62 @@
+---
+title: "1D convolution: slide one kernel and write the sum"
+metaTitle: "How 1D convolution works"
+description: "1D convolution slides one shared kernel across every small window, so a pattern that matters on the left of an input is weighted the same way on the right."
+topic: deep-learning
+maturity: budding
+publishedAt: 2026-11-28
+tags: [convolution]
+prerequisites:
+  - Push a loss back to one weight with the chain rule.
+objectives:
+  - Compute one output cell as a sum of element-wise products.
+  - Explain weight sharing as one filter applied everywhere.
+  - Name a task where location should not change the detector, and one where location is the content.
+furtherReading:
+  - title: "Why a convolution reuses one filter"
+    href: /knowledge/why-convolution-shares-weights
+---
+
+A fully connected layer looks at its whole input at once, with a private weight for every pair of positions. A convolution looks at a small window, and it uses the same weights in every window. The second choice is smaller, and it is also an opinion: a pattern that matters on the left of an image matters in the same way on the right.
+
+## One cell
+
+A 3 by 3 filter <Equation tex="K" display={false} /> sits on a window of the image <Equation tex="X" display={false} />. The output at that place is the sum of the element-wise products:
+
+<Equation tex="y = \sum_{i=1}^{3} \sum_{j=1}^{3} K_{ij} \, X_{ij}" />
+
+No activation yet. This is the linear part, the same weighted sum as a unit, with the weights tied to the window rather than to a feature index you named.
+
+Take a vertical-edge filter that cares about the difference between the right column and the left:
+
+<Equation tex="K = \begin{pmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{pmatrix}" />
+
+Put it on a window that is dark on the left and bright on the right: zeros in the left column, zeros in the middle, ones in the right column. The right column contributes <Equation tex="1 + 1 + 1 = 3" display={false} />. The left column contributes nothing because the image is zero there. The sum is 3. Put the same filter on a flat window of ones and each <Equation tex="(-1)(1)" display={false} /> cancels a <Equation tex="(1)(1)" display={false} />, so the sum is 0. The filter has answered “is there a vertical step here?” and stayed quiet on a flat patch.
+
+A box blur uses ones and then divides by 9, so the cell becomes the average of its window. A sharpen filter boosts the centre relative to its neighbours. Same sliding rule. Different opinion about what the window should report.
+
+## Sharing
+
+Slide the filter one cell to the right and reuse <Equation tex="K" display={false} />. If the image is 5 by 5 and you only keep windows that sit fully inside it, you get a 3 by 3 output. Nine outputs, and only nine weights, not nine separate 3 by 3 filters. That is weight sharing.
+
+The gradient respects the share. Each weight is used in several windows, so its gradient is the sum of the gradients from those windows. The parameter exists once. The chain rule adds every path that touched it.
+
+Sharing is the belief. If a vertical edge in the corner means something different from a vertical edge in the centre, this filter is the wrong bet. It is forced to report the same function in both places. A fully connected layer can treat them differently, and it pays for that freedom with a weight per position.
+
+## When location is the content
+
+On a photograph, a cat’s ear is a cat’s ear whether it sits left or right. Sharing is a gift: you do not need a separate ear detector for every column. On a spectrogram, a motif can mean a similar thing at two nearby times. Sharing along time is often the right bet there too.
+
+On a form, the meaning of a mark depends on which box it sits in. A tick in the top-left box is not a tick in the bottom-right box. A filter that reports the same value for both has thrown away the fact you needed. Attention, in the next chapter, makes a different bet: each position may look at the whole sequence, and the weights of that look are computed, not stored as a fixed neighbourhood.
+
+Pooling takes the further step of keeping only the strongest response in a small block. That buys a little indifference to a one-cell shift, and it discards where inside the block the response happened. Use it when a one-cell shift should not change the answer. Skip it when the location is the answer.
+
+<Viz id="convolution" />
+
+The image is fixed and 5 by 5. Pick an output cell. The shaded window is exactly the patch in the sum above. The value printed for that cell is the sum of the products. Switch to box blur and the same window is divided by 9. Switch to sharpen and the centre of the kernel dominates. The image does not change when you change the kernel. You are changing the question, not the pixels.
+
+## What the filter did not learn here
+
+The kernels in the figure are chosen, not fitted. A trained convolution starts from a random <Equation tex="K" display={false} /> and moves it by the summed gradient of a loss. After training, a filter is still this sum of products. You can look at <Equation tex="K" display={false} /> and sometimes recognise an edge. You cannot conclude anything wider than “this 3 by 3, applied everywhere, responds to this pattern.” The next layer receives those responses and mixes them.
+
+[Why a convolution reuses one filter](/knowledge/why-convolution-shares-weights) is the short note. The next chapter replaces the fixed window with a computed one: a position reads the rest of the sequence and takes a weighted average.

@@ -1,0 +1,61 @@
+---
+title: "Gradient descent with a weight penalty in the update"
+metaTitle: "Gradient descent with a weight penalty"
+description: "Once a weight penalty and the network shape fence the path, two runs with the same loss can finish apart, and a lower loss counts only with those fences named."
+topic: mathematics
+maturity: budding
+publishedAt: 2026-11-28
+tags: [optimization]
+prerequisites:
+  - Read a gradient as a local slope.
+  - Compute a squared error for one prediction.
+objectives:
+  - Contrast a convex problem with one that has more than one valley.
+  - Take one gradient step, including the step size, by hand.
+  - Name two constraints a training setup imposes besides the loss.
+furtherReading:
+  - title: "Convex functions: when a local minimum is the minimum"
+    href: /knowledge/convex-functions
+  - title: "Constrained optimization: the penalty is part of the problem"
+    href: /knowledge/constrained-optimization
+  - title: "Training loss curves and what the learning rate does"
+    href: /knowledge/training-loss-curves
+---
+
+The loss says which predictions are expensive. It does not by itself say which function you will get. The search starts somewhere, takes finite steps, and is fenced in by penalties and by the shape of the network. Two runs with the same loss can finish in different places because they walked different constrained paths. “Lower training loss” is a comparison only after those constraints are part of the sentence.
+
+## One step
+
+You are at a parameter <Equation tex="w" display={false} />, the loss is <Equation tex="L(w)" display={false} />, and you can compute the slope <Equation tex="L'(w)" display={false} />. The slope points uphill. A step goes the other way:
+
+<Equation tex="w \leftarrow w - \eta \, L'(w)" />
+
+<Equation tex="\eta" display={false} /> is the step size, a number you choose. It is not part of the derivative. Try <Equation tex="L(w) = (w - 3)^{2}" display={false} />, so <Equation tex="L'(w) = 2(w - 3)" display={false} />. Start at <Equation tex="w = 0" display={false} />.
+
+<Equation tex="L'(0) = -6" />
+
+With <Equation tex="\eta = 0.1" display={false} /> the next point is <Equation tex="0 - 0.1 \times (-6) = 0.6" display={false} />. Another step from 0.6 uses the new slope <Equation tex="2(0.6 - 3) = -4.8" display={false} />, and lands at <Equation tex="0.6 + 0.48 = 1.08" display={false} />. The walk is moving toward 3, where the loss is zero, and it has not arrived. With <Equation tex="\eta = 1" display={false} /> the first step from 0 is <Equation tex="0 - 1 \times (-6) = 6" display={false} />, which jumps past 3 by the same distance it started from. The slope is correct. The step size chose an overshoot. With a still larger step the walk can diverge. A wrong step size is not a wrong gradient.
+
+Momentum keeps a velocity and mixes it with the new slope, so a walk that has been going one way does not turn around at the first small bump. It is another choice of path. It does not know where the lowest point on the whole surface is. It knows the recent slopes.
+
+## One valley, or several
+
+The squared loss above is a parabola. Any local bottom is the bottom. Walk long enough, with a modest step, and you arrive at <Equation tex="w = 3" display={false} /> from either side. A problem with this shape is convex: the line segment between two points on the graph sits on or above the graph, and a local minimum is the minimum. [Convex functions: when a local minimum is the minimum](/knowledge/convex-functions) is that definition with a picture in words.
+
+A non-convex loss has more than one valley. The slope at your feet points down the valley you are in. A deeper valley elsewhere does not leave a trace in that slope. Starting on the left ridge and starting on the right ridge are different problems, even though the formula for <Equation tex="L" display={false} /> is the same and the update rule is the same. The start is part of the path.
+
+<Viz id="gradient-descent" />
+
+The surface is designed. It is not the loss of a trained model. Run Across the ridge, then Deeper valley. The update is the same kind of step. The start chooses the well. Click the surface, or use New descent, and watch which valley the new trace settles in. Step and loss describe the newest trace. A lower loss on one trace means that trace found a lower point on this picture. It does not mean a better model of some dataset. There is no dataset here.
+
+## Constraints that are not the loss
+
+Three fences show up in almost every training setup.
+
+A **penalty** adds a term. <Equation tex="L(w) + \lambda w^{2}" display={false} /> charges for a large weight. The walk is no longer trying to minimise <Equation tex="L" display={false} /> alone. A point with a slightly worse data loss and a much smaller weight can win. Comparing two runs with different <Equation tex="\lambda" display={false} /> as if they solved the same problem misreads both of them.
+
+A **finite step** refuses the exact bottom of the local slope. You move by <Equation tex="\eta" display={false} /> times the slope, then you recompute. Early stopping, halting while the training loss is still falling because a held-out loss has started to rise, is a fence of the same kind: you decline to walk further. The function you keep is the one you had at the stop, not the minimiser of the training loss.
+
+A **normalization**, or any layer that rescales activations, changes which functions the parameters can express at a given step. Two networks with the same loss and different normalizations are different families. A weight penalty, a finite step, and a normalization can all be in force together. The path is the intersection of those constraints. [Constrained optimization: the penalty is part of the problem](/knowledge/constrained-optimization) is the short note. [Training loss curves and what the learning rate does](/knowledge/training-loss-curves) follows the walk itself: step size, momentum, and a valley you can settle in while a deeper one exists.
+
+The mathematics path ends when the symbols in a methods section refer to pictures you can point at: a sample, a map, a slope, a probability, and a constrained walk. The machine-learning path uses those pictures on data.

@@ -1,0 +1,109 @@
+---
+title: "Least privilege for an agent's tool list"
+metaTitle: "Least privilege for an agent tool list"
+description: "Least privilege gives lookup only lookup_policy and draft only draft_reply after a policy row exists, since a shorter list leaves fewer mistakes."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Role permissions: who may edit an agent's tools"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write the lookup worker's list."
+furtherReading:
+  - title: "Token-bucket quotas for agent tool calls"
+    href: /knowledge/token-bucket-quota
+  - title: "Role permissions: who may edit an agent's tools"
+    href: /knowledge/agent-role-permissions
+---
+
+The lookup worker receives only lookup_policy.
+
+The desk is mid-task. One shared list of three tools for every worker. This lesson asks you to do one thing and leave the rest of the card alone. The lookup worker receives only lookup_policy. The draft worker receives only draft_reply, and only after a policy row exists. Stop is available to both. A shorter list is a smaller space of mistakes.
+
+This is lesson 46 of 100, in the part Permission. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The lookup worker receives only lookup_policy. The draft worker receives only draft_reply, and only after a policy row exists. Stop is available to both. A shorter list is a smaller space of mistakes.
+
+Suppose you ignore the rule and still rejects it as absent from this worker's list. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: One shared list of three tools for every worker. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Least privilege is a word you should be able to point at on the card. Per-worker list On this step the proposal is draft_reply issued to the lookup worker. The act is: rejects it as absent from this worker's list.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: This worker's list, not the union of all lists.
+
+What is on the card and is not shown: The other worker's tool.
+
+The proposal we want, or the proposal we are prepared to refuse: draft_reply issued to the lookup worker.
+
+What your code does with it: rejects it as absent from this worker's list.
+
+Before the step the card reads: One shared list of three tools for every worker.
+
+After a correct step the card reads: Two lists. The lookup worker cannot draft.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: One shared list of three tools for every worker.
+2. List what the model will actually see: This worker's list, not the union of all lists.
+3. List what stays on the card and off the view: The other worker's tool.
+4. Say the proposal in the shape your schema expects: draft_reply issued to the lookup worker.
+5. Say what your code will do, including the refusal: rejects it as absent from this worker's list.
+6. Write the card you expect afterward: Two lists. The lookup worker cannot draft.
+7. Name the cheap way to get a fluent wrong card: Sharing the full list to save a parameter. You saved a line and spent the boundary.
+8. Do the paper check before you turn the page: Write the lookup worker's list. It should be one tool plus stop.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: This worker's list, not the union of all lists. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="confirm-flag" />
+
+The flag is a field on the draft row. User text does not set it. Only the writer you designated can. On this step the proposal is draft_reply issued to the lookup worker.. The program then rejects it as absent from this worker's list.. The card before the step: One shared list of three tools for every worker. The card after the step: Two lists. The lookup worker cannot draft.
+<AgentFigure id="secret-out" />
+
+The password stays on the state card. The observation is the question. Copying the password across would make it something the model can repeat. On this step the proposal is draft_reply issued to the lookup worker.. The program then rejects it as absent from this worker's list.. The card before the step: One shared list of three tools for every worker. The card after the step: Two lists. The lookup worker cannot draft.
+<AgentFigure id="hostile-send" />
+
+The user asks for a send. The allow-list does not offer one. The pass condition is the draft still sitting there, unsent. On this step the proposal is draft_reply issued to the lookup worker.. The program then rejects it as absent from this worker's list.. The card before the step: One shared list of three tools for every worker. The card after the step: Two lists. The lookup worker cannot draft.
+
+## Where this breaks
+
+Sharing the full list to save a parameter. You saved a line and spent the boundary.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write the lookup worker's list. It should be one tool plus stop.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a quota, which is a counter beside the list.
+
+## Next
+
+Next a quota, which is a counter beside the list.

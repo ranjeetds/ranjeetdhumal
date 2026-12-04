@@ -1,6 +1,7 @@
 ---
-title: When to retrieve
-description: Retrieve when the answer depends on a document the model does not contain. Do not retrieve to decorate a question the model can already answer.
+title: "When to retrieve a passage instead of answering from weights"
+metaTitle: "When to retrieve instead of answering"
+description: "Retrieve a passage when a changed policy, contract, or never-trained page is the authority, and put a fixed paragraph in the prompt if that already suffices."
 field: rag
 order: 19
 publishedAt: 2026-11-21

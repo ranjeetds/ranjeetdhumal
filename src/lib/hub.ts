@@ -125,11 +125,11 @@ const FIELD_PATH: Partial<Record<TopicId, string>> = {
  * these as part of the essays themselves.
  */
 const ENTRY_LINKS: Record<string, readonly string[]> = {
-  'A sample and its mean': ['note:a-sample-and-its-mean', 'figure:sample-mean', 'guide:a-sample-is-not-the-population'],
-  'Linear maps': ['figure:linear-map', 'guide:a-matrix-is-a-map', 'figure:dot-product'],
-  Gradients: ['guide:a-derivative-is-a-local-slope', 'figure:gradient-descent'],
-  'Probability as an update': ['guide:calibration', 'figure:entropy'],
-  Optimization: ['note:training-dynamics', 'figure:gradient-descent'],
+  "How to compute a sample mean and what it says": ['note:sample-mean', 'figure:sample-mean', 'guide:sample-is-not-the-population'],
+  'Linear maps': ['figure:linear-map', 'guide:weight-matrix-as-a-map', 'figure:dot-product'],
+  Gradients: ['guide:when-to-use-a-derivative', 'figure:gradient-descent'],
+  'Probability as an update': ['guide:when-to-check-calibration', 'figure:entropy'],
+  Optimization: ['note:training-loss-curves', 'figure:gradient-descent'],
 };
 
 const KIND_RANK: Record<HubKind, number> = { note: 0, figure: 1, guide: 2 };
@@ -417,16 +417,19 @@ function toPath(path: Path, byKey: Map<string, HubItem>): HubPath {
     primary: path.data.primary,
     outcome: path.data.outcome,
     href: `/learning-paths/${path.id}`,
-    steps: path.data.modules.map((module, index) => ({
-      n: index + 1,
-      title: module.title,
-      outcome: module.outcome,
-      concepts: module.concepts,
-      why: module.why,
-      experiment: module.experiment ?? null,
-      article: lookup(byKey, hrefToKey(module.article)),
-      figure: module.figure ? lookup(byKey, `figure:${module.figure}`) : null,
-    })),
+    steps: path.data.modules.map((module, index) => {
+      const article = lookup(byKey, hrefToKey(module.article));
+      return {
+        n: index + 1,
+        title: article?.title ?? module.title,
+        outcome: module.outcome,
+        concepts: module.concepts,
+        why: module.why,
+        experiment: module.experiment ?? null,
+        article,
+        figure: module.figure ? lookup(byKey, `figure:${module.figure}`) : null,
+      };
+    }),
   };
 }
 

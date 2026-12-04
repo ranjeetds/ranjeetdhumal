@@ -1,0 +1,109 @@
+---
+title: "How tool_choice forces or frees a tool call"
+metaTitle: "How tool_choice forces a tool call"
+description: "Use tool_choice to keep one writer when draft_reply and write_note can both create the same file, because the log will not say which name ran."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to return a tool error the model can read"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "List every tool that can create drafts/14.md."
+furtherReading:
+  - title: "How to rank tool-call candidates before acting"
+    href: /knowledge/rank-tool-candidates
+  - title: "How to return a tool error the model can read"
+    href: /knowledge/tool-error-result
+---
+
+If you offer both draft_reply and write_note, and both can create drafts/14.md, the model can pick either and your log will not tell you why.
+
+The desk is mid-task. Two tools can create the same file. This lesson asks you to do one thing and leave the rest of the card alone. If you offer both draft_reply and write_note, and both can create drafts/14.md, the model can pick either and your log will not tell you why. Overlap is a second, quiet policy. Prefer one writer for the draft file.
+
+This is lesson 18 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+If you offer both draft_reply and write_note, and both can create drafts/14.md, the model can pick either and your log will not tell you why. Overlap is a second, quiet policy. Prefer one writer for the draft file.
+
+Suppose you ignore the rule and still this lesson deletes write_note from the list so the draft file has one writer. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Two tools can create the same file. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Overlap is a word you should be able to point at on the card. One writer On this step the proposal is Either draft_reply or write_note. The act is: this lesson deletes write_note from the list so the draft file has one writer.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: Both tool names, if you were careless enough to register both.
+
+What is on the card and is not shown: The reason the model picked one.
+
+The proposal we want, or the proposal we are prepared to refuse: Either draft_reply or write_note.
+
+What your code does with it: this lesson deletes write_note from the list so the draft file has one writer.
+
+Before the step the card reads: Two tools can create the same file.
+
+After a correct step the card reads: One tool can create the file. The other name is gone.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Two tools can create the same file.
+2. List what the model will actually see: Both tool names, if you were careless enough to register both.
+3. List what stays on the card and off the view: The reason the model picked one.
+4. Say the proposal in the shape your schema expects: Either draft_reply or write_note.
+5. Say what your code will do, including the refusal: this lesson deletes write_note from the list so the draft file has one writer.
+6. Write the card you expect afterward: One tool can create the file. The other name is gone.
+7. Name the cheap way to get a fluent wrong card: Keeping both because they 'feel different' in the prompt. The file cannot feel the difference.
+8. Do the paper check before you turn the page: List every tool that can create drafts/14.md. The honest list has one name.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: Both tool names, if you were careless enough to register both. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="schema-gate" />
+
+The proposal enters the schema before it enters the function. A shape the schema rejects becomes the next observation, and the function does not run. On this step the proposal is Either draft_reply or write_note.. The program then this lesson deletes write_note from the list so the draft file has one writer.. The card before the step: Two tools can create the same file. The card after the step: One tool can create the file. The other name is gone.
+<AgentFigure id="context-budget" />
+
+Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is Either draft_reply or write_note.. The program then this lesson deletes write_note from the list so the draft file has one writer.. The card before the step: Two tools can create the same file. The card after the step: One tool can create the file. The other name is gone.
+<AgentFigure id="proposal-vs-act" />
+
+The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is Either draft_reply or write_note.. The program then this lesson deletes write_note from the list so the draft file has one writer.. The card before the step: Two tools can create the same file. The card after the step: One tool can create the file. The other name is gone.
+
+## Where this breaks
+
+Keeping both because they 'feel different' in the prompt. The file cannot feel the difference.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+List every tool that can create drafts/14.md. The honest list has one name.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we remember that sampling several proposals still does not act.
+
+## Next
+
+Next we remember that sampling several proposals still does not act.

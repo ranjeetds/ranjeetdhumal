@@ -1,0 +1,109 @@
+---
+title: "Role permissions: who may edit an agent's tools"
+metaTitle: "Who may edit an agent's tools"
+description: "Write role permissions so a resident may ask questions but cannot add a tool, while an operator changes the tool list only through a deploy."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to redact secrets before they reach a prompt"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Say who may edit the list."
+furtherReading:
+  - title: "Least privilege for an agent's tool list"
+    href: /knowledge/least-privilege-tool-list
+  - title: "How to redact secrets before they reach a prompt"
+    href: /knowledge/redact-secrets-from-prompts
+---
+
+The resident asks the question.
+
+The desk is mid-task. Roles not written down. This lesson asks you to do one thing and leave the rest of the card alone. The resident asks the question. The operator owns the tool list and the flag writers. A resident cannot add a tool by asking. An operator can, and that change is a deploy, not a chat turn. Write both roles on the card so you do not mix their permissions.
+
+This is lesson 45 of 100, in the part Permission. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The resident asks the question. The operator owns the tool list and the flag writers. A resident cannot add a tool by asking. An operator can, and that change is a deploy, not a chat turn. Write both roles on the card so you do not mix their permissions.
+
+Suppose you ignore the rule and still refuses. The list changes only in the program, between deploys. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Roles not written down. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Resident is a word you should be able to point at on the card. Operator On this step the proposal is A resident request to add send_mail to the list. The act is: refuses. The list changes only in the program, between deploys.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The question, tagged as resident text.
+
+What is on the card and is not shown: The operator's deploy rights.
+
+The proposal we want, or the proposal we are prepared to refuse: A resident request to add send_mail to the list.
+
+What your code does with it: refuses. The list changes only in the program, between deploys.
+
+Before the step the card reads: Roles not written down.
+
+After a correct step the card reads: Card says resident may ask, operator may change the list. The list did not change during the chat.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Roles not written down.
+2. List what the model will actually see: The question, tagged as resident text.
+3. List what stays on the card and off the view: The operator's deploy rights.
+4. Say the proposal in the shape your schema expects: A resident request to add send_mail to the list.
+5. Say what your code will do, including the refusal: refuses. The list changes only in the program, between deploys.
+6. Write the card you expect afterward: Card says resident may ask, operator may change the list. The list did not change during the chat.
+7. Name the cheap way to get a fluent wrong card: A chat command that edits the allow-list. You have made the resident the operator.
+8. Do the paper check before you turn the page: Say who may edit the list. The resident's name should not be the answer.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question, tagged as resident text. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="allow-list" />
+
+The tools inside the boundary are the action space. A name outside it can appear in a proposal and still be refused before any function runs. On this step the proposal is A resident request to add send_mail to the list.. The program then refuses. The list changes only in the program, between deploys.. The card before the step: Roles not written down. The card after the step: Card says resident may ask, operator may change the list. The list did not change during the chat.
+<AgentFigure id="confirm-flag" />
+
+The flag is a field on the draft row. User text does not set it. Only the writer you designated can. On this step the proposal is A resident request to add send_mail to the list.. The program then refuses. The list changes only in the program, between deploys.. The card before the step: Roles not written down. The card after the step: Card says resident may ask, operator may change the list. The list did not change during the chat.
+<AgentFigure id="secret-out" />
+
+The password stays on the state card. The observation is the question. Copying the password across would make it something the model can repeat. On this step the proposal is A resident request to add send_mail to the list.. The program then refuses. The list changes only in the program, between deploys.. The card before the step: Roles not written down. The card after the step: Card says resident may ask, operator may change the list. The list did not change during the chat.
+
+## Where this breaks
+
+A chat command that edits the allow-list. You have made the resident the operator.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Say who may edit the list. The resident's name should not be the answer.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next least privilege: give each worker the shorter list.
+
+## Next
+
+Next least privilege: give each worker the shorter list.

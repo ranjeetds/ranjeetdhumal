@@ -1,0 +1,109 @@
+---
+title: "Why an agent plan needs a terminal step"
+metaTitle: "Why an agent plan needs a terminal step"
+description: "A terminal step called stop closes a healthy plan and also a plan that was retired, so the loop never sits waiting for the model to get bored."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How to stop an agent from running a stale plan"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Read your plan's last step."
+furtherReading:
+  - title: "Fixed LangGraph workflows versus a free agent"
+    href: /knowledge/fixed-langgraph-workflow
+  - title: "How to stop an agent from running a stale plan"
+    href: /knowledge/stale-plan-guard
+---
+
+The last step of a healthy plan is stop, and stop is also what you do when the plan is retired.
+
+The desk is mid-task. Draft is correct. Plan has no stop step. This lesson asks you to do one thing and leave the rest of the card alone. The last step of a healthy plan is stop, and stop is also what you do when the plan is retired. A plan with no stop step waits for the model to get bored. Put stop in the list, and let the predicate force it.
+
+This is lesson 70 of 100, in the part Planning. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The last step of a healthy plan is stop, and stop is also what you do when the plan is retired. A plan with no stop step waits for the model to get bored. Put stop in the list, and let the predicate force it.
+
+Suppose you ignore the rule and still ends the loop with the card intact. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Draft is correct. Plan has no stop step. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Stop step is a word you should be able to point at on the card. Predicate On this step the proposal is stop. The act is: ends the loop with the card intact.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The last step.
+
+What is on the card and is not shown: An open-ended continue.
+
+The proposal we want, or the proposal we are prepared to refuse: stop.
+
+What your code does with it: ends the loop with the card intact.
+
+Before the step the card reads: Draft is correct. Plan has no stop step.
+
+After a correct step the card reads: Plan ends with stop, or the predicate ends the loop. The draft bytes are unchanged.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Draft is correct. Plan has no stop step.
+2. List what the model will actually see: The last step.
+3. List what stays on the card and off the view: An open-ended continue.
+4. Say the proposal in the shape your schema expects: stop.
+5. Say what your code will do, including the refusal: ends the loop with the card intact.
+6. Write the card you expect afterward: Plan ends with stop, or the predicate ends the loop. The draft bytes are unchanged.
+7. Name the cheap way to get a fluent wrong card: A plan whose last step is send, because the story felt unfinished. The story is not the card.
+8. Do the paper check before you turn the page: Read your plan's last step. If it is not stop, write stop under it or justify a predicate that stops without it.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The last step. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="compound" />
+
+Each extra step multiplies the chance that every premise still holds. The check under the middle step is how you refuse to multiply blindly. On this step the proposal is stop.. The program then ends the loop with the card intact.. The card before the step: Draft is correct. Plan has no stop step. The card after the step: Plan ends with stop, or the predicate ends the loop. The draft bytes are unchanged.
+<AgentFigure id="stale-row" />
+
+The file and the row disagree. Until a tool re-reads the file, the observation that copies the row is wrong. On this step the proposal is stop.. The program then ends the loop with the card intact.. The card before the step: Draft is correct. Plan has no stop step. The card after the step: Plan ends with stop, or the predicate ends the loop. The draft bytes are unchanged.
+<AgentFigure id="retry-cap" />
+
+Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is stop.. The program then ends the loop with the card intact.. The card before the step: Draft is correct. Plan has no stop step. The card after the step: Plan ends with stop, or the predicate ends the loop. The draft bytes are unchanged.
+
+## Where this breaks
+
+A plan whose last step is send, because the story felt unfinished. The story is not the card.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Read your plan's last step. If it is not stop, write stop under it or justify a predicate that stops without it.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. The next part adds workers. More workers are more cards, not more intelligence.
+
+## Next
+
+The next part adds workers. More workers are more cards, not more intelligence.

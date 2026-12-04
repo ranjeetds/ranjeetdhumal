@@ -100,7 +100,7 @@ export const agentFigures = {
     ],
   },
   'draft-send': {
-    title: 'Draft and send are different tools',
+    title: "Why draft and send should be different tools",
     caption: 'Draft writes a file. Send is a second tool, and this picture keeps it outside the allow-list.',
     nodes: [
       box('draft', 40, 56, 'draft_reply', 'Writes a file', 'ok', 180, 72),

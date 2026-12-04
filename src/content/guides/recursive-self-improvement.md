@@ -1,6 +1,7 @@
 ---
-title: Recursive self-improvement
-description: Four published articles, and what each one actually changes. A proof, a research programme, a frozen model rewriting its scaffold, and a population of coding agents scored on benchmarks the authors chose.
+title: "Recursive self-improvement: four papers, four different claims"
+metaTitle: "Recursive self-improvement, four papers"
+description: "Recursive self-improvement names four claims: a Gödel machine rewrites itself only after a utility proof, while later systems freeze the weights."
 field: improvement
 order: 26
 publishedAt: 2026-11-25

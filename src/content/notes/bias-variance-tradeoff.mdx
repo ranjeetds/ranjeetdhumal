@@ -1,0 +1,62 @@
+---
+title: "The bias-variance tradeoff in generalization"
+metaTitle: "The bias-variance tradeoff"
+description: "Separate bias from variance by scoring held-out rows after fitting only on training rows, or a memorised sample will be described as accurate."
+topic: machine-learning
+maturity: budding
+publishedAt: 2026-11-28
+tags: [generalization]
+prerequisites:
+  - Write a task as inputs, targets, a family, and a loss.
+objectives:
+  - Separate training error from error on rows the fit never saw.
+  - Name a too-rigid failure and a too-flexible failure.
+  - Name one change that pulls against each.
+furtherReading:
+  - title: "Train loss versus test loss: the claim about the next batch"
+    href: /knowledge/train-versus-test-loss
+  - title: "L2 regularization: the second term in the training objective"
+    href: /knowledge/l2-regularization
+---
+
+Fitting means making a loss small on a set of rows. Generalizing means the same kind of loss stays small on rows that were not in that set. The two sentences use the same formula and different rows. Mixing them up is how a model that has memorised the sample gets described as accurate.
+
+## Two errors
+
+Split the table before you fit. Call one part the training rows and the other the held-out rows. Fit using only the training rows. Then compute the loss twice.
+
+<Equation tex="L_{\text{train}} = \frac{1}{n} \sum_{i=1}^{n} \ell(y_i, \hat{y}_i)" />
+
+<Equation tex="\ell" display={false} /> is the loss on one row, the squared gap or whatever you chose in the first chapter. <Equation tex="n" display={false} /> is the number of training rows. The held-out loss is the same average on the other rows, with the rule frozen. You do not move the weights to make the held-out number smaller. If you do, those rows have become training rows, and you no longer have a measurement of the next batch.
+
+A gap, held-out loss larger than training loss, is the object to look at. A training loss near zero is compatible with a large gap. It says the family was flexible enough to pass through the training rows, and the search was allowed to.
+
+## A rigid failure
+
+Suppose the true pattern is a bend, and the family is a straight line. The line’s training loss stays high because no slope and intercept can follow the bend. The held-out loss stays high for the same reason. Adding more rows of the same bend does not give the line a curve. This failure is often called bias: the family cannot represent the pattern, so the fit is stuck away from it even if you had every row there is.
+
+The change that answers this failure is a larger family, or a feature you add so that the pattern becomes linear in the new coordinates. A penalty that pushes weights toward zero makes a rigid model more rigid. It is the wrong remedy here.
+
+## A flexible failure
+
+Suppose the family can pass through every training row, noise included. A deep tree can cut the plane until each training point sits in its own cell. A neighbour rule with <Equation tex="k = 1" display={false} /> predicts whatever label sits nearest. Training loss can be zero. The next row, drawn from the same process but not equal to any training row, lands in a cell that remembered one noisy label. This failure is often called variance: a slightly different training sample would have cut the cells differently, so the prediction moves around.
+
+The changes that answer this failure pull the other way. A smaller family. A penalty on large weights, added to the loss:
+
+<Equation tex="L_{\text{total}} = L_{\text{train}} + \lambda \sum_j w_j^{2}" />
+
+<Equation tex="\lambda" display={false} /> is a number you choose. Larger <Equation tex="\lambda" display={false} /> charges more for large weights, so the fit prefers a calmer rule and may fit the training rows less tightly. More training rows also help, because a flexible rule has less room to memorise each one. These remedies make a too-rigid model worse. The diagnosis comes first: is the training loss already high, or is the training loss low and the gap wide?
+
+## A picture of the flexible end
+
+<Viz id="neighbors" />
+
+Eight points are fixed, four in each class. Nothing is trained. Distance is ordinary Euclidean distance. Set <Equation tex="k = 1" display={false} /> and move the query. The label is the single nearest point. A query that sits just beside a point inherits that point’s label, even if the other class surrounds the rest of the neighbourhood. Raise <Equation tex="k" display={false} /> to 3 or 5 and the vote includes more points. The label can change. An equal vote is a tie, which the figure will tell you. This is the same trade in a form you can see: a rule that listens to one neighbour tracks the sample closely, and a rule that listens to many neighbours is calmer and can miss a small pocket that was real.
+
+The figure is not a train-test experiment. It does not draw a held-out loss. It shows why a flexible rule and a smoother rule disagree.
+
+## What a gap does not say
+
+A small gap on one split is one split. A different split can move the number. The short note [Train loss versus test loss: the claim about the next batch](/knowledge/train-versus-test-loss) keeps that limit in view. A penalty is a second term in the loss, which [L2 regularization: the second term in the training objective](/knowledge/l2-regularization) treats on its own. Neither note replaces the split. If the held-out rows were used to pick the model, the gap is no longer a measurement of unseen rows.
+
+The next chapter is the flexible model people actually reach for on tables: a tree, and then several trees.

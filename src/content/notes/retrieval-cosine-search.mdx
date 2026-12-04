@@ -1,0 +1,56 @@
+---
+title: "How retrieval finds a passage with cosine search"
+metaTitle: "How retrieval cosine search works"
+description: "Retrieval with cosine search cuts documents into chunks, embeds them, and ranks neighbours, and each of those steps can fail apart from the model."
+topic: generative-ai
+maturity: budding
+publishedAt: 2026-11-28
+tags: [retrieval]
+prerequisites:
+  - Treat the prompt as a sequence of token ids with a fixed budget.
+objectives:
+  - Describe retrieval as embed, fetch, and place.
+  - Name a failure that belongs to each of those three steps.
+  - Separate a neighbour in an embedding from an attention weight inside the model.
+furtherReading:
+  - title: "The context window is the only input an LLM sees"
+    href: /knowledge/context-window
+---
+
+A language model reads the sequence it is given. It does not open your folder. A retrieval system is the program that decides which passages get written into that sequence. Blaming “the model” for an answer, without looking at which passages were written in, mixes three different failures into one score.
+
+## Three steps
+
+**Cut.** Break the documents into chunks small enough to embed and to quote. A chunk is a string you are willing to drop into the prompt as a unit. If a cut lands in the middle of a sentence, the model reads a fragment. If a chunk is so long that it crowds the question out of the context budget, the model reads a lot of one passage and little of the question. The cut is a choice of units. It happens before any similarity is computed.
+
+**Embed and fetch.** A second model maps a chunk to a vector, and maps the query to a vector in the same space. You fetch the chunks whose vectors sit nearest the query. A common score is cosine similarity. For two vectors <Equation tex="u" display={false} /> and <Equation tex="v" display={false} /> it is
+
+<Equation tex="\mathrm{cos}(u, v) = \frac{u \cdot v}{\|u\| \, \|v\|}" />
+
+The dot product rewards vectors that point the same way. Dividing by the lengths stops a long vector from winning only because it is long. The nearest chunk under this score is the nearest chunk under this embedding, not the passage a person would have picked, and not a keyword match unless the embedding happens to agree with the keywords.
+
+**Place.** Write the fetched strings into the prompt, in an order you chose, with the question. Only now is the text an input to the language model. Attention inside that model can average over those positions. It cannot average over the chunks you did not place.
+
+## A failure for each step
+
+A cut failure: the sentence that contains the date is split, and each half embeds toward a different neighbourhood. Neither chunk looks close to the query “when did the policy change,” so the date is never fetched. The model then answers without the date. Changing the language model does not repair the cut.
+
+A fetch failure: the right chunk exists and is whole, and a nearer chunk in the embedding talks about the same words in a different sense. “Bank” beside “river” and “bank” beside “interest” can be far apart in one embedding and close in another. You fetch the neighbour you have, not the sense you meant. The check is to read the fetched text before you read the model’s answer. If the passage is the wrong one, the generator is not the stage that failed.
+
+A placement failure: the right chunk was fetched and then truncated to fit the budget, or buried under three less relevant chunks that filled the window. The model’s input differs from the retriever’s output. Log both.
+
+## Neighbours are a picture, with a blind spot
+
+<Viz id="embedding-space" />
+
+Eight tokens, placed by hand in two planes. This is not a retrieval index, and it is not a trained embedding. Select a token and read its two nearest neighbours. Switch from the usage plane to the spelling plane. King sits near queen when the plane encodes usage, and near words that look like it when the plane encodes spelling. The neighbours changed because the space changed. A projection onto two axes also hides distance along the axes you did not draw. A chunk that looks far on the screen can be close in the full vector, and the reverse. Use the figure to see that “near” is a property of the space. Use the cosine, on the real vectors, when you are deciding what to fetch.
+
+<Viz id="neighbors" />
+
+The same idea with a vote. Move the query, switch <Equation tex="k" display={false} /> from 1 to 5, and watch the label change. Retrieval that always takes the single nearest chunk is the <Equation tex="k = 1" display={false} /> case. Taking five and letting the model read all five is a different product: more chance of including the right passage, more chance of including a distractor, and a larger bill against the context budget.
+
+## What a correct fetch still does not do
+
+A retrieved paragraph is text in the window. The model can ignore it, misread it, or combine it with a prior from the weights that contradicts it. The evaluation that notices this removes the documents and asks again. If the answer is unchanged, the documents were not what produced it. If the answer collapses, the documents were load-bearing. That comparison is the next chapter’s reason to be careful about training: a missing paragraph is fixed by fetching it, not by changing the weights.
+
+[The context window is the only input an LLM sees](/knowledge/context-window) is the constraint this whole page is built on.

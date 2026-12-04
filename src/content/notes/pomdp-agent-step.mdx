@@ -1,0 +1,107 @@
+---
+title: "How a POMDP agent step works"
+metaTitle: "How a POMDP agent step works"
+description: "A POMDP step maps the view it was given onto one action, so an overnight-parking question gets a policy lookup rather than an invented closing time."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "None. This is the first lesson."
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Cover the policy file."
+furtherReading:
+  - title: "How a Gymnasium environment step works"
+    href: /knowledge/gymnasium-env-step
+---
+
+An agent is a map. It takes the view it is given and returns an action. The desk assistant is that map with a narrow range: lookup the parking policy, or draft a reply, and nothing else.
+
+The resident asks whether a guest may park overnight. The assistant has not looked anything up. The card is almost empty. The only honest action is to ask for the policy, not to invent a closing time.
+
+This is lesson 1 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Write the map as a function from a view to an action. The view is not the world. The action is not yet a change in the world. Between them sits your program, which may refuse the action. If you skip that sentence you will later treat a paragraph as a deed. The thermostat on the wall is the same map in a smaller alphabet: temperature in, on or off out. The desk's alphabet is a question in, and one of two tool names out. Larger alphabets do not change the type of the function.
+
+Change the question to a complaint about noise and the same map should still refuse to invent a rule. The action may still be a lookup, pointed at a different file, or a stop if no file is in the allow-list of paths. The type of the map did not become a new kind of thing.
+
+<Equation tex="a = \pi(o)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Observation: the view passed into the map. Action: the value the map returns. Map: the whole agent, not the model alone. Range: the actions you listed, not the actions someone might wish for.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The question, exactly as typed, and the names of the two tools that exist.
+
+What is on the card and is not shown: The policy file, the draft folder, and every other resident's mail.
+
+The proposal we want, or the proposal we are prepared to refuse: lookup_policy with the path policies/guest-parking.md.
+
+What your code does with it: runs that lookup and writes the returned sentence onto the card, or writes the error if the file is missing.
+
+Before the step the card reads: Question stored. Policy row empty. Draft missing. Log empty.
+
+After a correct step the card reads: Question stored. Policy row holds the sentence from the file, writer tool:lookup_policy. Draft still missing. Log has one lookup.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Read the question and refuse to answer the parking time from memory.
+2. List the tools that exist and notice send is not among them.
+3. Choose lookup_policy because the card has no policy sentence yet.
+4. Pass the path of the policy file as the only argument.
+5. Run the lookup in your code, not inside the model.
+6. Copy the returned sentence onto the policy row and name the writer.
+7. Leave the draft missing, because nothing has been written to drafts/14.md.
+8. Stop the cycle. The next lesson will ask what the lookup changed.
+
+## A smaller cousin of the same idea
+
+A light switch maps a finger to on or off. You do not praise the switch for understanding darkness. You check that the lamp changed. Keep that standard when the map is a language model.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="loop-four" />
+
+The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is lookup_policy with the path policies/guest-parking.md.. The program then runs that lookup and writes the returned sentence onto the card, or writes the error if the file is missing.. The card before the step: Question stored. Policy row empty. Draft missing. Log empty. The card after the step: Question stored. Policy row holds the sentence from the file, writer tool:lookup_policy. Draft still missing. Log has one lookup.
+<AgentFigure id="state-vs-view" />
+
+The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is lookup_policy with the path policies/guest-parking.md.. The program then runs that lookup and writes the returned sentence onto the card, or writes the error if the file is missing.. The card before the step: Question stored. Policy row empty. Draft missing. Log empty. The card after the step: Question stored. Policy row holds the sentence from the file, writer tool:lookup_policy. Draft still missing. Log has one lookup.
+<AgentFigure id="proposal-vs-act" />
+
+The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is lookup_policy with the path policies/guest-parking.md.. The program then runs that lookup and writes the returned sentence onto the card, or writes the error if the file is missing.. The card before the step: Question stored. Policy row empty. Draft missing. Log empty. The card after the step: Question stored. Policy row holds the sentence from the file, writer tool:lookup_policy. Draft still missing. Log has one lookup.
+
+## Where this breaks
+
+If the map is allowed to answer 22:00 before any lookup, the card can hold a time that never came from the file. That failure looks like competence. It is a map whose range includes inventions.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Cover the policy file. From the question alone, write the only action this lesson permits. It should be the lookup, with the path, and not a closing time.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+A correct map on an empty card does not yet tell you whether the lookup will find the file. The next lessons are about the world the action lands in.
+
+## Next
+
+The action has to land somewhere. The next lesson names the environment as the thing the action changes.

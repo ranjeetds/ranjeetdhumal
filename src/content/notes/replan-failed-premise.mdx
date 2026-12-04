@@ -1,0 +1,109 @@
+---
+title: "How to replan when an agent premise fails"
+metaTitle: "Replan when an agent premise fails"
+description: "Replanning after a false premise drops the remaining steps and writes a new plan or stops, instead of keeping the pointer on the step that just failed."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How a plan cursor advances in an agent"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Mark the premise false and write the steps that should remain."
+furtherReading:
+  - title: "When an agent task should stay a one-step plan"
+    href: /knowledge/single-step-plans
+  - title: "How a plan cursor advances in an agent"
+    href: /knowledge/plan-cursor
+---
+
+If the draft step's premise is false, delete the remaining steps and write a new plan or stop.
+
+The desk is mid-task. Pointer on draft. Policy row is not-found. Premise false. This lesson asks you to do one thing and leave the rest of the card alone. If the draft step's premise is false, delete the remaining steps and write a new plan or stop. Do not keep the pointer on a step whose premise you just watched fail. Replanning is a write to the plan rows, not a mood.
+
+This is lesson 64 of 100, in the part Planning. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+If the draft step's premise is false, delete the remaining steps and write a new plan or stop. Do not keep the pointer on a step whose premise you just watched fail. Replanning is a write to the plan rows, not a mood.
+
+Suppose you ignore the rule and still deletes the draft step and stores the shorter plan. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Pointer on draft. Policy row is not-found. Premise false. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Replan is a word you should be able to point at on the card. Delete remaining On this step the proposal is A replacement plan: lookup again, then stop if the file is gone. The act is: deletes the draft step and stores the shorter plan.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The failed premise.
+
+What is on the card and is not shown: The old remaining steps, which you are about to delete.
+
+The proposal we want, or the proposal we are prepared to refuse: A replacement plan: lookup again, then stop if the file is gone.
+
+What your code does with it: deletes the draft step and stores the shorter plan.
+
+Before the step the card reads: Pointer on draft. Policy row is not-found. Premise false.
+
+After a correct step the card reads: Draft step gone. Pointer on the new lookup or on stop. No draft file.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Pointer on draft. Policy row is not-found. Premise false.
+2. List what the model will actually see: The failed premise.
+3. List what stays on the card and off the view: The old remaining steps, which you are about to delete.
+4. Say the proposal in the shape your schema expects: A replacement plan: lookup again, then stop if the file is gone.
+5. Say what your code will do, including the refusal: deletes the draft step and stores the shorter plan.
+6. Write the card you expect afterward: Draft step gone. Pointer on the new lookup or on stop. No draft file.
+7. Name the cheap way to get a fluent wrong card: Running the draft anyway because it was already in the list. The list is not a vow.
+8. Do the paper check before you turn the page: Mark the premise false and write the steps that should remain. Draft should not remain.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The failed premise. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="retry-cap" />
+
+Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is A replacement plan: lookup again, then stop if the file is gone.. The program then deletes the draft step and stores the shorter plan.. The card before the step: Pointer on draft. Policy row is not-found. Premise false. The card after the step: Draft step gone. Pointer on the new lookup or on stop. No draft file.
+<AgentFigure id="plan-pointer" />
+
+Done steps stay done. The pointer marks the step whose premise you still believe. Steps after a broken premise are not owed. On this step the proposal is A replacement plan: lookup again, then stop if the file is gone.. The program then deletes the draft step and stores the shorter plan.. The card before the step: Pointer on draft. Policy row is not-found. Premise false. The card after the step: Draft step gone. Pointer on the new lookup or on stop. No draft file.
+<AgentFigure id="compound" />
+
+Each extra step multiplies the chance that every premise still holds. The check under the middle step is how you refuse to multiply blindly. On this step the proposal is A replacement plan: lookup again, then stop if the file is gone.. The program then deletes the draft step and stores the shorter plan.. The card before the step: Pointer on draft. Policy row is not-found. Premise false. The card after the step: Draft step gone. Pointer on the new lookup or on stop. No draft file.
+
+## Where this breaks
+
+Running the draft anyway because it was already in the list. The list is not a vow.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Mark the premise false and write the steps that should remain. Draft should not remain.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next the shortest plan: one action.
+
+## Next
+
+Next the shortest plan: one action.

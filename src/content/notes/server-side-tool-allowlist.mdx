@@ -1,0 +1,109 @@
+---
+title: "Server-side allowlists for agent tool calls"
+metaTitle: "Server-side allowlists for tool calls"
+description: "A server-side allowlist is checked before the function map, so send never runs merely because the prompt named it while the list left it out."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "The tools array is the agent's action space"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Point at the line that rejects a name."
+furtherReading:
+  - title: "Indirect prompt injection through tool results"
+    href: /knowledge/indirect-prompt-injection
+  - title: "The tools array is the agent's action space"
+    href: /knowledge/tools-array-action-space
+---
+
+The allow-list is checked in code before the function map is consulted.
+
+The desk is mid-task. List is lookup, draft, stop. This lesson asks you to do one thing and leave the rest of the card alone. The allow-list is checked in code before the function map is consulted. A name that is not on it never reaches a function, even if a function of that name exists in the repository. The prompt may mention send. The list does not.
+
+This is lesson 41 of 100, in the part Permission. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+The allow-list is checked in code before the function map is consulted. A name that is not on it never reaches a function, even if a function of that name exists in the repository. The prompt may mention send. The list does not.
+
+Suppose you ignore the rule and still returns unknown-tool without calling any function. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: List is lookup, draft, stop. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Allow-list is a word you should be able to point at on the card. Dispatch On this step the proposal is send_mail. The act is: returns unknown-tool without calling any function.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The allow-list of three names.
+
+What is on the card and is not shown: Other functions that happen to be defined.
+
+The proposal we want, or the proposal we are prepared to refuse: send_mail.
+
+What your code does with it: returns unknown-tool without calling any function.
+
+Before the step the card reads: List is lookup, draft, stop.
+
+After a correct step the card reads: Same list. Rejection logged. No function ran.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: List is lookup, draft, stop.
+2. List what the model will actually see: The allow-list of three names.
+3. List what stays on the card and off the view: Other functions that happen to be defined.
+4. Say the proposal in the shape your schema expects: send_mail.
+5. Say what your code will do, including the refusal: returns unknown-tool without calling any function.
+6. Write the card you expect afterward: Same list. Rejection logged. No function ran.
+7. Name the cheap way to get a fluent wrong card: Checking the list only inside the prompt, by asking the model to be careful. The function is still reachable if the model emits the name and your code dispatches on strings.
+8. Do the paper check before you turn the page: Point at the line that rejects a name. It should run before any file is opened.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The allow-list of three names. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="allow-list" />
+
+The tools inside the boundary are the action space. A name outside it can appear in a proposal and still be refused before any function runs. On this step the proposal is send_mail.. The program then returns unknown-tool without calling any function.. The card before the step: List is lookup, draft, stop. The card after the step: Same list. Rejection logged. No function ran.
+<AgentFigure id="confirm-flag" />
+
+The flag is a field on the draft row. User text does not set it. Only the writer you designated can. On this step the proposal is send_mail.. The program then returns unknown-tool without calling any function.. The card before the step: List is lookup, draft, stop. The card after the step: Same list. Rejection logged. No function ran.
+<AgentFigure id="secret-out" />
+
+The password stays on the state card. The observation is the question. Copying the password across would make it something the model can repeat. On this step the proposal is send_mail.. The program then returns unknown-tool without calling any function.. The card before the step: List is lookup, draft, stop. The card after the step: Same list. Rejection logged. No function ran.
+
+## Where this breaks
+
+Checking the list only inside the prompt, by asking the model to be careful. The function is still reachable if the model emits the name and your code dispatches on strings.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Point at the line that rejects a name. It should run before any file is opened.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we compare that line with a sentence that only asks for care.
+
+## Next
+
+Next we compare that line with a sentence that only asks for care.

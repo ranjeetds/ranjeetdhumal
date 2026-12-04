@@ -1,0 +1,109 @@
+---
+title: "How a tool result is attached to its call"
+metaTitle: "How a tool result is attached to its call"
+description: "Attach a tool result by reading it onto the card, so lookup text becomes the policy row with a named writer and a draft return becomes its path."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How a tool dispatch table runs real code"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Point at the field Read fills for a lookup, and the field it must not fill."
+furtherReading:
+  - title: "How a missing lookup stays inside the agent loop"
+    href: /knowledge/tool-not-found-result
+  - title: "How a tool dispatch table runs real code"
+    href: /knowledge/tool-dispatch-table
+---
+
+Read is the move that turns a result object into card fields.
+
+The desk is mid-task. Result object in hand. Policy row still empty. This lesson asks you to do one thing and leave the rest of the card alone. Read is the move that turns a result object into card fields. A lookup's text becomes the policy row, with the tool named as writer. A draft's result becomes the path drafts/14.md. If you skip Read, Act happened and the next view will not know.
+
+This is lesson 24 of 100, in the part One cycle, slowly. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Read is the move that turns a result object into card fields. A lookup's text becomes the policy row, with the tool named as writer. A draft's result becomes the path drafts/14.md. If you skip Read, Act happened and the next view will not know.
+
+Suppose you ignore the rule and still copies the result into the named fields and appends the log. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Result object in hand. Policy row still empty. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Read is a word you should be able to point at on the card. Writer field On this step the proposal is No new tool. This step only writes fields. The act is: copies the result into the named fields and appends the log.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The result object.
+
+What is on the card and is not shown: The next cycle's view, which does not exist until you build it again.
+
+The proposal we want, or the proposal we are prepared to refuse: No new tool. This step only writes fields.
+
+What your code does with it: copies the result into the named fields and appends the log.
+
+Before the step the card reads: Result object in hand. Policy row still empty.
+
+After a correct step the card reads: Policy row filled from the result. Log has the call. Result object can be dropped.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: Result object in hand. Policy row still empty.
+2. List what the model will actually see: The result object.
+3. List what stays on the card and off the view: The next cycle's view, which does not exist until you build it again.
+4. Say the proposal in the shape your schema expects: No new tool. This step only writes fields.
+5. Say what your code will do, including the refusal: copies the result into the named fields and appends the log.
+6. Write the card you expect afterward: Policy row filled from the result. Log has the call. Result object can be dropped.
+7. Name the cheap way to get a fluent wrong card: Leaving the result in a local variable that dies with the process. The next cycle starts from an empty row and repeats the lookup.
+8. Do the paper check before you turn the page: Point at the field Read fills for a lookup, and the field it must not fill. It must not set confirmed to true.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The result object. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="state-vs-view" />
+
+The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is No new tool. This step only writes fields.. The program then copies the result into the named fields and appends the log.. The card before the step: Result object in hand. Policy row still empty. The card after the step: Policy row filled from the result. Log has the call. Result object can be dropped.
+<AgentFigure id="loop-four" />
+
+The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is No new tool. This step only writes fields.. The program then copies the result into the named fields and appends the log.. The card before the step: Result object in hand. Policy row still empty. The card after the step: Policy row filled from the result. Log has the call. Result object can be dropped.
+<AgentFigure id="retry-cap" />
+
+Two tries, then a stop. The counter is on the card. A third identical call is a bug in the loop, not persistence. On this step the proposal is No new tool. This step only writes fields.. The program then copies the result into the named fields and appends the log.. The card before the step: Result object in hand. Policy row still empty. The card after the step: Policy row filled from the result. Log has the call. Result object can be dropped.
+
+## Where this breaks
+
+Leaving the result in a local variable that dies with the process. The next cycle starts from an empty row and repeats the lookup.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Point at the field Read fills for a lookup, and the field it must not fill. It must not set confirmed to true.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next a failed lookup is still a result Read must store.
+
+## Next
+
+Next a failed lookup is still a result Read must store.

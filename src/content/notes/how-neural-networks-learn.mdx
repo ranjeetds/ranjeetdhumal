@@ -1,6 +1,7 @@
 ---
-title: How Neural Networks Learn
-description: A network is a stack of weighted sums and a bend. Learning is the search for the weights that make a loss small.
+title: "How neural networks learn: forward pass, then one step"
+metaTitle: "How neural networks learn"
+description: "A neural network learns when its adjustable numbers change so the loss gets smaller on the examples you have, which is the whole of what learning means here."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-19
@@ -11,8 +12,8 @@ objectives:
   - Describe a layer as a weighted sum, a bias, and a nonlinearity.
   - Say what a stack of linear maps cannot separate.
 furtherReading:
-  - title: Training Dynamics and Optimization
-    href: /knowledge/training-dynamics
+  - title: "Training loss curves and what the learning rate does"
+    href: /knowledge/training-loss-curves
   - title: But what is a neural network?
     href: /videos#but-what-is-a-neural-network
 ---
@@ -45,6 +46,6 @@ A network can drive training loss to nearly zero and still be useless on the nex
 
 ## Where this goes
 
-The next distinction is the search itself: step size, momentum, and the fact that a correct walk can still settle in the wrong valley. That is [Training Dynamics and Optimization](/knowledge/training-dynamics). The path that holds both chapters in order is [From Data to Intelligence](/learning-paths#from-data-to-intelligence).
+The next distinction is the search itself: step size, momentum, and the fact that a correct walk can still settle in the wrong valley. That is [Training loss curves and what the learning rate does](/knowledge/training-loss-curves). The path that holds both chapters in order is [From Data to Intelligence](/learning-paths#from-data-to-intelligence).
 
 Grant Sanderson’s [But what is a neural network?](/videos#but-what-is-a-neural-network) draws the collapse of a linear stack more slowly than this page does. Watch for the moment the bend is introduced, and treat the neurons as a diagram of the maps.

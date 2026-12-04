@@ -1,0 +1,48 @@
+---
+title: "Tool permissions are the boundary around an agent"
+metaTitle: "Tool permissions are the boundary"
+description: "Bind tool permissions to a checkable schema that names the tool and the shape of its arguments, because a prompt saying be careful does not constrain the model."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-11-28
+tags: [tools, agents]
+prerequisites:
+  - Separate the model’s proposal from the code that acts.
+objectives:
+  - Specify a tool as a name, a schema, and a function.
+  - Reject a proposal that is the wrong shape before it runs.
+  - Name one action the schema must be able to refuse.
+furtherReading:
+  - title: "A tool is a function that can change the world"
+    href: /knowledge/tools-have-side-effects
+  - title: "Permissions are a constraint the environment enforces"
+    href: /knowledge/permissions-constrain-the-environment
+---
+
+A tool that can change the world will be asked to change it incorrectly. The model proposes. Your code disposes. The contract between them is a schema: the name of the tool and the shape of the arguments. A sentence in the prompt that says “be careful” is not part of that contract. The model can ignore it, and nothing in the world notices.
+
+## The three parts
+
+A tool definition the caller can check has three parts.
+
+The **name** is the only way the proposal refers to the function. Two tools with overlapping jobs and similar names force the model to pick one, and the pick is invisible if you only look at the final message. Prefer one tool with an argument that selects the mode, if both modes share a schema and a permission check. Prefer two tools when the permissions differ. Sending mail and drafting mail should not be the same function with a boolean you hope stays false.
+
+The **schema** is the set of arguments you will accept. A lookup takes an account id that matches a pattern. A payment takes an amount that is a positive integer in the smallest currency unit, and a destination from a list. Anything else is a reject, before the function runs. The reject is a result the loop can show the model: “this argument is not an account id.” It is not an exception that crashes the process and loses the state.
+
+The **function** is ordinary code. It assumes the schema already passed. It still checks the world: the account exists, the balance covers the amount, the caller is allowed to touch this record. The schema cannot know those facts. They are not properties of the JSON. They are properties of the state.
+
+A proposal is then a pair <Equation tex="(name, arguments)" display={false} />. Your code looks up the name. Unknown name: reject. Arguments that fail the schema: reject. Function returns an error from the world: that error is the next observation. Function returns a result: that result is the next observation. At no point is the model’s description of the action treated as the action.
+
+## One refusal you should be able to name
+
+Pick the action you are least willing to undo. For a mail tool, it is send. The schema can require a draft id that already exists, and the function can require that a separate confirm step wrote a flag onto that draft. A proposal that says send, with no such draft, fails the schema. A proposal that names a draft which was never confirmed fails the function. Both failures happen in your code. If the only thing standing between the model and the send button is a line of prompt, you do not have this refusal.
+
+The same pattern covers delete, pay, and overwrite. [Some actions cannot be undone](/knowledge/irreversible-actions) is the reason the threshold for those names should be higher than the threshold for a draft. The schema is where the higher threshold is written so a test can hit it.
+
+## What the model is allowed to know
+
+Tell the model the names and the schemas, in the observation, so it can propose well-formed arguments. Do not tell it that a hidden second tool will run if it asks nicely. Do not add a tool you are not prepared to see called. A tool in the list is a tool in the action space. Shrinking that list is the main permission mechanism. An allow-list of tools for a given user is a smaller action space. A prompt that mentions a tool you did not register just adds a name the lookup will reject, which is noise in the next observation.
+
+[A tool is a function that can change the world](/knowledge/tools-have-side-effects) and [Permissions are a constraint the environment enforces](/knowledge/permissions-constrain-the-environment) cover the two halves: the function does something, and the environment decides what is allowed. The loop from the previous chapter is where they meet.
+
+The next chapter is where facts live across cycles. The transcript is a bad home for them, because it scrolls away and because the next message can rewrite it.

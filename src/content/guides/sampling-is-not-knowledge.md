@@ -1,6 +1,7 @@
 ---
-title: Sampling is not knowledge
-description: A language model offers a distribution over the next token. The sentence in a product is one draw, or a chain of draws. Fluency is a property of the draw.
+title: "A sample from a language model is not the model's knowledge"
+metaTitle: "Sampling is not knowledge"
+description: "Sampling from a language model picks one next token from the distribution, so a hotter or nucleus draw changes the token without revealing stored knowledge."
 field: generative
 order: 18
 publishedAt: 2026-11-21

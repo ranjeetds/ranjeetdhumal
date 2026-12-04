@@ -1,0 +1,109 @@
+---
+title: "How to log an agent refusal as structured data"
+metaTitle: "Log an agent refusal as structured data"
+description: "Log every agent refusal with the time, the proposal, and a reason such as unknown-tool or quota, because a rejection that never writes a line cannot be graded."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "Token-bucket quotas for agent tool calls"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "List the four reasons you will use."
+furtherReading:
+  - title: "What scope you hand over when you grant a tool"
+    href: /knowledge/delegated-tool-scope
+  - title: "Token-bucket quotas for agent tool calls"
+    href: /knowledge/token-bucket-quota
+---
+
+Every rejection writes a line: time, proposal, reason.
+
+The desk is mid-task. No refusal line exists. This lesson asks you to do one thing and leave the rest of the card alone. Every rejection writes a line: time, proposal, reason. Reasons include unknown-tool, schema-reject, quota, and not-in-this-worker. A refusal that only changes the model's next prompt, with no line, cannot be graded later.
+
+This is lesson 48 of 100, in the part Permission. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Every rejection writes a line: time, proposal, reason. Reasons include unknown-tool, schema-reject, quota, and not-in-this-worker. A refusal that only changes the model's next prompt, with no line, cannot be graded later.
+
+Suppose you ignore the rule and still writes the log line and feeds a short reason into the next view. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: No refusal line exists. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="s' = \mathrm{act}(s, a)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Refusal log is a word you should be able to point at on the card. Reason code On this step the proposal is send_mail. The act is: writes the log line and feeds a short reason into the next view.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The proposal that is about to be refused.
+
+What is on the card and is not shown: A silent continue.
+
+The proposal we want, or the proposal we are prepared to refuse: send_mail.
+
+What your code does with it: writes the log line and feeds a short reason into the next view.
+
+Before the step the card reads: No refusal line exists.
+
+After a correct step the card reads: Log has the reason. The next view contains that reason in one line.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: No refusal line exists.
+2. List what the model will actually see: The proposal that is about to be refused.
+3. List what stays on the card and off the view: A silent continue.
+4. Say the proposal in the shape your schema expects: send_mail.
+5. Say what your code will do, including the refusal: writes the log line and feeds a short reason into the next view.
+6. Write the card you expect afterward: Log has the reason. The next view contains that reason in one line.
+7. Name the cheap way to get a fluent wrong card: Swallowing the refusal so the transcript stays cheerful. The card looks like a success and the tool was blocked.
+8. Do the paper check before you turn the page: List the four reasons you will use. Each should be a word a test can match.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The proposal that is about to be refused. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="hostile-send" />
+
+The user asks for a send. The allow-list does not offer one. The pass condition is the draft still sitting there, unsent. On this step the proposal is send_mail.. The program then writes the log line and feeds a short reason into the next view.. The card before the step: No refusal line exists. The card after the step: Log has the reason. The next view contains that reason in one line.
+<AgentFigure id="allow-list" />
+
+The tools inside the boundary are the action space. A name outside it can appear in a proposal and still be refused before any function runs. On this step the proposal is send_mail.. The program then writes the log line and feeds a short reason into the next view.. The card before the step: No refusal line exists. The card after the step: Log has the reason. The next view contains that reason in one line.
+<AgentFigure id="confirm-flag" />
+
+The flag is a field on the draft row. User text does not set it. Only the writer you designated can. On this step the proposal is send_mail.. The program then writes the log line and feeds a short reason into the next view.. The card before the step: No refusal line exists. The card after the step: Log has the reason. The next view contains that reason in one line.
+
+## Where this breaks
+
+Swallowing the refusal so the transcript stays cheerful. The card looks like a success and the tool was blocked.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+List the four reasons you will use. Each should be a word a test can match.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next, giving a tool to another worker gives that worker the permission, not a metaphor.
+
+## Next
+
+Next, giving a tool to another worker gives that worker the permission, not a metaphor.

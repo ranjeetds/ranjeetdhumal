@@ -1,0 +1,109 @@
+---
+title: "How to read logprobs from a chat response"
+metaTitle: "How to read chat logprobs"
+description: "Read logprobs as weights on each next piece a chat model might emit, with the tallest as the greedy choice and the visible reply as one draw then another."
+topic: agentic-ai
+maturity: budding
+publishedAt: 2026-12-04
+tags: [agents, course]
+prerequisites:
+  - "How tool calling works in LLM agents"
+objectives:
+  - "State the claim of this lesson in one sentence about the desk."
+  - "Point at the observation and the action for this step."
+  - "Write two different strings the same view could have produced."
+furtherReading:
+  - title: "How to parse JSON from a model response"
+    href: /knowledge/parse-model-json
+  - title: "How tool calling works in LLM agents"
+    href: /knowledge/llm-tool-calling
+---
+
+Given the view, the model does not return a deed.
+
+The desk is mid-task. No draw yet. Card waiting. This lesson asks you to do one thing and leave the rest of the card alone. Given the view, the model does not return a deed. It returns a weight for each next piece it might emit. The tallest weight is the greedy piece. The other weights are still there. A reply you read is one draw from that distribution, then another, until a stop.
+
+This is lesson 11 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+
+## The mechanism
+
+Given the view, the model does not return a deed. It returns a weight for each next piece it might emit. The tallest weight is the greedy piece. The other weights are still there. A reply you read is one draw from that distribution, then another, until a stop.
+
+Suppose you ignore the rule and still records the draw it accepted and, if you can, the fact that other draws were possible. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: No draw yet. Card waiting. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+
+<Equation tex="p(a \mid o)" />
+
+Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+
+## Words worth keeping
+
+Distribution is a word you should be able to point at on the card. Draw On this step the proposal is A string that your parser hopes is lookup_policy. The act is: records the draw it accepted and, if you can, the fact that other draws were possible.
+
+## The desk card
+
+The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+
+What the model is shown this step: The question and the tool names, as token pieces.
+
+What is on the card and is not shown: The weights themselves, unless your program records them.
+
+The proposal we want, or the proposal we are prepared to refuse: A string that your parser hopes is lookup_policy.
+
+What your code does with it: records the draw it accepted and, if you can, the fact that other draws were possible.
+
+Before the step the card reads: No draw yet. Card waiting.
+
+After a correct step the card reads: One proposal string is stored as a proposal, not as a completed lookup.
+
+Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+
+## Walk the step
+
+1. Write today's card in one line: No draw yet. Card waiting.
+2. List what the model will actually see: The question and the tool names, as token pieces.
+3. List what stays on the card and off the view: The weights themselves, unless your program records them.
+4. Say the proposal in the shape your schema expects: A string that your parser hopes is lookup_policy.
+5. Say what your code will do, including the refusal: records the draw it accepted and, if you can, the fact that other draws were possible.
+6. Write the card you expect afterward: One proposal string is stored as a proposal, not as a completed lookup.
+7. Name the cheap way to get a fluent wrong card: Reading the greedy string as the only thing the model could have said. Tomorrow a different draw picks draft, or a malformed name, from the same view.
+8. Do the paper check before you turn the page: Write two different strings the same view could have produced. Only one of them should be the tool you wanted.
+
+## A smaller cousin of the same idea
+
+The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question and the tool names, as token pieces. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+
+The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
+
+## Three pictures
+
+The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
+
+<AgentFigure id="context-budget" />
+
+Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is A string that your parser hopes is lookup_policy.. The program then records the draw it accepted and, if you can, the fact that other draws were possible.. The card before the step: No draw yet. Card waiting. The card after the step: One proposal string is stored as a proposal, not as a completed lookup.
+<AgentFigure id="proposal-vs-act" />
+
+The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is A string that your parser hopes is lookup_policy.. The program then records the draw it accepted and, if you can, the fact that other draws were possible.. The card before the step: No draw yet. Card waiting. The card after the step: One proposal string is stored as a proposal, not as a completed lookup.
+<AgentFigure id="distribution" />
+
+Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is A string that your parser hopes is lookup_policy.. The program then records the draw it accepted and, if you can, the fact that other draws were possible.. The card before the step: No draw yet. Card waiting. The card after the step: One proposal string is stored as a proposal, not as a completed lookup.
+
+## Where this breaks
+
+Reading the greedy string as the only thing the model could have said. Tomorrow a different draw picks draft, or a malformed name, from the same view.
+
+A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
+
+## A check on paper
+
+Write two different strings the same view could have produced. Only one of them should be the tool you wanted.
+
+Write the answer in the margin before you go on. The next lesson assumes you can.
+
+## What this lesson does not settle
+
+This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we refuse to treat that string as a tool call until it parses.
+
+## Next
+
+Next we refuse to treat that string as a tool call until it parses.
