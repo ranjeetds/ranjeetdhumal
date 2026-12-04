@@ -265,31 +265,49 @@ function checkRenames(base) {
   ranges.push('HEAD');
   let problems = 0;
   const seen = new Set();
+  const entries = [];
   for (const range of ranges) {
     for (const line of diffNameStatus(range)) {
       if (seen.has(line)) continue;
       seen.add(line);
-      const parsed = parseStatus(line);
-      const paths = [parsed.from, parsed.to].filter(Boolean);
-      if (!paths.some(isArticle)) continue;
-      if (parsed.kind.startsWith('R') || parsed.kind.startsWith('C')) {
+      entries.push({ range, ...parseStatus(line) });
+    }
+  }
+  // A `.md` to `.mdx` swap keeps the public URL. The guard still rejects a new slug.
+  const addedUrls = new Set(
+    entries
+      .filter((entry) => entry.kind === 'A' && entry.to && isArticle(entry.to))
+      .map((entry) => articlePath(entry.to))
+      .filter(Boolean),
+  );
+  const sameUrl = (from, to) => {
+    const left = from ? articlePath(from) : null;
+    const right = to ? articlePath(to) : null;
+    return left !== null && left === right;
+  };
+  for (const parsed of entries) {
+    const paths = [parsed.from, parsed.to].filter(Boolean);
+    if (!paths.some(isArticle)) continue;
+    if (parsed.kind.startsWith('R') || parsed.kind.startsWith('C')) {
+      if (sameUrl(parsed.from, parsed.to)) continue;
+      problems += 1;
+      fail('renames', `rename ${parsed.from} -> ${parsed.to}`);
+    } else if (parsed.kind === 'D') {
+      const url = parsed.from ? articlePath(parsed.from) : null;
+      if (url && addedUrls.has(url)) continue;
+      problems += 1;
+      fail('renames', `delete ${parsed.from}`);
+    } else if (parsed.kind === 'M' && parsed.to) {
+      const oldText = showFile(parsed.range === 'HEAD' ? `HEAD:${parsed.to}` : `${base}:${parsed.to}`);
+      const current = path.join(root, parsed.to);
+      const newText =
+        parsed.range === 'HEAD' && existsSync(current) ? readFileSync(current, 'utf8') : showFile(`HEAD:${parsed.to}`);
+      if (oldText === null || newText === null) continue;
+      const before = slugValue(oldText);
+      const after = slugValue(newText);
+      if (before !== after) {
         problems += 1;
-        fail('renames', `rename ${parsed.from} -> ${parsed.to}`);
-      } else if (parsed.kind === 'D') {
-        problems += 1;
-        fail('renames', `delete ${parsed.from}`);
-      } else if (parsed.kind === 'M' && parsed.to) {
-        const oldText = showFile(range === 'HEAD' ? `HEAD:${parsed.to}` : `${base}:${parsed.to}`);
-        const current = path.join(root, parsed.to);
-        const newText =
-          range === 'HEAD' && existsSync(current) ? readFileSync(current, 'utf8') : showFile(`HEAD:${parsed.to}`);
-        if (oldText === null || newText === null) continue;
-        const before = slugValue(oldText);
-        const after = slugValue(newText);
-        if (before !== after) {
-          problems += 1;
-          fail('renames', `slug changed in ${parsed.to}: ${before ?? '(none)'} -> ${after ?? '(none)'}`);
-        }
+        fail('renames', `slug changed in ${parsed.to}: ${before ?? '(none)'} -> ${after ?? '(none)'}`);
       }
     }
   }

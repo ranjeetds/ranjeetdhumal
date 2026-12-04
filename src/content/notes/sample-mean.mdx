@@ -17,28 +17,100 @@ furtherReading:
     href: /learning-paths#mathematics-for-ai
 ---
 
-A dataset is not the world. It is a sample: a finite set of rows drawn from a larger set you do not have, including the cases a model will later be judged on. The mean is the average of the values in the rows you do have. It is one number. It is a true statement about those rows, and it is silent about everything the rows were drawn from unless the sample is large and the drawing did not systematically miss a region.
+I add the values I have and divide by how many there are. These five numbers are the whole calculation. [A sample is not the population: when a mean overclaims](/guides/sample-is-not-the-population) is the separate claim about rows I did not draw.
 
-That distinction is the first one in this notebook, because every later number is an average over a sample. A loss is a mean of mistakes. A reported accuracy is a mean of hits. If the sample is small, or lopsided, the average is still correct and still not about the population.
+$$
+\bar{x}=\frac{1}{n}\sum_{i=1}^{n} x_i
+$$
 
-## What the mean keeps
+<StepFigure title="Five numbers, then the balance point">
+  <Step caption="The values are 2, 4, 4, 4, and 11. Three of them sit on 4.">
+    <svg viewBox="0 0 320 120" class="h-auto w-full text-ink">
+      <line x1="24" y1="78" x2="288" y2="78" stroke="var(--line-strong)"></line>
+      <circle cx="68" cy="78" r="6" fill="currentColor"></circle>
+      <circle cx="112" cy="58" r="6" fill="currentColor"></circle>
+      <circle cx="112" cy="78" r="6" fill="currentColor"></circle>
+      <circle cx="112" cy="98" r="6" fill="currentColor"></circle>
+      <circle cx="266" cy="78" r="6" fill="var(--accent)"></circle>
+      <text x="68" y="28" text-anchor="middle" fill="currentColor" font-size="12">2</text>
+      <text x="112" y="28" text-anchor="middle" fill="currentColor" font-size="12">4</text>
+      <text x="266" y="28" text-anchor="middle" fill="var(--accent)" font-size="12">11</text>
+    </svg>
+  </Step>
+  <Step caption="The sum is 25. Dividing by 5 puts the mean at 5.">
+    <svg viewBox="0 0 320 120" class="h-auto w-full text-ink">
+      <line x1="24" y1="78" x2="288" y2="78" stroke="var(--line-strong)"></line>
+      <circle cx="68" cy="78" r="6" fill="currentColor"></circle>
+      <circle cx="112" cy="58" r="6" fill="currentColor"></circle>
+      <circle cx="112" cy="78" r="6" fill="currentColor"></circle>
+      <circle cx="112" cy="98" r="6" fill="currentColor"></circle>
+      <circle cx="266" cy="78" r="6" fill="var(--accent)"></circle>
+      <line x1="134" y1="40" x2="134" y2="96" stroke="var(--signal)" stroke-width="2"></line>
+      <text x="134" y="28" text-anchor="middle" fill="var(--signal)" font-size="12">mean 5</text>
+    </svg>
+  </Step>
+  <Step caption="Drop 11 and the mean of the other four is 3.5.">
+    <svg viewBox="0 0 320 120" class="h-auto w-full text-ink">
+      <line x1="24" y1="78" x2="288" y2="78" stroke="var(--line-strong)"></line>
+      <circle cx="68" cy="78" r="6" fill="currentColor"></circle>
+      <circle cx="112" cy="58" r="6" fill="currentColor"></circle>
+      <circle cx="112" cy="78" r="6" fill="currentColor"></circle>
+      <circle cx="112" cy="98" r="6" fill="currentColor"></circle>
+      <circle cx="266" cy="78" r="6" fill="var(--ink-faint)"></circle>
+      <line x1="101" y1="40" x2="101" y2="96" stroke="var(--signal)" stroke-width="2"></line>
+      <text x="101" y="28" text-anchor="middle" fill="var(--signal)" font-size="12">3.5</text>
+      <text x="266" y="108" text-anchor="middle" fill="var(--ink-faint)" font-size="12">11 left out</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-Add the values and divide by how many there are. The result sits at the balance point of the values. Move one point far to the right and the balance point follows it, even if almost every other point stayed where it was. The mean has no way to say "that point is unusual." Unusual is a claim about shape, and the mean has already thrown the shape away.
+```mermaid
+flowchart TB
+  R[Five values] --> S[Sum]
+  S --> M[Divide by n]
+```
 
-Spread is the other number worth keeping beside it. It is how far the values sit from their own mean, as a distance. A small spread means the rows agree with each other. It does not mean they agree with the population. Eight nearly identical rows can be a tight sample from the wrong part of the world.
+```python
+import sys
 
-## What the picture is doing
+print("python", sys.version.split()[0])
 
-The figure uses a designed population of 240 numbers, piled on the left with a tail to the right. It is not a measurement of anything. The grey bars are everyone. The coloured bars are one draw, taken without putting rows back, so a row cannot appear twice. The dashed line is the mean of everyone. The solid line is the mean of this draw.
+values = (2, 4, 4, 4, 11)
+total = sum(values)
+mean = total / len(values)
+without_tail = values[:-1]
+print("n", len(values))
+print("sum", total)
+print("mean", mean)
+print("without_tail_n", len(without_tail))
+print("without_tail_mean", sum(without_tail) / len(without_tail))
+```
 
-Two controls, and they do different jobs. **Draw again** starts a new shuffle. At a sample of 8 the solid line jumps. At 120 it stays near the dashed line, and the coloured shape starts to look like the grey one. **Raising n on the same draw** does not reshuffle. The points you already have stay, and new ones are added. The mean moves because of the added points. That is the useful experiment: note the mean at 8, then go to 120 without drawing again, and see which way it was wrong.
+Printed:
 
-The tail is why the dashed line does not sit on the tallest grey bar. A few large values pull the balance point to the right of the pile. Someone who is told only the mean will imagine the data living at a place where few of the values are.
+```text
+python 3.12.3
+n 5
+sum 25
+mean 5.0
+without_tail_n 4
+without_tail_mean 3.5
+```
 
-<Viz id="sample-mean" />
+Tested with Python 3.12.3.
 
-## Where a learning problem begins
+## Check
 
-The next chapter takes a sample as given and asks what to predict from it. That question chooses the inputs, the family of functions, and the loss. The loss will be an average over the rows in the sample. Nothing in the averaging step checks whether those rows were a fair draw. A search that makes the loss small has solved the sample. Whether it has solved the population is a separate claim, and it is the claim a held-out set is for.
+2 + 4 + 4 + 4 + 11 = 25, and 25 / 5 = 5.0. Leave out 11 and 14 / 4 = 3.5. The mean moved because one value did. NIST defines the mean as that sum divided by the number of points.
 
-The path that puts this chapter first is [From Data to Intelligence](/learning-paths#from-data-to-intelligence). The same picture is the opening of [Mathematics for AI](/learning-paths#mathematics-for-ai), before a layer is treated as a map.
+## Pitfalls
+
+The mean does not mark 11 as unusual. It reports the balance point and drops the shape. Dividing by n − 1 is a different summary. This mean divides by n, which is 5 here and 4 after the tail is removed.
+
+## Sources
+
+- NIST/SEMATECH. [e-Handbook of Statistical Methods, section 1.3.5.1, Measures of Location](https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm). The mean is the sum of the data points divided by the number of data points.
+
+## Next
+
+[A sample is not the population: when a mean overclaims](/guides/sample-is-not-the-population)
