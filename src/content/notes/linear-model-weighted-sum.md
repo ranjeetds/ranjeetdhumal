@@ -90,7 +90,7 @@ I multiply 2 by 3 and −1 by 4, add the bias 1, and get 3.
 
 ## Sources
 
-Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/), MIT Press, 2016. Chapter 6, [Deep Feedforward Networks](https://www.deeplearningbook.org/contents/mlp.html).
+Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/), MIT Press, 2016. Chapter 5, section 5.1.4, Example: Linear Regression, in [Machine Learning Basics](https://www.deeplearningbook.org/contents/ml.html).
 
 ## Next
 

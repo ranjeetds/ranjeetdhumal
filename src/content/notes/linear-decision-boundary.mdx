@@ -60,7 +60,7 @@ flowchart LR
       <line x1="36" y1="168" x2="36" y2="16" stroke="var(--line-strong)" stroke-width="1"></line>
       <line x1="76" y1="83" x2="236" y2="183" stroke="var(--accent)" stroke-width="1.5"></line>
       <circle cx="76" cy="33" r="5" fill="var(--accent)"></circle>
-      <rect x="228" y="125" width="10" height="10" fill="var(--signal)"></rect>
+      <rect x="231" y="128" width="10" height="10" fill="var(--signal)"></rect>
       <rect x="71" y="128" width="10" height="10" fill="var(--signal)"></rect>
       <circle cx="236" cy="33" r="8" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 2"></circle>
       <circle cx="236" cy="33" r="5" fill="var(--signal)"></circle>
@@ -138,7 +138,11 @@ flat_cut (0.0, 0.0) 1.0 False
 
 Tested with Python 3.12.3.
 
-The three `flat_cut` lines are three attempts. The algebra above is what covers every weight. A monotone function of the same sum, including the logistic function, is one half on that same line.
+The three `flat_cut` lines are three attempts. The algebra above is what covers every weight. Any monotone function <Equation tex="g" display={false} /> of the same sum is constant on the line <Equation tex="w \cdot x + b = 0" display={false} />, because every point on that line feeds <Equation tex="g" display={false} /> the same number.
+
+<Equation tex="g(w \cdot x + b) = g(0)" />
+
+For the logistic function that number is zero, and <Equation tex="\sigma(0) = \tfrac{1}{2}" display={false} />. A different monotone link is constant on the same line and is not one half there.
 
 ## Check
 

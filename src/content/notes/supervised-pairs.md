@@ -12,8 +12,8 @@ objectives:
   - "Write four supervised examples as input and target pairs."
   - "Reject a row that has no target."
 furtherReading:
-  - title: "What a supervised learning problem is"
-    href: /knowledge/supervised-learning-problem
+  - title: "Squared error versus absolute error on the same miss"
+    href: /knowledge/squared-versus-absolute-error
 ---
 
 Supervised learning starts with pairs. Each pair is an input and the target you wanted for it. The loss on one pair is defined in [What a supervised learning problem is](/knowledge/supervised-learning-problem). This page is the list.
@@ -115,4 +115,4 @@ Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.
 
 ## Next
 
-[What a supervised learning problem is](/knowledge/supervised-learning-problem)
+[Squared error versus absolute error on the same miss](/knowledge/squared-versus-absolute-error)

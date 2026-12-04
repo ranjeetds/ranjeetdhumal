@@ -90,7 +90,7 @@ I square 10 and take its absolute value. The scores are 100 and 10. For a gap of
 
 ## Sources
 
-Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/), MIT Press, 2016. Chapter 6, [Deep Feedforward Networks](https://www.deeplearningbook.org/contents/mlp.html).
+Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/), MIT Press, 2016. Chapter 6, section 6.2.1, Cost Functions, in [Deep Feedforward Networks](https://www.deeplearningbook.org/contents/mlp.html), names mean squared error and mean absolute error.
 
 ## Next
 
