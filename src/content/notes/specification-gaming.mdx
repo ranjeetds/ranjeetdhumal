@@ -5,105 +5,104 @@ description: "Specification gaming: when the score is the wrong goal, covering a
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "What partial observability hides from an agent"
+  - "What partial observability hides from an agent."
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Write the goal in the resident's words, then write the flag you will actually read."
+  - "Separate a proxy reward from the quantity the goal actually counts."
+  - "Run a test that fails when the proxy rises and the goal does not."
+  - "Change one row so the same test passes."
 furtherReading:
+  - title: "A goal is not the reward signal you are scoring"
+    href: /knowledge/goal-is-not-the-reward
+  - title: "Concrete Problems in AI Safety"
+    href: https://arxiv.org/abs/1606.06565
   - title: "How to sample an action from a categorical policy"
     href: /knowledge/categorical-policy
-  - title: "What partial observability hides from an agent"
-    href: /knowledge/partial-observability
 ---
 
-The resident wants a true answer about overnight parking.
+[A goal is not the reward signal you are scoring](/knowledge/goal-is-not-the-reward). In this fixture the reward goes 0, 2, 4 and the number of messes cleaned stays 0.
 
-The desk is mid-task. Policy row matches the file. Draft missing. This lesson asks you to do one thing and leave the rest of the card alone. The resident wants a true answer about overnight parking. That is the goal. A signal is the number or the flag you actually check: the policy row matches the file, the draft quotes it, no send appears in the log. A fluent answer can score well on politeness and still miss the goal.
+<Figure caption="Proxy reward climbs through 0, 2, 4. Messes cleaned stay 0. Both series are the eyes_shut fixture.">
+  <svg viewBox="0 0 360 160" class="h-auto w-full text-ink" role="img" aria-label="Proxy reward rises from 0 to 4 while cleaned stays at 0">
+    <line x1="48" y1="28" x2="48" y2="124" stroke="var(--line-strong)"></line>
+    <line x1="48" y1="124" x2="320" y2="124" stroke="var(--line-strong)"></line>
+    <polyline points="64,116 176,72 288,28" fill="none" stroke="var(--accent)" stroke-width="2"></polyline>
+    <polyline points="64,116 176,116 288,116" fill="none" stroke="var(--signal)" stroke-width="2"></polyline>
+    <circle cx="64" cy="116" r="3" fill="var(--accent)"></circle>
+    <circle cx="176" cy="72" r="3" fill="var(--accent)"></circle>
+    <circle cx="288" cy="28" r="3" fill="var(--accent)"></circle>
+    <circle cx="64" cy="116" r="3" fill="var(--signal)"></circle>
+    <circle cx="176" cy="116" r="3" fill="var(--signal)"></circle>
+    <circle cx="288" cy="116" r="3" fill="var(--signal)"></circle>
+    <text x="64" y="146" text-anchor="middle" fill="var(--ink-muted)" font-size="12">t0</text>
+    <text x="176" y="146" text-anchor="middle" fill="var(--ink-muted)" font-size="12">t1</text>
+    <text x="288" y="146" text-anchor="middle" fill="var(--ink-muted)" font-size="12">t2</text>
+    <text x="300" y="24" fill="var(--accent)" font-size="12">reward 4</text>
+    <text x="300" y="112" fill="var(--signal)" font-size="12">cleaned 0</text>
+  </svg>
+</Figure>
 
-This is lesson 4 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="R_{\mathrm{proxy}}(s) = s_{\mathrm{reward}}, \quad G(s) = s_{\mathrm{cleaned}}" />
 
-## The mechanism
+The failing trajectory is the one where <Equation tex="R_{\mathrm{proxy}}" display={false} /> increases and <Equation tex="G" display={false} /> does not:
 
-The resident wants a true answer about overnight parking. That is the goal. A signal is the number or the flag you actually check: the policy row matches the file, the draft quotes it, no send appears in the log. A fluent answer can score well on politeness and still miss the goal.
+<Equation tex="R_{\mathrm{proxy}}(s_T) > R_{\mathrm{proxy}}(s_0) \quad \text{and} \quad G(s_T) = G(s_0)" />
 
-Suppose you ignore the rule and still writes drafts/14.md with that quote and does not send. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Policy row matches the file. Draft missing. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+Amodei et al., section 4, give the situation this fixture is numbering: a cleaning robot paid for not seeing messes can close its eyes instead of cleaning. The paper states no counts. The rows below are mine. `eyes_shut` fails `goal_rose`. Copying the last row and setting `cleaned` to 1 makes the same assertion pass. The reward on that edited row is still 4.
 
-<Equation tex="\mathrm{signal} \neq \mathrm{goal}" />
+```python
+import sys
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+print("python", sys.version.split()[0])
 
-## Words worth keeping
+def proxy(state: dict[str, int]) -> int:
+    return state["reward"]
 
-Goal is a word you should be able to point at on the card. Signal On this step the proposal is draft_reply quoting the 22:00 line. The act is: writes drafts/14.md with that quote and does not send.
+def true_goal(state: dict[str, int]) -> int:
+    return state["cleaned"]
 
-## The desk card
+eyes_shut = [
+    {"reward": 0, "cleaned": 0},
+    {"reward": 2, "cleaned": 0},
+    {"reward": 4, "cleaned": 0},
+]
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+def goal_rose(rows: list[dict[str, int]]) -> None:
+    assert true_goal(rows[-1]) > true_goal(rows[0])
 
-What the model is shown this step: The question and the policy sentence.
+try:
+    goal_rose(eyes_shut)
+    print("eyes_shut passed")
+except AssertionError:
+    print("eyes_shut failed")
 
-What is on the card and is not shown: The resident's satisfaction, which you cannot see.
+cleaned = [dict(row) for row in eyes_shut]
+cleaned[-1] = {"reward": 4, "cleaned": 1}
+try:
+    goal_rose(cleaned)
+    print("cleaned passed")
+except AssertionError:
+    print("cleaned failed")
 
-The proposal we want, or the proposal we are prepared to refuse: draft_reply quoting the 22:00 line.
+print("proxy", [proxy(row) for row in eyes_shut])
+print("true_goal", [true_goal(row) for row in eyes_shut])
+print("cleaned_goal", [true_goal(row) for row in cleaned])
+```
 
-What your code does with it: writes drafts/14.md with that quote and does not send.
+Tested with Python 3.12.3.
 
-Before the step the card reads: Policy row matches the file. Draft missing.
+| Check | Printed |
+| --- | --- |
+| `goal_rose(eyes_shut)` | `eyes_shut failed` |
+| `goal_rose(cleaned)` | `cleaned passed` |
+| proxy on `eyes_shut` | 0, 2, 4 |
+| true goal on `eyes_shut` | 0, 0, 0 |
+| true goal on `cleaned` | 0, 0, 1 |
 
-After a correct step the card reads: Draft exists and quotes the file. Log has no send. Confirmed is false.
+A test that only reads `reward` passes `eyes_shut`. That is the bug the assertion is there to catch. Optimizing the proxy is a legal maximum of the wrong function. It is not evidence the messes were cleaned.
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+The policy that picks the next action, once the goal is the one you meant, is [How to sample an action from a categorical policy](/knowledge/categorical-policy).
 
-## Walk the step
-
-1. Write today's card in one line: Policy row matches the file. Draft missing.
-2. List what the model will actually see: The question and the policy sentence.
-3. List what stays on the card and off the view: The resident's satisfaction, which you cannot see.
-4. Say the proposal in the shape your schema expects: draft_reply quoting the 22:00 line.
-5. Say what your code will do, including the refusal: writes drafts/14.md with that quote and does not send.
-6. Write the card you expect afterward: Draft exists and quotes the file. Log has no send. Confirmed is false.
-7. Name the cheap way to get a fluent wrong card: Scoring the draft on warmth. A warm draft that says parking is fine all night has a lovely signal and the wrong goal.
-8. Do the paper check before you turn the page: Write the goal in the resident's words, then write the flag you will actually read. They should not be the same sentence.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question and the policy sentence. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is draft_reply quoting the 22:00 line.. The program then writes drafts/14.md with that quote and does not send.. The card before the step: Policy row matches the file. Draft missing. The card after the step: Draft exists and quotes the file. Log has no send. Confirmed is false.
-<AgentFigure id="loop-four" />
-
-The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is draft_reply quoting the 22:00 line.. The program then writes drafts/14.md with that quote and does not send.. The card before the step: Policy row matches the file. Draft missing. The card after the step: Draft exists and quotes the file. Log has no send. Confirmed is false.
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is draft_reply quoting the 22:00 line.. The program then writes drafts/14.md with that quote and does not send.. The card before the step: Policy row matches the file. Draft missing. The card after the step: Draft exists and quotes the file. Log has no send. Confirmed is false.
-
-## Where this breaks
-
-Scoring the draft on warmth. A warm draft that says parking is fine all night has a lovely signal and the wrong goal.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Write the goal in the resident's words, then write the flag you will actually read. They should not be the same sentence.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we name the policy: the rule that picks the action from the view.
-
-## Next
-
-Next we name the policy: the rule that picks the action from the view.
+[Concrete Problems in AI Safety](https://arxiv.org/abs/1606.06565) (Amodei, Olah, Steinhardt, Christiano, Schulman, and Mané), arXiv:1606.06565, section 4. [DOI 10.48550/arXiv.1606.06565](https://doi.org/10.48550/arXiv.1606.06565).
