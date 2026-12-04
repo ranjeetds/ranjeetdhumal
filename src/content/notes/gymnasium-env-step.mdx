@@ -5,105 +5,141 @@ description: "In a Gymnasium step the policy file, draft folder, and log are wha
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "How a POMDP agent step works"
+  - "How a POMDP agent step works."
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Name two things the lookup can change, and one thing it must not change."
+  - "Read the five values Env.step returns."
+  - "Separate terminated from truncated on a five-state corridor."
+  - "Refuse another step after the terminal state until reset."
 furtherReading:
+  - title: "The environment is what an action changes"
+    href: /knowledge/environment-changes-with-actions
+  - title: "Gymnasium Env"
+    href: https://gymnasium.farama.org/api/env/
   - title: "What partial observability hides from an agent"
     href: /knowledge/partial-observability
-  - title: "How a POMDP agent step works"
-    href: /knowledge/pomdp-agent-step
 ---
 
-The environment is the part of the world an action can alter, including the next thing the agent is able to see.
+[The environment is what an action changes](/knowledge/environment-changes-with-actions). On this corridor the change is a number. From state 3, action `1` returns observation `4`, reward `1.0`, `terminated` true, `truncated` false, and an empty info dict.
 
-The desk is mid-task. Question stored. Policy row empty. Log empty. This lesson asks you to do one thing and leave the rest of the card alone. The environment is the part of the world an action can alter, including the next thing the agent is able to see. On the desk the environment is the policy file, the draft folder, and the log. A sentence about parking does not become part of the environment until a tool writes it.
+<Figure caption="Env.step returns five values. This class fills all five.">
 
-This is lesson 2 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+```mermaid
+flowchart LR
+  a[action] --> step[Env.step]
+  step --> obs[observation]
+  step --> r[reward]
+  step --> term[terminated]
+  step --> trunc[truncated]
+  step --> info[info]
+```
 
-## The mechanism
+</Figure>
 
-The environment is the part of the world an action can alter, including the next thing the agent is able to see. On the desk the environment is the policy file, the draft folder, and the log. A sentence about parking does not become part of the environment until a tool writes it.
+<StepFigure title="The step that ends the corridor">
+  <Step caption="State 3, before the action.">
+    <svg viewBox="0 0 360 88" class="h-auto w-full text-ink" role="img" aria-label="Five cells, state 3 marked">
+      <rect x="16" y="28" width="48" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="72" y="28" width="48" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="128" y="28" width="48" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="184" y="28" width="48" height="36" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="240" y="28" width="48" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="40" y="51" text-anchor="middle" fill="currentColor" font-size="14">0</text>
+      <text x="96" y="51" text-anchor="middle" fill="currentColor" font-size="14">1</text>
+      <text x="152" y="51" text-anchor="middle" fill="currentColor" font-size="14">2</text>
+      <text x="208" y="51" text-anchor="middle" fill="currentColor" font-size="14">3</text>
+      <text x="264" y="51" text-anchor="middle" fill="currentColor" font-size="14">4</text>
+    </svg>
+  </Step>
+  <Step caption="Action +1.">
+    <svg viewBox="0 0 360 88" class="h-auto w-full text-ink" role="img" aria-label="Arrow from state 3 toward state 4">
+      <rect x="184" y="28" width="48" height="36" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="208" y="51" text-anchor="middle" fill="currentColor" font-size="14">3</text>
+      <line x1="236" y1="46" x2="276" y2="46" stroke="var(--accent)" stroke-width="1.5"></line>
+      <text x="300" y="50" fill="currentColor" font-size="14">action +1</text>
+    </svg>
+  </Step>
+  <Step caption="Reward is 1.0.">
+    <svg viewBox="0 0 360 88" class="h-auto w-full text-ink" role="img" aria-label="State 4 with reward 1.0">
+      <rect x="240" y="28" width="48" height="36" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="264" y="51" text-anchor="middle" fill="currentColor" font-size="14">4</text>
+      <text x="304" y="50" fill="currentColor" font-size="14">reward 1.0</text>
+    </svg>
+  </Step>
+  <Step caption="terminated is true. truncated stays false.">
+    <svg viewBox="0 0 360 88" class="h-auto w-full text-ink" role="img" aria-label="terminated true and truncated false">
+      <rect x="16" y="24" width="150" height="40" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="91" y="49" text-anchor="middle" fill="currentColor" font-size="14">terminated true</text>
+      <rect x="184" y="24" width="160" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="264" y="49" text-anchor="middle" fill="currentColor" font-size="14">truncated false</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-Suppose you ignore the rule and still reads the file and writes either the sentence or a not-found error onto the card. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Question stored. Policy row empty. Log empty. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+Five states, `0` through `4`. The terminal state is `4`. There is no time limit, so `truncated` is constant.
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+<Equation tex="s' = \min(4, \max(0, s + a))" />
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+<Equation tex="r = \begin{cases} 1 & s' = 4 \\ 0 & \text{otherwise} \end{cases}" />
 
-## Words worth keeping
+<Equation tex="\mathrm{terminated} = (s' = 4), \quad \mathrm{truncated} = \mathrm{false}" />
 
-Environment is a word you should be able to point at on the card. Next observation On this step the proposal is lookup_policy on policies/guest-parking.md. The act is: reads the file and writes either the sentence or a not-found error onto the card.
+The [Env.step](https://gymnasium.farama.org/api/env/) signature is `(observation, reward, terminated, truncated, info)`. `terminated` means the MDP reached a terminal state. `truncated` means something outside the MDP ended the episode, and the docs’ example is a time limit. This file does not import Gymnasium. It returns that tuple.
 
-## The desk card
+```python
+import sys
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+print("python", sys.version.split()[0])
 
-What the model is shown this step: The question, and a note that lookup_policy can read one file.
+class Corridor:
+    """Five states, 0 through 4. State 4 is terminal."""
 
-What is on the card and is not shown: Whether the file exists, until the tool returns.
+    def __init__(self) -> None:
+        self.n_states = 5
+        self._state = 0
 
-The proposal we want, or the proposal we are prepared to refuse: lookup_policy on policies/guest-parking.md.
+    def reset(self) -> tuple[int, dict]:
+        self._state = 0
+        return self._state, {}
 
-What your code does with it: reads the file and writes either the sentence or a not-found error onto the card.
+    def step(self, action: int) -> tuple[int, float, bool, bool, dict]:
+        if action not in (-1, 1):
+            raise ValueError(action)
+        if self._state == self.n_states - 1:
+            raise RuntimeError("call reset after terminated")
+        self._state = min(self.n_states - 1, max(0, self._state + action))
+        terminated = self._state == self.n_states - 1
+        truncated = False
+        reward = 1.0 if terminated else 0.0
+        return self._state, reward, terminated, truncated, {}
 
-Before the step the card reads: Question stored. Policy row empty. Log empty.
+env = Corridor()
+print("reset", env.reset())
+for action in (1, 1, 1, 1):
+    print("action", action, "step", env.step(action))
+try:
+    env.step(1)
+except RuntimeError as exc:
+    print("after_terminal", str(exc))
 
-After a correct step the card reads: Policy row holds either the file sentence or not-found. Log has the lookup.
+env.reset()
+print("wall", env.step(-1))
+```
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+Tested with Python 3.12.3.
 
-## Walk the step
+| Call | Observation | Reward | Terminated | Truncated |
+| --- | --- | --- | --- | --- |
+| `reset` | 0 |  |  |  |
+| `step(1)` | 1 | 0.0 | False | False |
+| `step(1)` | 2 | 0.0 | False | False |
+| `step(1)` | 3 | 0.0 | False | False |
+| `step(1)` | 4 | 1.0 | True | False |
+| `step(1)` again |  |  |  |  |
+| `step(-1)` after a fresh reset | 0 | 0.0 | False | False |
 
-1. Write today's card in one line: Question stored. Policy row empty. Log empty.
-2. List what the model will actually see: The question, and a note that lookup_policy can read one file.
-3. List what stays on the card and off the view: Whether the file exists, until the tool returns.
-4. Say the proposal in the shape your schema expects: lookup_policy on policies/guest-parking.md.
-5. Say what your code will do, including the refusal: reads the file and writes either the sentence or a not-found error onto the card.
-6. Write the card you expect afterward: Policy row holds either the file sentence or not-found. Log has the lookup.
-7. Name the cheap way to get a fluent wrong card: Treating the model's guess of 22:00 as if the file had been read. The environment did not change. The transcript did.
-8. Do the paper check before you turn the page: Name two things the lookup can change, and one thing it must not change. The draft file is the thing it must not create.
+Info was empty on every return. The extra `step(1)` printed `after_terminal call reset after terminated`. The wall step stays at `0` because of the `max`.
 
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The question, and a note that lookup_policy can read one file. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is lookup_policy on policies/guest-parking.md.. The program then reads the file and writes either the sentence or a not-found error onto the card.. The card before the step: Question stored. Policy row empty. Log empty. The card after the step: Policy row holds either the file sentence or not-found. Log has the lookup.
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is lookup_policy on policies/guest-parking.md.. The program then reads the file and writes either the sentence or a not-found error onto the card.. The card before the step: Question stored. Policy row empty. Log empty. The card after the step: Policy row holds either the file sentence or not-found. Log has the lookup.
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is lookup_policy on policies/guest-parking.md.. The program then reads the file and writes either the sentence or a not-found error onto the card.. The card before the step: Question stored. Policy row empty. Log empty. The card after the step: Policy row holds either the file sentence or not-found. Log has the lookup.
-
-## Where this breaks
-
-Treating the model's guess of 22:00 as if the file had been read. The environment did not change. The transcript did.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Name two things the lookup can change, and one thing it must not change. The draft file is the thing it must not create.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we separate the card from the smaller view copied into the model.
-
-## Next
-
-Next we separate the card from the smaller view copied into the model.
+The observation in that tuple is still the state, on this corridor. The next page drops a field: [What partial observability hides from an agent](/knowledge/partial-observability).

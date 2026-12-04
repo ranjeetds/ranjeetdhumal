@@ -5,105 +5,142 @@ description: "Log a tool error as parse-failed when the string is not the named 
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
-tags: [agents, course]
+updatedAt: 2026-12-04
+tags: [agents, tools]
 prerequisites:
   - "JSON Schema validation for LLM tool arguments"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Show the log line you would write for the bad string."
+  - "Wrap a failed call as a tool_result with is_error true."
+  - "Keep the tool_use_id of the call that failed."
+  - "Leave the tool uncalled when the arguments are the wrong type."
 furtherReading:
-  - title: "How tool_choice forces or frees a tool call"
-    href: /knowledge/forced-tool-choice
+  - title: "Handle tool calls"
+    href: https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls
   - title: "JSON Schema validation for LLM tool arguments"
     href: /knowledge/pydantic-tool-schema
+  - title: "How to parse JSON from a model response"
+    href: /knowledge/parse-model-json
+  - title: "How tool_choice forces or frees a tool call"
+    href: /knowledge/forced-tool-choice
 ---
 
-When the string is not the object you named, the cycle still needs a next observation.
+A bad argument is still the next message. Raising out of the loop drops the call id, and the model never sees why the tool did not run.
 
-The desk is mid-task. Raw string in hand. Log has no parse line. This lesson asks you to do one thing and leave the rest of the card alone. When the string is not the object you named, the cycle still needs a next observation. Write parse-failed, and the snippet you could not read, into the log. Then stop or ask for one new draw. Do not throw the card away and do not pretend the lookup happened.
+<StepFigure id="tool-error" kicker="Same id" title="The failure stays paired with the call">
+  <Step caption="The result will answer toolu_limit. Nothing has run.">
+    <svg viewBox="0 0 340 96" class="h-auto w-full text-ink" role="img" aria-label="A card with the call id toolu_limit">
+      <rect x="16" y="28" width="148" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="90" y="46" text-anchor="middle" fill="currentColor" font-size="12">tool_use_id</text>
+      <text x="90" y="60" text-anchor="middle" fill="currentColor" font-size="13">toolu_limit</text>
+    </svg>
+  </Step>
+  <Step caption="is_error is true beside that same id.">
+    <svg viewBox="0 0 340 96" class="h-auto w-full text-ink" role="img" aria-label="Call id toolu_limit next to is_error true">
+      <rect x="16" y="28" width="148" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="90" y="46" text-anchor="middle" fill="currentColor" font-size="12">tool_use_id</text>
+      <text x="90" y="60" text-anchor="middle" fill="currentColor" font-size="13">toolu_limit</text>
+      <rect x="176" y="28" width="148" height="40" rx="6" fill="var(--surface)" stroke="var(--signal)" stroke-width="2"></rect>
+      <text x="250" y="53" text-anchor="middle" fill="currentColor" font-size="13">is_error true</text>
+    </svg>
+  </Step>
+  <Step caption="The calls list is still empty, so lookup did not run.">
+    <svg viewBox="0 0 340 96" class="h-auto w-full text-ink" role="img" aria-label="is_error true and an empty calls list">
+      <rect x="16" y="16" width="148" height="40" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="90" y="34" text-anchor="middle" fill="currentColor" font-size="12">tool_use_id</text>
+      <text x="90" y="48" text-anchor="middle" fill="currentColor" font-size="13">toolu_limit</text>
+      <rect x="176" y="16" width="148" height="40" rx="6" fill="var(--surface)" stroke="var(--signal)" stroke-width="2"></rect>
+      <text x="250" y="41" text-anchor="middle" fill="currentColor" font-size="13">is_error true</text>
+      <text x="170" y="80" text-anchor="middle" fill="currentColor" font-size="13">calls empty</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-This is lesson 17 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+The [tool-call guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) says each `tool_result` carries the `tool_use_id` of the block it answers, and `is_error` is set when the tool failed or the call was invalid. The block sits in a user message. The same page says the model may call the tool again, so a loop needs its own retry cap. I did not send this fixture to an API. `toolu_limit` is a label in the script, not an id from a response.
 
-## The mechanism
+<Equation tex="\mathrm{calls}(s') = \mathrm{calls}(s) \quad \text{when the result has is\_error true.}" />
 
-When the string is not the object you named, the cycle still needs a next observation. Write parse-failed, and the snippet you could not read, into the log. Then stop or ask for one new draw. Do not throw the card away and do not pretend the lookup happened.
+Parsing the model string is [How to parse JSON from a model response](/knowledge/parse-model-json). The schema on the dict is [JSON Schema validation for LLM tool arguments](/knowledge/pydantic-tool-schema). Here the arguments are already split into `path` and `limit`, and the only check is `type(limit) is int`, which rejects both `"1"` and `True`.
 
-Suppose you ignore the rule and still writes parse-failed on the log and leaves the policy row and the draft untouched. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Raw string in hand. Log has no parse line. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+<Figure caption="A non-int limit becomes a tool result. lookup is not called.">
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+```mermaid
+flowchart TD
+  A[path and limit] --> B[type of limit]
+  B -->|int| C[lookup]
+  B -->|other| D[tool_result]
+  D --> E[is_error true]
+```
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+</Figure>
 
-## Words worth keeping
+```python
+import json
 
-Parse failure is a word you should be able to point at on the card. Next observation On this step the proposal is A string that is not valid for either tool. The act is: writes parse-failed on the log and leaves the policy row and the draft untouched.
+calls = []
 
-## The desk card
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+def lookup(path):
+    calls.append(path)
+    return {"path": path}
 
-What the model is shown this step: The raw string and the schema.
 
-What is on the card and is not shown: A successful file read that did not occur.
+def tool_error(call_id, message):
+    return {
+        "role": "user",
+        "content": [
+            {
+                "type": "tool_result",
+                "tool_use_id": call_id,
+                "is_error": True,
+                "content": message,
+            }
+        ],
+    }
 
-The proposal we want, or the proposal we are prepared to refuse: A string that is not valid for either tool.
 
-What your code does with it: writes parse-failed on the log and leaves the policy row and the draft untouched.
+def apply(call_id, path, limit):
+    if type(limit) is not int:
+        return tool_error(call_id, "limit must be an int")
+    return {
+        "role": "user",
+        "content": [
+            {
+                "type": "tool_result",
+                "tool_use_id": call_id,
+                "content": json.dumps(lookup(path) | {"limit": limit}),
+            }
+        ],
+    }
 
-Before the step the card reads: Raw string in hand. Log has no parse line.
 
-After a correct step the card reads: Log ends with parse-failed. Policy row and draft are as they were.
+print("before", calls)
+bad = apply("toolu_limit", "policies/hours.md", "1")
+print("after bad", calls)
+print(json.dumps(bad))
+good = apply("toolu_ok", "policies/hours.md", 1)
+print("after good", calls)
+print(json.dumps(good))
+boolean = apply("toolu_bool", "policies/hours.md", True)
+print("after bool", calls)
+print(boolean["content"][0]["is_error"], boolean["content"][0]["content"])
+```
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
+Tested with Python 3.12.3.
 
-## Walk the step
+```text
+before []
+after bad []
+{"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_limit", "is_error": true, "content": "limit must be an int"}]}
+after good ['policies/hours.md']
+{"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_ok", "content": "{\"path\": \"policies/hours.md\", \"limit\": 1}"}]}
+after bool ['policies/hours.md']
+True limit must be an int
+```
 
-1. Write today's card in one line: Raw string in hand. Log has no parse line.
-2. List what the model will actually see: The raw string and the schema.
-3. List what stays on the card and off the view: A successful file read that did not occur.
-4. Say the proposal in the shape your schema expects: A string that is not valid for either tool.
-5. Say what your code will do, including the refusal: writes parse-failed on the log and leaves the policy row and the draft untouched.
-6. Write the card you expect afterward: Log ends with parse-failed. Policy row and draft are as they were.
-7. Name the cheap way to get a fluent wrong card: Retrying forever on the same bad string, or crashing the process and losing the card.
-8. Do the paper check before you turn the page: Show the log line you would write for the bad string. The draft path should still be missing.
+After the string limit, `calls` is still `[]`. After the integer, it holds the path, and that result has no `is_error` key. `True` does not append a second path. `isinstance(True, int)` would have let it through, because `bool` is a subclass of `int`. The `type is int` check is what stopped it.
 
-## A smaller cousin of the same idea
+## How I'd learn it
 
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The raw string and the schema. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
+Pass `limit=1.0`. `type(1.0)` is `float`, so lookup should stay uncalled. If the path shows up in `calls`, the guard is using `isinstance`.
 
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is A string that is not valid for either tool.. The program then writes parse-failed on the log and leaves the policy row and the draft untouched.. The card before the step: Raw string in hand. Log has no parse line. The card after the step: Log ends with parse-failed. Policy row and draft are as they were.
-<AgentFigure id="schema-gate" />
-
-The proposal enters the schema before it enters the function. A shape the schema rejects becomes the next observation, and the function does not run. On this step the proposal is A string that is not valid for either tool.. The program then writes parse-failed on the log and leaves the policy row and the draft untouched.. The card before the step: Raw string in hand. Log has no parse line. The card after the step: Log ends with parse-failed. Policy row and draft are as they were.
-<AgentFigure id="context-budget" />
-
-Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is A string that is not valid for either tool.. The program then writes parse-failed on the log and leaves the policy row and the draft untouched.. The card before the step: Raw string in hand. Log has no parse line. The card after the step: Log ends with parse-failed. Policy row and draft are as they were.
-
-## Where this breaks
-
-Retrying forever on the same bad string, or crashing the process and losing the card.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Show the log line you would write for the bad string. The draft path should still be missing.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we look at two tools that a single sentence could be asking for.
-
-## Next
-
-Next we look at two tools that a single sentence could be asking for.
+Next: [How tool_choice forces or frees a tool call](/knowledge/forced-tool-choice).

@@ -5,47 +5,140 @@ description: "A neural network learns when its adjustable numbers change so the 
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-19
+updatedAt: 2026-12-04
 tags: [neural-networks, learning]
 prerequisites:
-  - A sample and its mean.
+  - "A neuron: weighted sum, bias, and activation"
 objectives:
-  - Describe a layer as a weighted sum, a bias, and a nonlinearity.
-  - Say what a stack of linear maps cannot separate.
+  - Run one forward pass of a ReLU unit on one example.
+  - Apply one stochastic-gradient update and read the new loss.
 furtherReading:
+  - title: "A neuron: weighted sum, bias, and activation"
+    href: /knowledge/neuron-weighted-sum
   - title: "Training loss curves and what the learning rate does"
     href: /knowledge/training-loss-curves
-  - title: But what is a neural network?
-    href: /videos#but-what-is-a-neural-network
+  - title: "Large-Scale Machine Learning with Stochastic Gradient Descent"
+    href: https://leon.bottou.org/publications/pdf/compstat-2010.pdf
+  - title: "Deep Learning, chapter 6"
+    href: https://www.deeplearningbook.org/contents/mlp.html
 ---
 
-A neural network is a function with a large number of adjustable numbers. Learning is not a separate substance poured into it. Learning is the procedure that changes those numbers so the function’s mistakes, measured by a loss, get smaller on the examples you have.
+One example, one forward pass, one update. [Bottou, COMPSTAT 2010, equation (4)](https://leon.bottou.org/publications/pdf/compstat-2010.pdf) is
 
-That sentence is the whole subject. The rest is what the function is allowed to look like, and how the search is allowed to move.
+<Equation tex="w_{t+1} = w_t - \gamma_t \nabla_w Q(z_t, w_t)" />
 
-## A layer is a map
+Here <Equation tex="w" display={false} /> is the pair (weight, bias), <Equation tex="Q" display={false} /> is squared error, <Equation tex="z_t" display={false} /> is the single pair <Equation tex="(x, y) = (1, 1)" display={false} />, and <Equation tex="\gamma_t" display={false} /> is a constant I chose. Equation (2) in that paper averages the gradient over the training set. This page does not. The bend is ReLU, defined on [A neuron: weighted sum, bias, and activation](/knowledge/neuron-weighted-sum). At the start below, the unit is open, so its local slope is 1.
 
-Take a list of numbers. Multiply each one by a weight, add the products, add a bias. That is an affine map: a weighted sum. Do it once for every unit in the next layer and you have a matrix multiplying a vector. Nothing about this step is intelligent. It is linear algebra with a name.
+<Equation tex="L(w, b) = \bigl(\mathrm{ReLU}(wx + b) - y\bigr)^{2}" />
 
-Stack several of those maps with nothing between them and the stack collapses. The composition of linear maps is one linear map. A deep network with no nonlinearity is a single weighted sum wearing several names. The bend between layers is what makes depth mean something. A ReLU, a sigmoid, a GELU: each one is a function applied to every number on its own, and each one is there so the next linear map sees a space the previous map could not have made by itself.
+With <Equation tex="x = 1" display={false} /> and the unit open, <Equation tex="L = (w + b - 1)^{2}" display={false} />. The level sets are straight lines of constant <Equation tex="w + b" display={false} />. Where <Equation tex="w + b \le 0" display={false} />, ReLU returns 0 and the loss sits at 1.
 
-The picture worth keeping is composition. Layer one builds features that are combinations of the input. The nonlinearity decides which of those combinations survive. Layer two combines the survivors. A network that can separate two classes wrapped around each other is a network that was allowed to bend.
+<StepFigure title="Gain 0.25">
+  <Step caption="Forward at w = 0, b = 0.5: activation 0.5, loss 0.25.">
+    <svg viewBox="0 0 340 240" class="w-full text-ink" role="img" aria-label="Loss contours with a point at w 0, b 0.5.">
+      <polygon points="40,214 155.3,214 40,130" fill="var(--raised)"></polygon>
+      <line x1="40" y1="184" x2="320" y2="184" stroke="var(--line-strong)"></line>
+      <line x1="114.1" y1="214" x2="114.1" y2="34" stroke="var(--line-strong)"></line>
+      <line x1="40" y1="130" x2="155.3" y2="214" stroke="var(--ink-muted)"></line>
+      <line x1="40" y1="70" x2="237.6" y2="214" stroke="var(--ink-muted)"></line>
+      <line x1="40" y1="40" x2="278.8" y2="214" stroke="var(--line)"></line>
+      <line x1="72.9" y1="34" x2="320" y2="214" stroke="var(--accent)" stroke-width="2"></line>
+      <circle cx="114.1" cy="124" r="5" fill="var(--accent)"></circle>
+      <text x="52" y="200" fill="var(--ink-muted)" font-size="12">loss 1</text>
+      <text x="250" y="48" fill="var(--accent)" font-size="12">loss 0</text>
+      <text x="300" y="178" fill="var(--ink-muted)" font-size="12">w</text>
+      <text x="120" y="46" fill="var(--ink-muted)" font-size="12">b</text>
+    </svg>
+  </Step>
+  <Step caption="Gradient is −1, −1. Gain 0.25 moves the point by +0.25, +0.25.">
+    <svg viewBox="0 0 340 240" class="w-full text-ink" role="img" aria-label="An arrow from the start toward the valley.">
+      <polygon points="40,214 155.3,214 40,130" fill="var(--raised)"></polygon>
+      <line x1="40" y1="184" x2="320" y2="184" stroke="var(--line-strong)"></line>
+      <line x1="114.1" y1="214" x2="114.1" y2="34" stroke="var(--line-strong)"></line>
+      <line x1="40" y1="130" x2="155.3" y2="214" stroke="var(--ink-muted)"></line>
+      <line x1="40" y1="70" x2="237.6" y2="214" stroke="var(--ink-muted)"></line>
+      <line x1="72.9" y1="34" x2="320" y2="214" stroke="var(--accent)" stroke-width="2"></line>
+      <line x1="114.1" y1="124" x2="155.3" y2="94" stroke="var(--signal)" stroke-width="2"></line>
+      <circle cx="114.1" cy="124" r="5" fill="var(--ink)"></circle>
+      <text x="52" y="200" fill="var(--ink-muted)" font-size="12">loss 1</text>
+      <text x="250" y="48" fill="var(--accent)" font-size="12">loss 0</text>
+      <text x="300" y="178" fill="var(--ink-muted)" font-size="12">w</text>
+      <text x="120" y="46" fill="var(--ink-muted)" font-size="12">b</text>
+    </svg>
+  </Step>
+  <Step caption="New point w = 0.25, b = 0.75 sits on the valley. Loss prints 0.0.">
+    <svg viewBox="0 0 340 240" class="w-full text-ink" role="img" aria-label="The point after one step, on the zero-loss line.">
+      <polygon points="40,214 155.3,214 40,130" fill="var(--raised)"></polygon>
+      <line x1="40" y1="184" x2="320" y2="184" stroke="var(--line-strong)"></line>
+      <line x1="114.1" y1="214" x2="114.1" y2="34" stroke="var(--line-strong)"></line>
+      <line x1="40" y1="130" x2="155.3" y2="214" stroke="var(--ink-muted)"></line>
+      <line x1="40" y1="70" x2="237.6" y2="214" stroke="var(--ink-muted)"></line>
+      <line x1="72.9" y1="34" x2="320" y2="214" stroke="var(--accent)" stroke-width="2"></line>
+      <line x1="114.1" y1="124" x2="155.3" y2="94" stroke="var(--signal)" stroke-width="2"></line>
+      <circle cx="114.1" cy="124" r="4" fill="var(--ink-faint)"></circle>
+      <circle cx="155.3" cy="94" r="5" fill="var(--accent)"></circle>
+      <text x="52" y="200" fill="var(--ink-muted)" font-size="12">loss 1</text>
+      <text x="250" y="48" fill="var(--accent)" font-size="12">loss 0</text>
+      <text x="300" y="178" fill="var(--ink-muted)" font-size="12">w</text>
+      <text x="120" y="46" fill="var(--ink-muted)" font-size="12">b</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-## What “learn” is doing
+The shaded corner is the closed unit. The accent line is <Equation tex="w + b = 1" display={false} />, where the open-unit loss is 0. Bottou notes that a second-order method reaches the optimum in one iteration when the cost is quadratic and the scaling matrix is exact. The arrow above is not that method. It is equation (4) with <Equation tex="\gamma = 0.25" display={false} />, and on this loss that particular gain does land on the valley.
 
-The weights start as a guess, usually a small random one. For an example, the network produces a prediction. The loss says how wrong that prediction was, as one number. The gradient of that number, with respect to every weight, says which direction to nudge each weight to make the loss go up. Training steps the other way.
+## What the script prints
 
-Nothing in that procedure looks at the meaning of the data. It looks at the slope of one function at one point. If the loss treats a rare class as cheap to miss, the search will happily miss it. If the loss can be made small by memorising the training rows, the search will memorise them when the family of functions is flexible enough. “The network learned” is a report about a loss on a set of examples. It is not a report about understanding, unless the loss and the set were built to mean that.
+The first update uses <Equation tex="\gamma = 0.125" display={false} /> and does not finish. The second is the figure.
 
-The surface below is the same idea with two weights you can see. The walk does not know there is a deeper valley. It knows the slope where it stands.
+```python
+import sys
 
-<Viz id="gradient-descent" />
+print("python", sys.version.split()[0])
 
-## A failure that looks like success
+def forward(w, b, x, y):
+    z = w * x + b
+    a = z if z > 0.0 else 0.0
+    return z, a, (a - y) ** 2
 
-A network can drive training loss to nearly zero and still be useless on the next batch. That is not a mystery of depth. It is a function that was flexible enough to fit the sample, and a search that was allowed to. The remedies pull in opposite directions. A smaller family, a penalty on the weights, or more data that the function has not seen. Regularising a model that was too rigid makes it worse. The diagnosis comes before the remedy: is the function too weak to represent the pattern, or strong enough to remember the rows?
+x, y = 1.0, 1.0
+w, b = 0.0, 0.5
+gamma = 0.125
+z, a, loss = forward(w, b, x, y)
+upstream = 2.0 * (a - y)
+grad_w = upstream * x
+grad_b = upstream
+w2 = w - gamma * grad_w
+b2 = b - gamma * grad_b
+z2, a2, loss2 = forward(w2, b2, x, y)
+print("before", z, a, loss)
+print("grad", grad_w, grad_b)
+print("after", w2, b2, z2, a2, loss2)
+w3 = w - 0.25 * grad_w
+b3 = b - 0.25 * grad_b
+print("gamma_0.25", forward(w3, b3, x, y))
+```
 
-## Where this goes
+Printed:
 
-The next distinction is the search itself: step size, momentum, and the fact that a correct walk can still settle in the wrong valley. That is [Training loss curves and what the learning rate does](/knowledge/training-loss-curves). The path that holds both chapters in order is [From Data to Intelligence](/learning-paths#from-data-to-intelligence).
+```text
+python 3.12.3
+before 0.5 0.5 0.25
+grad -1.0 -1.0
+after 0.125 0.625 0.75 0.75 0.0625
+gamma_0.25 (1.0, 1.0, 0.0)
+```
 
-Grant Sanderson’s [But what is a neural network?](/videos#but-what-is-a-neural-network) draws the collapse of a linear stack more slowly than this page does. Watch for the moment the bend is introduced, and treat the neurons as a diagram of the maps.
+Tested with Python 3.12.3.
+
+| | w | b | activation | loss |
+| --- | --- | --- | --- | --- |
+| before | 0 | 0.5 | 0.5 | 0.25 |
+| γ = 0.125 | 0.125 | 0.625 | 0.75 | 0.0625 |
+| γ = 0.25 | 0.25 | 0.75 | 1 | 0 |
+
+`gamma_0.25` is <Equation tex="(z, a, L) = (1.0, 1.0, 0.0)" display={false} />. The gain is not part of the gradient. Bottou’s convergence discussion uses decreasing gains, with <Equation tex="\sum_t \gamma_t^{2}" display={false} /> finite and <Equation tex="\sum_t \gamma_t" display={false} /> infinite. A constant 0.25 is a choice of <Equation tex="\gamma_t" display={false} /> for one step, not that theorem. What a longer run does with the gain is [Training loss curves and what the learning rate does](/knowledge/training-loss-curves).
+
+## How I'd learn it
+
+From <Equation tex="(0, 0.5)" display={false} />, write <Equation tex="\nabla L = (-1, -1)" display={false} /> before you scroll to the printout. Then subtract <Equation tex="0.125" display={false} /> times that gradient by hand and match the `after` line. Only then look at `gamma_0.25`. Landing on 0 is this surface and this gain.

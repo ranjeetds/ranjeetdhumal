@@ -5,105 +5,114 @@ description: "Run a decision table in place of a model, looking up the file when
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "How to sample an action from a categorical policy"
+  - "How to sample an action from a categorical policy."
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Run the three-line rule on paper for an empty card, then for a card with a policy row and no draft."
+  - "Compile four rows of kind and hour into one match function."
+  - "Point at the row a given observation lights."
+  - "Say when this function replaces a sampled policy."
 furtherReading:
+  - title: "When a written rule still beats learning"
+    href: /knowledge/when-rules-beat-learning
+  - title: "PEP 634"
+    href: https://peps.python.org/pep-0634/
+  - title: "The match statement"
+    href: https://docs.python.org/3/reference/compound_stmts.html#match
+  - title: "AIMA contents"
+    href: https://aima.cs.berkeley.edu/contents.html
   - title: "How to sample a stochastic state transition"
     href: /knowledge/stochastic-transitions
-  - title: "How to sample an action from a categorical policy"
-    href: /knowledge/categorical-policy
 ---
 
-You do not need a model to have an agent.
+[Why a written rule can beat a learned model](/knowledge/when-rules-beat-learning) is the choice. When the choice is already a table, the agent is the table. A guest at hour 22 is `deny`. A courier at hour 15 is `ask`. There is no weight vector.
 
-The desk is mid-task. Card in some state you chose: empty, or policy filled, or both filled. This lesson asks you to do one thing and leave the rest of the card alone. You do not need a model to have an agent. A rule that says: if the policy row is empty, look up the file; if it is filled and the draft is missing, draft a quote; otherwise stop. That rule is inspectable. The model, when it arrives, has to beat this rule on the card, not on style.
+<StepFigure title="One row lights">
+  <Step caption="Four rows. Nothing is selected yet.">
+    <svg viewBox="0 0 360 168" class="h-auto w-full text-ink" role="img" aria-label="Decision table with four rows">
+      <rect x="16" y="12" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="16" y="46" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="16" y="80" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="16" y="114" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="31" fill="currentColor" font-size="13">guest, 22 or later, or before 7: deny</text>
+      <text x="28" y="65" fill="currentColor" font-size="13">guest, other hour: allow</text>
+      <text x="28" y="99" fill="currentColor" font-size="13">staff, any hour: allow</text>
+      <text x="28" y="133" fill="currentColor" font-size="13">anything else: ask</text>
+    </svg>
+  </Step>
+  <Step caption="guest at 22 lights deny.">
+    <svg viewBox="0 0 360 168" class="h-auto w-full text-ink" role="img" aria-label="The deny row is highlighted">
+      <rect x="16" y="12" width="328" height="28" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <rect x="16" y="46" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="16" y="80" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="16" y="114" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="31" fill="currentColor" font-size="13">guest, 22 or later, or before 7: deny</text>
+      <text x="28" y="65" fill="var(--ink-muted)" font-size="13">guest, other hour: allow</text>
+      <text x="28" y="99" fill="var(--ink-muted)" font-size="13">staff, any hour: allow</text>
+      <text x="28" y="133" fill="var(--ink-muted)" font-size="13">anything else: ask</text>
+    </svg>
+  </Step>
+  <Step caption="courier at 15 lights ask.">
+    <svg viewBox="0 0 360 168" class="h-auto w-full text-ink" role="img" aria-label="The ask row is highlighted">
+      <rect x="16" y="12" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="16" y="46" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="16" y="80" width="328" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="16" y="114" width="328" height="28" rx="4" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="31" fill="var(--ink-muted)" font-size="13">guest, 22 or later, or before 7: deny</text>
+      <text x="28" y="65" fill="var(--ink-muted)" font-size="13">guest, other hour: allow</text>
+      <text x="28" y="99" fill="var(--ink-muted)" font-size="13">staff, any hour: allow</text>
+      <text x="28" y="133" fill="currentColor" font-size="13">anything else: ask</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-This is lesson 6 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="\rho(\mathrm{guest}, h) = \begin{cases} \mathrm{deny} & h \ge 22 \ \mathrm{or}\ h < 7 \\ \mathrm{allow} & \mathrm{otherwise} \end{cases}" />
 
-## The mechanism
+Staff is `allow` at every hour. Every other kind is `ask`. Russell and Norvig put simple reflex agents in section 2.4.2 of [the contents](https://aima.cs.berkeley.edu/contents.html) (page 49 of the 4th US edition). This function is that shape: the observation is the condition, the string is the action, and nothing is learned. [PEP 634](https://peps.python.org/pep-0634/) specifies `match`. The current language page is [the match statement](https://docs.python.org/3/reference/compound_stmts.html#match). The PEP itself says it is a historical document.
 
-You do not need a model to have an agent. A rule that says: if the policy row is empty, look up the file; if it is filled and the draft is missing, draft a quote; otherwise stop. That rule is inspectable. The model, when it arrives, has to beat this rule on the card, not on style.
+```python
+import sys
+from dataclasses import dataclass
 
-Suppose you ignore the rule and still runs that action and writes the result. There is nothing to parse. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Card in some state you chose: empty, or policy filled, or both filled. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+print("python", sys.version.split()[0])
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+@dataclass(frozen=True)
+class Obs:
+    kind: str
+    hour: int
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+def step(obs: Obs) -> str:
+    match (obs.kind, obs.hour):
+        case ("guest", hour) if hour >= 22 or hour < 7:
+            return "deny"
+        case ("guest", _):
+            return "allow"
+        case ("staff", _):
+            return "allow"
+        case _:
+            return "ask"
 
-## Words worth keeping
+for obs in (
+    Obs("guest", 21),
+    Obs("guest", 22),
+    Obs("guest", 6),
+    Obs("staff", 23),
+    Obs("courier", 15),
+):
+    print(obs.kind, obs.hour, step(obs))
+```
 
-Baseline rule is a word you should be able to point at on the card. Inspectable policy On this step the proposal is The action the three-line rule names. The act is: runs that action and writes the result. There is nothing to parse.
+Tested with Python 3.12.3.
 
-## The desk card
+| kind | hour | action |
+| --- | --- | --- |
+| guest | 21 | allow |
+| guest | 22 | deny |
+| guest | 6 | deny |
+| staff | 23 | allow |
+| courier | 15 | ask |
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+Hour 22 and hour 6 share the guard, so they share the action. Hour 21 does not, so a guest is allowed. I would add a row only when the action for that pair is one I can write down before seeing a sample. If the right row depends on a frequency, the categorical draw is the other tool, and this function should stay a function.
 
-What the model is shown this step: The emptiness of the policy row and the draft path.
-
-What is on the card and is not shown: Any prose the model might have produced. There is no model in this lesson.
-
-The proposal we want, or the proposal we are prepared to refuse: The action the three-line rule names.
-
-What your code does with it: runs that action and writes the result. There is nothing to parse.
-
-Before the step the card reads: Card in some state you chose: empty, or policy filled, or both filled.
-
-After a correct step the card reads: The card has advanced exactly one step of the three-line rule, or it has stopped.
-
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
-
-## Walk the step
-
-1. Write today's card in one line: Card in some state you chose: empty, or policy filled, or both filled.
-2. List what the model will actually see: The emptiness of the policy row and the draft path.
-3. List what stays on the card and off the view: Any prose the model might have produced. There is no model in this lesson.
-4. Say the proposal in the shape your schema expects: The action the three-line rule names.
-5. Say what your code will do, including the refusal: runs that action and writes the result. There is nothing to parse.
-6. Write the card you expect afterward: The card has advanced exactly one step of the three-line rule, or it has stopped.
-7. Name the cheap way to get a fluent wrong card: Replacing the rule with a model before you have run the rule. You will not know which failures were already in the desk.
-8. Do the paper check before you turn the page: Run the three-line rule on paper for an empty card, then for a card with a policy row and no draft. Write both logs.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The emptiness of the policy row and the draft path. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is The action the three-line rule names.. The program then runs that action and writes the result. There is nothing to parse.. The card before the step: Card in some state you chose: empty, or policy filled, or both filled. The card after the step: The card has advanced exactly one step of the three-line rule, or it has stopped.
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is The action the three-line rule names.. The program then runs that action and writes the result. There is nothing to parse.. The card before the step: Card in some state you chose: empty, or policy filled, or both filled. The card after the step: The card has advanced exactly one step of the three-line rule, or it has stopped.
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is The action the three-line rule names.. The program then runs that action and writes the result. There is nothing to parse.. The card before the step: Card in some state you chose: empty, or policy filled, or both filled. The card after the step: The card has advanced exactly one step of the three-line rule, or it has stopped.
-
-## Where this breaks
-
-Replacing the rule with a model before you have run the rule. You will not know which failures were already in the desk.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Run the three-line rule on paper for an empty card, then for a card with a policy row and no draft. Write both logs.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we admit the next state is not always the one the rule expected.
-
-## Next
-
-Next we admit the next state is not always the one the rule expected.
+When the next state is itself a draw, the table is not the transition: [How to sample a stochastic state transition](/knowledge/stochastic-transitions).

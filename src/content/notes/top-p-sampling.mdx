@@ -5,105 +5,180 @@ description: "Temperature rescales the weights before the next token is drawn, s
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
-tags: [agents, course]
+updatedAt: 2026-12-04
+tags: [agents, sampling]
 prerequisites:
-  - "How to parse JSON from a model response"
+  - "How softmax turns scores into probabilities"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Name the view, the temperature, and the draw as three different notes on the card."
+  - "Keep the smallest high-probability set whose mass is at least p."
+  - "Renormalize that set and set every other token to zero."
+  - "See the kept set change size when the distribution gets flatter."
 furtherReading:
+  - title: "The Curious Case of Neural Text Degeneration"
+    href: https://arxiv.org/abs/1904.09751
+  - title: "How temperature changes softmax sampling"
+    href: /knowledge/softmax-temperature
+  - title: "How softmax turns scores into probabilities"
+    href: /knowledge/softmax
   - title: "How to count tokens and enforce a context budget"
     href: /knowledge/token-budget
-  - title: "How to parse JSON from a model response"
-    href: /knowledge/parse-model-json
 ---
 
-Temperature rescales the weights before a piece is chosen.
+Nucleus sampling, also called top-p, draws the next token from the smallest set of highest probabilities whose mass is at least <Equation tex="p" display={false} />. Dividing logits by a temperature is a different control, on [How temperature changes softmax sampling](/knowledge/softmax-temperature). The probabilities here already sum to 1. [How softmax turns scores into probabilities](/knowledge/softmax) is that step.
 
-The desk is mid-task. No temperature chosen. No draw. This lesson asks you to do one thing and leave the rest of the card alone. Temperature rescales the weights before a piece is chosen. Lower makes the tall weight taller. Higher flattens them. It does not open the policy file. A hot draw can name a tool you did not want. A cold draw can repeat a wrong tool with great confidence.
+Holtzman, Buys, Du, Forbes, and Choi define the top-<Equation tex="p" display={false} /> vocabulary <Equation tex="V^{(p)}" display={false} /> as the smallest set such that
 
-This is lesson 13 of 100, in the part The model inside the loop. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="\sum_{x \in V^{(p)}} P(x \mid x_{1:i-1}) \geq p." />
 
-## The mechanism
+Let <Equation tex="p'" display={false} /> be that sum. The draw uses
 
-Temperature rescales the weights before a piece is chosen. Lower makes the tall weight taller. Higher flattens them. It does not open the policy file. A hot draw can name a tool you did not want. A cold draw can repeat a wrong tool with great confidence.
+<Equation tex="P'(x \mid x_{1:i-1}) = \begin{cases} P(x \mid x_{1:i-1}) / p' & x \in V^{(p)} \\ 0 & \text{otherwise.} \end{cases}" />
 
-Suppose you ignore the rule and still accepts the piece only after the parse and the allow-list. Temperature is not an allow-list. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: No temperature chosen. No draw. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+Their section 3.1 says to take that set from the highest probabilities, so the set grows when the distribution is flat and shrinks when it is peaked. [The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751).
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+<StepFigure id="top-p" kicker="p = 0.9" title="A peaked vector drops its tail">
+  <Step caption="Five tokens. policy already holds 0.86.">
+    <svg viewBox="0 0 340 148" class="h-auto w-full text-ink" role="img" aria-label="Five probabilities, the first bar much longer">
+      <text x="8" y="22" fill="currentColor" font-size="13">policy</text>
+      <rect x="64" y="10" width="138" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="214" y="22" fill="currentColor" font-size="13">0.86</text>
+      <text x="8" y="50" fill="currentColor" font-size="13">draft</text>
+      <rect x="64" y="38" width="8" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="214" y="50" fill="currentColor" font-size="13">0.05</text>
+      <text x="8" y="78" fill="currentColor" font-size="13">send</text>
+      <rect x="64" y="66" width="6" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="214" y="78" fill="currentColor" font-size="13">0.04</text>
+      <text x="8" y="106" fill="currentColor" font-size="13">wait</text>
+      <rect x="64" y="94" width="5" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="214" y="106" fill="currentColor" font-size="13">0.03</text>
+      <text x="8" y="134" fill="currentColor" font-size="13">drop</text>
+      <rect x="64" y="122" width="3" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="214" y="134" fill="currentColor" font-size="13">0.02</text>
+    </svg>
+  </Step>
+  <Step caption="After draft the cumulative mass is 0.91, past 0.9.">
+    <svg viewBox="0 0 340 148" class="h-auto w-full text-ink" role="img" aria-label="Cumulative mass reaches 0.91 at draft">
+      <text x="8" y="22" fill="currentColor" font-size="13">policy</text>
+      <rect x="64" y="10" width="138" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="214" y="22" fill="currentColor" font-size="13">cum 0.86</text>
+      <text x="8" y="50" fill="currentColor" font-size="13">draft</text>
+      <rect x="64" y="38" width="8" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="214" y="50" fill="currentColor" font-size="13">cum 0.91</text>
+      <text x="8" y="78" fill="var(--ink-faint)" font-size="13">send</text>
+      <rect x="64" y="66" width="6" height="14" rx="2" fill="var(--line-strong)"></rect>
+      <text x="214" y="78" fill="var(--ink-faint)" font-size="13">0.04</text>
+      <text x="8" y="106" fill="var(--ink-faint)" font-size="13">wait</text>
+      <rect x="64" y="94" width="5" height="14" rx="2" fill="var(--line-strong)"></rect>
+      <text x="214" y="106" fill="var(--ink-faint)" font-size="13">0.03</text>
+      <text x="8" y="134" fill="var(--ink-faint)" font-size="13">drop</text>
+      <rect x="64" y="122" width="3" height="14" rx="2" fill="var(--line-strong)"></rect>
+      <text x="214" y="134" fill="var(--ink-faint)" font-size="13">0.02</text>
+    </svg>
+  </Step>
+  <Step caption="send, wait, and drop are outside the nucleus.">
+    <svg viewBox="0 0 340 148" class="h-auto w-full text-ink" role="img" aria-label="Three tail tokens set aside">
+      <text x="8" y="22" fill="currentColor" font-size="13">policy</text>
+      <rect x="64" y="10" width="138" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="214" y="22" fill="currentColor" font-size="13">kept</text>
+      <text x="8" y="50" fill="currentColor" font-size="13">draft</text>
+      <rect x="64" y="38" width="8" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="214" y="50" fill="currentColor" font-size="13">kept</text>
+      <text x="8" y="78" fill="var(--ink-faint)" font-size="13">send</text>
+      <text x="214" y="78" fill="var(--ink-faint)" font-size="13">dropped</text>
+      <text x="8" y="106" fill="var(--ink-faint)" font-size="13">wait</text>
+      <text x="214" y="106" fill="var(--ink-faint)" font-size="13">dropped</text>
+      <text x="8" y="134" fill="var(--ink-faint)" font-size="13">drop</text>
+      <text x="214" y="134" fill="var(--ink-faint)" font-size="13">dropped</text>
+    </svg>
+  </Step>
+  <Step caption="The two survivors are divided by 0.91.">
+    <svg viewBox="0 0 340 148" class="h-auto w-full text-ink" role="img" aria-label="Renormalized probabilities 0.945055 and 0.054945">
+      <text x="8" y="22" fill="currentColor" font-size="13">policy</text>
+      <rect x="64" y="10" width="151" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="222" y="22" fill="currentColor" font-size="13">0.945055</text>
+      <text x="8" y="50" fill="currentColor" font-size="13">draft</text>
+      <rect x="64" y="38" width="9" height="14" rx="2" fill="var(--accent)"></rect>
+      <text x="222" y="50" fill="currentColor" font-size="13">0.054945</text>
+      <text x="8" y="78" fill="var(--ink-faint)" font-size="13">send</text>
+      <text x="222" y="78" fill="var(--ink-faint)" font-size="13">0</text>
+      <text x="8" y="106" fill="var(--ink-faint)" font-size="13">wait</text>
+      <text x="222" y="106" fill="var(--ink-faint)" font-size="13">0</text>
+      <text x="8" y="134" fill="var(--ink-faint)" font-size="13">drop</text>
+      <text x="222" y="134" fill="var(--ink-faint)" font-size="13">0</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+The bars are the peaked vector in the script. The same <Equation tex="p" display={false} /> on a flatter vector keeps four tokens.
 
-## Words worth keeping
+```python
+def nucleus(probs, p):
+    """Smallest high-probability set with mass at least p, then renormalize."""
+    if not 0 < p <= 1:
+        raise ValueError("p must be in (0, 1]")
+    if any(x < 0 for x in probs) or abs(sum(probs) - 1) > 1e-9:
+        raise ValueError("probs must be non-negative and sum to 1")
+    order = sorted(range(len(probs)), key=lambda i: (probs[i], -i), reverse=True)
+    kept = []
+    mass = 0.0
+    for index in order:
+        kept.append(index)
+        mass += probs[index]
+        if mass >= p:
+            break
+    out = [0.0] * len(probs)
+    for index in kept:
+        out[index] = probs[index] / mass
+    return out
 
-Temperature is a word you should be able to point at on the card. Greedy draw On this step the proposal is Whatever piece the chosen temperature drew. The act is: accepts the piece only after the parse and the allow-list. Temperature is not an allow-list.
 
-## The desk card
+def walk(probs, p):
+    order = sorted(range(len(probs)), key=lambda i: (probs[i], -i), reverse=True)
+    mass = 0.0
+    rows = []
+    for index in order:
+        mass += probs[index]
+        rows.append((index, mass))
+        if mass >= p:
+            break
+    return rows
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
 
-What the model is shown this step: The same view as the last lesson.
+labels = ["policy", "draft", "send", "wait", "drop"]
+samples = {
+    "peaked": [0.86, 0.05, 0.04, 0.03, 0.02],
+    "flat": [0.30, 0.25, 0.20, 0.15, 0.10],
+}
+for name, probs in samples.items():
+    out = nucleus(probs, 0.9)
+    print(name)
+    for index, mass in walk(probs, 0.9):
+        print(f"  {labels[index]} {probs[index]} cumulative {mass}")
+    print("  renormalized", [round(value, 6) for value in out])
+    print("  sum", sum(out))
+```
 
-What is on the card and is not shown: The policy sentence, which temperature cannot create.
+Tested with Python 3.12.3.
 
-The proposal we want, or the proposal we are prepared to refuse: Whatever piece the chosen temperature drew.
+```text
+peaked
+  policy 0.86 cumulative 0.86
+  draft 0.05 cumulative 0.91
+  renormalized [0.945055, 0.054945, 0.0, 0.0, 0.0]
+  sum 1.0
+flat
+  policy 0.3 cumulative 0.3
+  draft 0.25 cumulative 0.55
+  send 0.2 cumulative 0.75
+  wait 0.15 cumulative 0.9
+  renormalized [0.333333, 0.277778, 0.222222, 0.166667, 0.0]
+  sum 1.0
+```
 
-What your code does with it: accepts the piece only after the parse and the allow-list. Temperature is not an allow-list.
+Python prints `0.30` as `0.3`. Both sums printed `1.0`. A tie goes to the earlier index because the sort key is `(probability, -index)`. The paper does not specify ties. This function does not divide by a temperature.
 
-Before the step the card reads: No temperature chosen. No draw.
+## How I'd learn it
 
-After a correct step the card reads: A temperature is written next to the proposal so you can rerun the same view and see the draw move.
+Change `0.9` to `0.8` on the peaked vector and read the walk again. The first probability is already `0.86`, so the kept lines should get shorter. If `draft` is still there, the comparison is still using `0.9`.
 
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
-
-## Walk the step
-
-1. Write today's card in one line: No temperature chosen. No draw.
-2. List what the model will actually see: The same view as the last lesson.
-3. List what stays on the card and off the view: The policy sentence, which temperature cannot create.
-4. Say the proposal in the shape your schema expects: Whatever piece the chosen temperature drew.
-5. Say what your code will do, including the refusal: accepts the piece only after the parse and the allow-list. Temperature is not an allow-list.
-6. Write the card you expect afterward: A temperature is written next to the proposal so you can rerun the same view and see the draw move.
-7. Name the cheap way to get a fluent wrong card: Turning the temperature up to 'make it creative' and then treating the creative tool name as permission.
-8. Do the paper check before you turn the page: Name the view, the temperature, and the draw as three different notes on the card.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The same view as the last lesson. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="distribution" />
-
-Four weights over four next moves. The tallest is the greedy pick. The others are still possible. Choosing one of them is not the same event as running it. On this step the proposal is Whatever piece the chosen temperature drew.. The program then accepts the piece only after the parse and the allow-list. Temperature is not an allow-list.. The card before the step: No temperature chosen. No draw. The card after the step: A temperature is written next to the proposal so you can rerun the same view and see the draw move.
-<AgentFigure id="schema-gate" />
-
-The proposal enters the schema before it enters the function. A shape the schema rejects becomes the next observation, and the function does not run. On this step the proposal is Whatever piece the chosen temperature drew.. The program then accepts the piece only after the parse and the allow-list. Temperature is not an allow-list.. The card before the step: No temperature chosen. No draw. The card after the step: A temperature is written next to the proposal so you can rerun the same view and see the draw move.
-<AgentFigure id="context-budget" />
-
-Positions are a budget. A fact that falls off the right-hand side of a long window is not in the observation, even if it is still in the store. On this step the proposal is Whatever piece the chosen temperature drew.. The program then accepts the piece only after the parse and the allow-list. Temperature is not an allow-list.. The card before the step: No temperature chosen. No draw. The card after the step: A temperature is written next to the proposal so you can rerun the same view and see the draw move.
-
-## Where this breaks
-
-Turning the temperature up to 'make it creative' and then treating the creative tool name as permission.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Name the view, the temperature, and the draw as three different notes on the card.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next the pieces have to fit in a budget, and a long card will not fit.
-
-## Next
-
-Next the pieces have to fit in a budget, and a long card will not fit.
+Next: [How to count tokens and enforce a context budget](/knowledge/token-budget).
