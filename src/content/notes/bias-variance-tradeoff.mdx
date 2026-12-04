@@ -22,10 +22,10 @@ $$
 $$
 \mathrm{noise}
 =
-\frac{1}{4}\sum_{k=1}^{4} y_k^{2}
+\frac{1}{4}\sum_{k=1}^{4}(y_k-f)^{2}
 $$
 
-The truth is 0. The fresh labels below have mean square 1. On this order their product with the flexible fit errors averages to 0, and bias squared plus variance plus noise equals the fresh-label error.
+The truth is 0, so y minus f is the fresh label, and this noise term is their mean square. It prints 1.0. On this order their product with the flexible fit errors averages to 0, and bias squared plus variance plus noise equals the fresh-label error.
 
 <StepFigure title="Off center, then scattered, then the fresh labels">
   <Step caption="Rigid fits are 1, 1, 1, and 1. Bias squared is 1.0 and variance is 0.0.">
@@ -62,7 +62,7 @@ The truth is 0. The fresh labels below have mean square 1. On this order their p
     </svg>
   </Step>
   <Step caption="Fresh labels add noise 1.0. The totals match those labels: rigid 2.0, flexible 6.0.">
-    <svg viewBox="0 0 320 200" class="h-auto w-full text-ink" role="img" aria-label="Both rules, with fresh labels marked at -1 and 1.">
+    <svg viewBox="0 0 320 200" class="h-auto w-full text-ink" role="img" aria-label="Rigid fits stacked at 1, flexible fits at -3, -1, 1, and 3, and fresh labels at -1 and 1.">
       <circle cx="160" cy="96" r="78" fill="none" stroke="var(--line-strong)"></circle>
       <circle cx="160" cy="96" r="52" fill="none" stroke="var(--line-strong)"></circle>
       <circle cx="160" cy="96" r="26" fill="none" stroke="var(--line)"></circle>
@@ -74,6 +74,7 @@ The truth is 0. The fresh labels below have mean square 1. On this order their p
       <circle cx="186" cy="108" r="5" fill="var(--accent)"></circle>
       <circle cx="82" cy="96" r="5" fill="currentColor"></circle>
       <circle cx="134" cy="96" r="5" fill="currentColor"></circle>
+      <circle cx="186" cy="96" r="5" fill="currentColor"></circle>
       <circle cx="238" cy="96" r="5" fill="currentColor"></circle>
       <rect x="128" y="118" width="12" height="12" fill="var(--signal)"></rect>
       <rect x="180" y="118" width="12" height="12" fill="var(--signal)"></rect>
