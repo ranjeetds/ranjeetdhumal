@@ -1,0 +1,73 @@
+# Type-check and build on pull requests and on pushes to any branch except main.
+# Does not deploy. Does not read CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, or any other secret.
+# Production publishes only through deploy.yml, on a push to main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Saves the Playwright browser cache. This is not a deploy secret.
+      actions: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ steps.playwright.outputs.version }}
+
+      - name: Show Playwright cache result
+        run: echo "cache-hit=${{ steps.playwright-cache.outputs.cache-hit }} playwright-version=${{ steps.playwright.outputs.version }}"
+
+      # A cache hit restores the browser only. Each runner still needs the OS libraries.
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium system libraries
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Type-check
+        run: npm run check
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+
+      - name: Build
+        run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+
+      # Absent until the URL-migration change adds package.json "test:redirects".
+      # `--if-present` exits 0 when the script is missing, and fails the job when it exists and fails.
+      - name: Test redirects when the script exists
+        run: npm run --if-present test:redirects

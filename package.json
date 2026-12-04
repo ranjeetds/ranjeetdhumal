@@ -9,7 +9,6 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "postinstall": "playwright install chromium",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
