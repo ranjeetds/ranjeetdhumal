@@ -25,45 +25,43 @@ furtherReading:
     href: /knowledge/the-agent-loop
 ---
 
-A tool call is a proposal. The model writes a name and some arguments. It does not run them. I treat that message as data until the function below accepts it. Your program parses the object, checks an allow-list and a schema, and either calls a function you wrote or writes a refusal. Whatever comes back is the next thing the model is allowed to read.
+The model writes a call. Your code accepts it or rejects it. Only an accepted call changes the state.
 
-<Equation tex="a_t = \mathrm{parse}(\mathrm{model}(o_t))" />
+<Equation tex="a_t \sim \pi_{\theta}(\cdot \mid o_t)" />
 
-<Equation tex="o_{t+1} = \begin{cases} \mathrm{execute}(a_t) & \text{if the call is allowed} \\ \mathrm{refuse}(a_t) & \text{otherwise} \end{cases}" />
+<Equation tex="V(a_t) \in \{\mathrm{accept}, \mathrm{reject}\}" />
 
-<Equation tex="o_t" display={false} /> is the view you showed the model. <Equation tex="a_t" display={false} /> is the parsed call, not a paragraph. <Equation tex="\mathrm{execute}" display={false} /> is your function. The model is only the middle map. [The loop](/knowledge/the-agent-loop) is the same split, written for a whole cycle.
+<Equation tex="s_{t+1} = \begin{cases} T(s_t, a_t) & V(a_t) = \mathrm{accept} \\ s_t & V(a_t) = \mathrm{reject} \end{cases}" />
 
-## How it works
-
-| Step | Who | Pass |
-| --- | --- | --- |
-| Parse | Your code | One JSON object with `name` and `arguments` |
-| Allow-list | Your code | `name` is a tool you registered |
-| Schema | Your code | Required fields, right types, no extra fields |
-| Execute | Your code | The function returns, or you return the refusal |
-| Hand back | Your code | That value is the next observation |
+| Symbol | In the script |
+| --- | --- |
+| <Equation tex="o_t" display={false} /> | The string passed to `run_turn`. It stands in for one draw. |
+| <Equation tex="a_t" display={false} /> | `{name, arguments}` after `json.loads` |
+| <Equation tex="V" display={false} /> | Allow-list and schema inside `execute`. Accept calls `tool["run"]`. Reject returns `{"error": ...}` and does not. |
+| <Equation tex="T" display={false} /> | `add`. It does not read <Equation tex="s_t" display={false} />. It returns `{"sum": a + b}`. |
+| Reject | <Equation tex="s_{t+1} = s_t" display={false} />. The error JSON is the next observation. |
 
 ```mermaid
 sequenceDiagram
   participant Model
   participant Program
   participant Tool
-  Model->>Program: name and arguments
-  Program->>Program: allow-list and schema
-  alt allowed
-    Program->>Tool: call the function
+  Model->>Program: proposal a_t
+  Program->>Program: validator V
+  alt V accepts
+    Program->>Tool: T
     Tool-->>Program: result
-  else refused
-    Program->>Program: write the refusal
+  else V rejects
+    Program->>Program: state unchanged
   end
-  Program-->>Model: result or refusal
+  Program-->>Model: next observation
 ```
 
-A refusal is still a result. Drop it, and the next call is about a world the model was not shown.
+A refusal is still the next observation. Drop it, and the next call is about a world the model was not shown.
 
 ## Code
 
-No API key. The “model” is a string you pass in. The program is everything else. `add` is the only registered tool. `send_email` is a name the model is free to invent and the program is required to reject.
+`add` is the only registered tool. No API key.
 
 ```python
 import json
@@ -158,33 +156,30 @@ print(json.dumps({
 }))
 ```
 
-The first five lines are the offline loop: one sum, then four refusals. The OpenAI line is an input item. The Anthropic line is the next user message, and the `tool_result` block is inside its `content` array.
-
-On the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/function-calling), a call is an output item with `type` `function_call`, a `name`, a `call_id`, and `arguments` as a JSON string. Parse that string. The printed `function_call_output` is the item you append to `input`. It carries the same `call_id`, and `output` is a string.
-
-On the [Anthropic Messages API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview), a call is a content block with `type` `tool_use`, a `name`, an `id`, and `input` as an object. Do not parse `input` again. The result is a `tool_result` block whose `tool_use_id` is that `id`. The [handling guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) puts that block in the `content` array of a user message. The script prints that message. The block by itself is not a message.
-
-Same `execute` either way. The provider object is only a different envelope.
+| Printed line | Where it goes |
+| --- | --- |
+| `function_call_output` | An input item on the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/function-calling). Same `call_id`. `output` is a string. `arguments` was a JSON string: `json.loads` it. Do not `eval` it. |
+| `{"role": "user", "content": [tool_result]}` | The next user message on the [Anthropic Messages API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview). `input` is already an object. The block alone is not a message. |
 
 ## Papers
 
-[ReAct](https://arxiv.org/abs/2210.03629) (Yao et al.) writes a turn as a reasoning trace, then an action, then the observation that comes back. This page is the action and the observation. The trace is optional. The hand-back is not.
+[ReAct](https://arxiv.org/abs/2210.03629) (Yao et al.) is a trace, then an action, then the observation. This page is the action and the observation.
 
-[Toolformer](https://arxiv.org/abs/2302.04761) (Schick et al.) trains a model to insert API calls into text, have those calls executed, and continue from the result. The training method is different. The split is the same: the model proposes the call, and something outside the model runs it.
+[Toolformer](https://arxiv.org/abs/2302.04761) (Schick et al.) trains the model to insert a call. Something outside the model still runs it.
 
 ## Pitfalls
 
 | Mistake | What happens | Fix |
 | --- | --- | --- |
-| You grade the model's paragraph | A turn that never called a tool can still look right | Grade the value `execute` returned |
-| The name is not registered | `send_email` is a string, not a tool | Return the refusal. Do not register it because the wording was careful |
-| A required field is missing | The call has `a` and no `b` | Refuse. Do not fill in a number the call did not contain |
-| OpenAI `arguments` is a string | The schema sees text, not fields | `json.loads` it. Do not `eval` it |
+| You grade the model's paragraph | A turn that never called a tool can look right | Grade what `execute` returned |
+| The name is not registered | `send_email` is a string | Return the refusal |
+| A required field is missing | `a` and no `b` | Refuse. Do not fill one in |
+| OpenAI `arguments` is a string | The schema sees text | `json.loads` |
 | Anthropic `input` is an object | `json.loads` on a dict raises | Pass `input` through |
-| The result never goes back | The next turn cannot see the sum | Append the `function_call_output` to `input`. Put the `tool_result` inside the next user message |
-| `True` passes an `int` check | In Python, `bool` is a subclass of `int` | Reject `bool` when the schema says number |
+| The result never goes back | The next turn cannot see the sum | Append the OpenAI item. Wrap the Anthropic block in the user message |
+| `True` passes an `int` check | `bool` is a subclass of `int` | Reject `bool` |
 
-A tool that sends mail or deletes a row is the same shape as `add`. Leave it off the allow-list until you mean for it to run. The list is the boundary. A sentence in the prompt is not.
+Leave a tool that sends or deletes off the allow-list until you mean for it to run.
 
 ## How I'd learn it
 
