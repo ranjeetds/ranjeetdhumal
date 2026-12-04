@@ -8,133 +8,186 @@ publishedAt: 2026-12-04
 updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "The agent loop: observe, decide, act, and read"
+  - "An agent observes, then decides, then acts"
 objectives:
-  - "Parse Thought, Action, and Observation lines into steps."
-  - "Reject a line that is not one of those three."
-  - "Point at the parser and confirm it does not run the named action."
+  - "Parse a proposed tool call and refuse text that is not that object."
+  - "Run a call only when the name is on the allow-list and the arguments match the schema."
+  - "Return the tool result, including a refusal, as the next observation."
 furtherReading:
+  - title: "OpenAI function calling"
+    href: https://developers.openai.com/api/docs/guides/function-calling
+  - title: "Anthropic tool use"
+    href: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
   - title: "ReAct: Synergizing Reasoning and Acting in Language Models"
-    href: "https://arxiv.org/abs/2210.03629"
+    href: https://arxiv.org/abs/2210.03629
+  - title: "Toolformer: Language Models Can Teach Themselves to Use Tools"
+    href: https://arxiv.org/abs/2302.04761
   - title: "The agent loop: observe, decide, act, and read"
     href: /knowledge/agent-loop
 ---
 
-A ReAct trace is lines. Parsing them builds a list. The list is not a tool call.
+The model writes a call. Your code accepts it or rejects it. Only an accepted call changes the state.
 
-Yao et al. write the context at step <Equation tex="t" display={false} /> as the observations and actions so far, and the policy as a distribution over the next action given that context:
+<Equation tex="a_t \sim \pi_{\theta}(\cdot \mid o_t)" />
 
-<Equation tex="c_t = (o_1, a_1, \cdots, o_t), \qquad \pi(a_t \mid c_t)" />
+<Equation tex="V(a_t) \in \{\mathrm{accept}, \mathrm{reject}\}" />
 
-They enlarge the action space with the language space <Equation tex="\mathcal{L}" display={false} />:
+<Equation tex="s_{t+1} = \begin{cases} T(s_t, a_t) & V(a_t) = \mathrm{accept} \\ s_t & V(a_t) = \mathrm{reject} \end{cases}" />
 
-<Equation tex="\hat{\mathcal{A}} = \mathcal{A} \cup \mathcal{L}" />
+| Symbol | In the script |
+| --- | --- |
+| <Equation tex="o_t" display={false} /> | The string passed to `run_turn`. It stands in for one draw. |
+| <Equation tex="a_t" display={false} /> | `{name, arguments}` after `json.loads` |
+| <Equation tex="V" display={false} /> | Allow-list and schema inside `execute`. Accept calls `tool["run"]`. Reject returns `{"error": ...}` and does not. |
+| <Equation tex="T" display={false} /> | `add`. It does not read <Equation tex="s_t" display={false} />. It returns `{"sum": a + b}`. |
+| Reject | <Equation tex="s_{t+1} = s_t" display={false} />. The error JSON is the next observation. |
 
-A thought <Equation tex="\hat{a}_t \in \mathcal{L}" display={false} /> updates the context to <Equation tex="(c_t, \hat{a}_t)" display={false} /> and leaves the environment alone. An action in <Equation tex="\mathcal{A}" display={false} /> is what an environment can answer with an observation. Their traces write that interleaving as `Thought n:`, `Action n:`, and `Observation n:`. The HotpotQA runs use action bodies such as `Search[…]` and `Finish[…]`. The trace below uses that shape for a question I wrote.
+```mermaid
+sequenceDiagram
+  participant Model
+  participant Program
+  participant Tool
+  Model->>Program: proposal a_t
+  Program->>Program: validator V
+  alt V accepts
+    Program->>Tool: T
+    Tool-->>Program: result
+  else V rejects
+    Program->>Program: state unchanged
+  end
+  Program-->>Model: next observation
+```
 
-[The agent loop: observe, decide, act, and read](/knowledge/agent-loop) is where an action is executed. `parse_react` stops at the list.
+<ToolLoop />
 
-<StepFigure title="Thought, then Action, then Observation">
-  <Step caption="A Thought line is language. No file has been read.">
-    <svg viewBox="0 0 360 148" class="h-auto w-full text-ink" role="img" aria-label="One card labeled Thought">
-      <rect x="80" y="36" width="200" height="64" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
-      <text x="180" y="64" text-anchor="middle" fill="currentColor" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Thought 1</text>
-      <text x="180" y="84" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">need the file</text>
-    </svg>
-  </Step>
-  <Step caption="Action names Search. The parser has not called it.">
-    <svg viewBox="0 0 360 148" class="h-auto w-full text-ink" role="img" aria-label="Thought card and Action card">
-      <rect x="16" y="40" width="150" height="64" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
-      <rect x="194" y="40" width="150" height="64" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
-      <text x="91" y="68" text-anchor="middle" fill="currentColor" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Thought 1</text>
-      <text x="91" y="88" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">need the file</text>
-      <text x="269" y="68" text-anchor="middle" fill="currentColor" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Action 1</text>
-      <text x="269" y="88" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Search</text>
-    </svg>
-  </Step>
-  <Step caption="Observation is stored as a step. Search still has not run.">
-    <svg viewBox="0 0 360 148" class="h-auto w-full text-ink" role="img" aria-label="Thought, Action, and Observation cards">
-      <rect x="8" y="36" width="108" height="76" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
-      <rect x="126" y="36" width="108" height="76" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
-      <rect x="244" y="36" width="108" height="76" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
-      <text x="62" y="68" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">Thought 1</text>
-      <text x="62" y="88" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif">need the file</text>
-      <text x="180" y="68" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">Action 1</text>
-      <text x="180" y="88" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif">Search</text>
-      <text x="298" y="68" text-anchor="middle" fill="currentColor" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">Observation 1</text>
-      <text x="298" y="88" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif">ends at 22:00</text>
-    </svg>
-  </Step>
-</StepFigure>
+The first call is allowed and runs. The second name fails the allow-list, so Act refuses and nothing is sent.
+
+## Code
+
+`add` is the only registered tool. No API key.
 
 ```python
-import re
-import sys
-from dataclasses import dataclass
+import json
 
-print("python", sys.version.split()[0])
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
-@dataclass(frozen=True)
-class Step:
-    kind: str
-    index: int
-    body: str
+def add(arguments):
+    return {"sum": arguments["a"] + arguments["b"]}
 
-LINE = re.compile(r"^(Thought|Action|Observation) (\d+): (.*)$")
+TOOLS = {
+    "add": {"fields": {"a": is_number, "b": is_number}, "run": add},
+}
 
-def parse_react(text):
-    steps = []
-    for number, raw in enumerate(text.splitlines(), start=1):
-        line = raw.strip()
-        if not line:
-            continue
-        match = LINE.fullmatch(line)
-        if not match:
-            raise ValueError(f"line {number} is not Thought, Action, or Observation")
-        kind = match.group(1).lower()
-        index = int(match.group(2))
-        body = match.group(3)
-        steps.append(Step(kind, index, body))
-    return steps
+def execute(name, arguments):
+    if not isinstance(name, str) or name not in TOOLS:
+        return {"error": f"{name} is not on the allow-list"}
+    tool = TOOLS[name]
+    if not isinstance(arguments, dict):
+        return {"error": "arguments must be an object"}
+    missing = [key for key in tool["fields"] if key not in arguments]
+    if missing:
+        return {"error": "missing " + ", ".join(missing)}
+    extra = [key for key in arguments if key not in tool["fields"]]
+    if extra:
+        return {"error": "unexpected " + ", ".join(extra)}
+    for key, check in tool["fields"].items():
+        if not check(arguments[key]):
+            return {"error": f"{key} has the wrong type"}
+    return tool["run"](arguments)
 
-trace = """Thought 1: The parking note is not in the prompt, so I need the file.
-Action 1: Search[guest parking]
-Observation 1: Guest parking ends at 22:00.
-Thought 2: That sentence answers the question.
-Action 2: Finish[Guest parking ends at 22:00.]
-"""
-for step in parse_react(trace):
-    print(step)
+def run_turn(text):
+    try:
+        call = json.loads(text)
+    except json.JSONDecodeError as exc:
+        return json.dumps({"error": f"invalid JSON ({exc.msg})"})
+    if not isinstance(call, dict) or "name" not in call or "arguments" not in call:
+        return json.dumps({"error": "expected an object with name and arguments"})
+    return json.dumps(execute(call["name"], call["arguments"]))
 
-try:
-    parse_react(trace + "I already looked that up.\n")
-except ValueError as exc:
-    print("rejected", exc)
+samples = [
+    '{"name": "add", "arguments": {"a": 2, "b": 3}}',
+    '{"name": "send_email", "arguments": {"to": "a@b.c"}}',
+    '{"name": "add", "arguments": {"a": 2}}',
+    '{"name": "add", "arguments": {"a": true, "b": 1}}',
+    "not json",
+]
+for sample in samples:
+    print(run_turn(sample))
+
+def from_openai(item):
+    # Responses API function_call. arguments is a JSON string.
+    if item.get("type") != "function_call":
+        raise ValueError("not a function_call")
+    return item["name"], json.loads(item["arguments"])
+
+def from_anthropic(block):
+    # Messages API tool_use block. input is already an object.
+    if block.get("type") != "tool_use":
+        raise ValueError("not a tool_use block")
+    return block["name"], block["input"]
+
+# Fixtures in the documented shape. Not a captured API response.
+openai_item = {
+    "type": "function_call",
+    "call_id": "call_example",
+    "name": "add",
+    "arguments": "{\"a\": 2, \"b\": 3}",
+}
+anthropic_block = {
+    "type": "tool_use",
+    "id": "toolu_example",
+    "name": "add",
+    "input": {"a": 2, "b": 3},
+}
+
+name, arguments = from_openai(openai_item)
+print(json.dumps({
+    "type": "function_call_output",
+    "call_id": openai_item["call_id"],
+    "output": json.dumps(execute(name, arguments)),
+}))
+
+name, arguments = from_anthropic(anthropic_block)
+print(json.dumps({
+    "role": "user",
+    "content": [{
+        "type": "tool_result",
+        "tool_use_id": anthropic_block["id"],
+        "content": json.dumps(execute(name, arguments)),
+    }],
+}))
 ```
 
 Tested with Python 3.12.3.
 
-```text
-python 3.12.3
-Step(kind='thought', index=1, body='The parking note is not in the prompt, so I need the file.')
-Step(kind='action', index=1, body='Search[guest parking]')
-Step(kind='observation', index=1, body='Guest parking ends at 22:00.')
-Step(kind='thought', index=2, body='That sentence answers the question.')
-Step(kind='action', index=2, body='Finish[Guest parking ends at 22:00.]')
-rejected line 6 is not Thought, Action, or Observation
-```
-
-| Line | Step |
+| Printed line | Where it goes |
 | --- | --- |
-| Thought 1 | kind thought, index 1 |
-| Action 1 | kind action, body `Search[guest parking]` |
-| Observation 1 | kind observation, the 22:00 sentence |
-| Thought 2 | kind thought, index 2 |
-| Action 2 | kind action, body `Finish[…]` |
-| a bare sentence | `ValueError` on line 6 |
+| `function_call_output` | An input item on the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/function-calling). Same `call_id`. `output` is a string. `arguments` was a JSON string: `json.loads` it. Do not `eval` it. |
+| `{"role": "user", "content": [tool_result]}` | The next user message on the [Anthropic Messages API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview). `input` is already an object. The block alone is not a message. |
 
-`Search` and `Finish` are still strings on the step. There is no function table in this file. Add the sentence `I already looked that up.` and confirm the error names line 6. Move that fact into `Observation 3:` and the same function returns a step instead of raising.
+## Papers
 
-Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao, “ReAct: Synergizing Reasoning and Acting in Language Models,” ICLR 2023. [arXiv:2210.03629](https://arxiv.org/abs/2210.03629).
+[ReAct](https://arxiv.org/abs/2210.03629) (Yao et al.) is a trace, then an action, then the observation. This page is the action and the observation.
 
-Next: [How to read logprobs from a chat response](/knowledge/chat-logprobs).
+[Toolformer](https://arxiv.org/abs/2302.04761) (Schick et al.) trains the model to insert a call. Something outside the model still runs it.
+
+## Pitfalls
+
+| Mistake | What happens | Fix |
+| --- | --- | --- |
+| You grade the model's paragraph | A turn that never called a tool can look right | Grade what `execute` returned |
+| The name is not registered | `send_email` is a string | Return the refusal |
+| A required field is missing | `a` and no `b` | Refuse. Do not fill one in |
+| OpenAI `arguments` is a string | The schema sees text | `json.loads` |
+| Anthropic `input` is an object | `json.loads` on a dict raises | Pass `input` through |
+| The result never goes back | The next turn cannot see the sum | Append the OpenAI item. Wrap the Anthropic block in the user message |
+| `True` passes an `int` check | `bool` is a subclass of `int` | Reject `bool` |
+
+Leave a tool that sends or deletes off the allow-list until you mean for it to run.
+
+## How I'd learn it
+
+Run the script before any API key. Then break one field at a time until each refusal in the table fires. Only then point `from_openai` or `from_anthropic` at a real response. A check that only reads the model's sentence will pass a turn whose tool never ran.
+
+[The agent loop: observe, decide, act, and read](/knowledge/agent-loop) is the same split, written for a whole cycle.
