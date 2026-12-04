@@ -6,57 +6,183 @@ topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-28
 tags: [generalization]
-prerequisites:
-  - Write a task as inputs, targets, a family, and a loss.
 objectives:
-  - Separate training error from error on rows the fit never saw.
-  - Name a too-rigid failure and a too-flexible failure.
-  - Name one change that pulls against each.
-furtherReading:
-  - title: "Train loss versus test loss: the claim about the next batch"
-    href: /knowledge/train-versus-test-loss
-  - title: "L2 regularization: the second term in the training objective"
-    href: /knowledge/l2-regularization
+  - Split squared error into bias, variance, and noise on four fits.
+  - Tell a tight off-center rule from a scattered one.
 ---
 
-Fitting means making a loss small on a set of rows. Generalizing means the same kind of loss stays small on rows that were not in that set. The two sentences use the same formula and different rows. Mixing them up is how a model that has memorised the sample gets described as accurate.
+Squared error against the truth splits into bias and variance. Goodfellow's equation 5.54 is that split for an estimator. A fresh label adds noise. I use four fits of each rule. Bias is the average fit minus the truth. Variance divides by 4, the same count as the fits, so the two terms add up to the average squared gap from the truth.
 
-## Two errors
+$$
+\mathrm{bias}^{2}+\mathrm{variance}
+=
+\frac{1}{4}\sum_{k=1}^{4}(\hat{f}_k-f)^{2}
+$$
 
-Split the table before you fit. Call one part the training rows and the other the held-out rows. Fit using only the training rows. Then compute the loss twice.
+$$
+\mathrm{noise}
+=
+\frac{1}{4}\sum_{k=1}^{4} y_k^{2}
+$$
 
-<Equation tex="L_{\text{train}} = \frac{1}{n} \sum_{i=1}^{n} \ell(y_i, \hat{y}_i)" />
+The truth is 0. The fresh labels below have mean square 1. On this order their product with the flexible fit errors averages to 0, and bias squared plus variance plus noise equals the fresh-label error.
 
-<Equation tex="\ell" display={false} /> is the loss on one row, the squared gap or whatever you chose in the first chapter. <Equation tex="n" display={false} /> is the number of training rows. The held-out loss is the same average on the other rows, with the rule frozen. You do not move the weights to make the held-out number smaller. If you do, those rows have become training rows, and you no longer have a measurement of the next batch.
+<StepFigure title="Off center, then scattered, then the fresh labels">
+  <Step caption="Rigid fits are 1, 1, 1, and 1. Bias squared is 1.0 and variance is 0.0.">
+    <svg viewBox="0 0 320 200" class="h-auto w-full text-ink" role="img" aria-label="Four predictions stacked at 1, off the center at 0.">
+      <circle cx="160" cy="96" r="78" fill="none" stroke="var(--line-strong)"></circle>
+      <circle cx="160" cy="96" r="52" fill="none" stroke="var(--line-strong)"></circle>
+      <circle cx="160" cy="96" r="26" fill="none" stroke="var(--line)"></circle>
+      <circle cx="160" cy="96" r="5" fill="var(--accent)"></circle>
+      <line x1="36" y1="96" x2="284" y2="96" stroke="var(--line-strong)"></line>
+      <circle cx="186" cy="52" r="5" fill="var(--accent)"></circle>
+      <circle cx="186" cy="66" r="5" fill="var(--accent)"></circle>
+      <circle cx="186" cy="80" r="5" fill="var(--accent)"></circle>
+      <circle cx="186" cy="108" r="5" fill="var(--accent)"></circle>
+      <text x="160" y="188" text-anchor="middle" fill="currentColor" font-size="13">truth 0</text>
+      <text x="186" y="40" text-anchor="middle" fill="var(--accent)" font-size="13">all at 1</text>
+    </svg>
+  </Step>
+  <Step caption="Flexible fits are -3, -1, 1, and 3. Bias squared is 0.0 and variance is 5.0.">
+    <svg viewBox="0 0 320 200" class="h-auto w-full text-ink" role="img" aria-label="Predictions at -3, -1, 1, and 3 around a center at 0.">
+      <circle cx="160" cy="96" r="78" fill="none" stroke="var(--line-strong)"></circle>
+      <circle cx="160" cy="96" r="52" fill="none" stroke="var(--line-strong)"></circle>
+      <circle cx="160" cy="96" r="26" fill="none" stroke="var(--line)"></circle>
+      <circle cx="160" cy="96" r="5" fill="var(--accent)"></circle>
+      <line x1="36" y1="96" x2="284" y2="96" stroke="var(--line-strong)"></line>
+      <circle cx="82" cy="96" r="5" fill="currentColor"></circle>
+      <circle cx="134" cy="96" r="5" fill="currentColor"></circle>
+      <circle cx="186" cy="96" r="5" fill="currentColor"></circle>
+      <circle cx="238" cy="96" r="5" fill="currentColor"></circle>
+      <text x="82" y="84" text-anchor="middle" fill="currentColor" font-size="13">-3</text>
+      <text x="134" y="84" text-anchor="middle" fill="currentColor" font-size="13">-1</text>
+      <text x="186" y="84" text-anchor="middle" fill="currentColor" font-size="13">1</text>
+      <text x="238" y="84" text-anchor="middle" fill="currentColor" font-size="13">3</text>
+      <text x="160" y="188" text-anchor="middle" fill="currentColor" font-size="13">truth 0</text>
+    </svg>
+  </Step>
+  <Step caption="Fresh labels add noise 1.0. The totals match those labels: rigid 2.0, flexible 6.0.">
+    <svg viewBox="0 0 320 200" class="h-auto w-full text-ink" role="img" aria-label="Both rules, with fresh labels marked at -1 and 1.">
+      <circle cx="160" cy="96" r="78" fill="none" stroke="var(--line-strong)"></circle>
+      <circle cx="160" cy="96" r="52" fill="none" stroke="var(--line-strong)"></circle>
+      <circle cx="160" cy="96" r="26" fill="none" stroke="var(--line)"></circle>
+      <circle cx="160" cy="96" r="5" fill="var(--accent)"></circle>
+      <line x1="36" y1="96" x2="284" y2="96" stroke="var(--line-strong)"></line>
+      <circle cx="186" cy="52" r="5" fill="var(--accent)"></circle>
+      <circle cx="186" cy="66" r="5" fill="var(--accent)"></circle>
+      <circle cx="186" cy="80" r="5" fill="var(--accent)"></circle>
+      <circle cx="186" cy="108" r="5" fill="var(--accent)"></circle>
+      <circle cx="82" cy="96" r="5" fill="currentColor"></circle>
+      <circle cx="134" cy="96" r="5" fill="currentColor"></circle>
+      <circle cx="238" cy="96" r="5" fill="currentColor"></circle>
+      <rect x="128" y="118" width="12" height="12" fill="var(--signal)"></rect>
+      <rect x="180" y="118" width="12" height="12" fill="var(--signal)"></rect>
+      <text x="160" y="154" text-anchor="middle" fill="var(--signal)" font-size="13">fresh labels at -1 and 1</text>
+      <text x="160" y="188" text-anchor="middle" fill="currentColor" font-size="13">noise 1.0</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-A gap, held-out loss larger than training loss, is the object to look at. A training loss near zero is compatible with a large gap. It says the family was flexible enough to pass through the training rows, and the search was allowed to.
+```mermaid
+flowchart TB
+  Fits[Four fits] --> Gap[Gap from the truth]
+  Gap --> Bias[Bias squared]
+  Gap --> Var[Variance]
+  Fresh[Fresh labels] --> Noise[Noise]
+  Bias --> Total[Squared error]
+  Var --> Total
+  Noise --> Total
+```
 
-## A rigid failure
+```python
+import sys
 
-Suppose the true pattern is a bend, and the family is a straight line. The line’s training loss stays high because no slope and intercept can follow the bend. The held-out loss stays high for the same reason. Adding more rows of the same bend does not give the line a curve. This failure is often called bias: the family cannot represent the pattern, so the fit is stuck away from it even if you had every row there is.
+print("python", sys.version.split()[0])
 
-The change that answers this failure is a larger family, or a feature you add so that the pattern becomes linear in the new coordinates. A penalty that pushes weights toward zero makes a rigid model more rigid. It is the wrong remedy here.
+truth = 0.0
+flexible = (-3.0, -1.0, 1.0, 3.0)
+rigid = tuple(1.0 for _ in flexible)
+fresh = (1.0, -1.0, -1.0, 1.0)
+swapped = (1.0, 1.0, -1.0, -1.0)
 
-## A flexible failure
 
-Suppose the family can pass through every training row, noise included. A deep tree can cut the plane until each training point sits in its own cell. A neighbour rule with <Equation tex="k = 1" display={false} /> predicts whatever label sits nearest. Training loss can be zero. The next row, drawn from the same process but not equal to any training row, lands in a cell that remembered one noisy label. This failure is often called variance: a slightly different training sample would have cut the cells differently, so the prediction moves around.
+def parts(fits):
+    count = len(fits)
+    mean = sum(fits) / count
+    bias = mean - truth
+    bias2 = bias * bias
+    variance = sum((fit - mean) ** 2 for fit in fits) / count
+    return mean, bias, bias2, variance
 
-The changes that answer this failure pull the other way. A smaller family. A penalty on large weights, added to the loss:
 
-<Equation tex="L_{\text{total}} = L_{\text{train}} + \lambda \sum_j w_j^{2}" />
+def mse(labels, fits):
+    return sum((label - fit) ** 2 for label, fit in zip(labels, fits)) / len(fits)
 
-<Equation tex="\lambda" display={false} /> is a number you choose. Larger <Equation tex="\lambda" display={false} /> charges more for large weights, so the fit prefers a calmer rule and may fit the training rows less tightly. More training rows also help, because a flexible rule has less room to memorise each one. These remedies make a too-rigid model worse. The diagnosis comes first: is the training loss already high, or is the training loss low and the gap wide?
 
-## A picture of the flexible end
+def cross(labels, fits):
+    mean = sum(fits) / len(fits)
+    return sum(label * (fit - mean) for label, fit in zip(labels, fits)) / len(fits)
 
-<Viz id="neighbors" />
 
-Eight points are fixed, four in each class. Nothing is trained. Distance is ordinary Euclidean distance. Set <Equation tex="k = 1" display={false} /> and move the query. The label is the single nearest point. A query that sits just beside a point inherits that point’s label, even if the other class surrounds the rest of the neighbourhood. Raise <Equation tex="k" display={false} /> to 3 or 5 and the vote includes more points. The label can change. An equal vote is a tie, which the figure will tell you. This is the same trade in a form you can see: a rule that listens to one neighbour tracks the sample closely, and a rule that listens to many neighbours is calmer and can miss a small pocket that was real.
+noise = sum(label * label for label in fresh) / len(fresh)
+print("truth", truth)
+print("noise", noise)
+for name, fits in (("rigid", rigid), ("flexible", flexible)):
+    mean, bias, bias2, variance = parts(fits)
+    total = bias2 + variance + noise
+    print(name + "_mean", mean)
+    print(name + "_bias", bias)
+    print(name + "_bias2", bias2)
+    print(name + "_variance", variance)
+    print(name + "_total", total)
+    print(name + "_fresh_mse", mse(fresh, fits))
+print("flexible_cross", cross(fresh, flexible))
+print("flexible_swapped_cross", cross(swapped, flexible))
+print("flexible_swapped_mse", mse(swapped, flexible))
+```
 
-The figure is not a train-test experiment. It does not draw a held-out loss. It shows why a flexible rule and a smoother rule disagree.
+Printed:
 
-## What a gap does not say
+```text
+python 3.12.3
+truth 0.0
+noise 1.0
+rigid_mean 1.0
+rigid_bias 1.0
+rigid_bias2 1.0
+rigid_variance 0.0
+rigid_total 2.0
+rigid_fresh_mse 2.0
+flexible_mean 0.0
+flexible_bias 0.0
+flexible_bias2 0.0
+flexible_variance 5.0
+flexible_total 6.0
+flexible_fresh_mse 6.0
+flexible_cross 0.0
+flexible_swapped_cross -2.0
+flexible_swapped_mse 10.0
+```
 
-A small gap on one split is one split. A different split can move the number. The short note [Train loss versus test loss: the claim about the next batch](/knowledge/train-versus-test-loss) keeps that limit in view. A penalty is a second term in the loss, which [L2 regularization: the second term in the training objective](/knowledge/l2-regularization) treats on its own. Neither note replaces the split. If the held-out rows were used to pick the model, the gap is no longer a measurement of unseen rows.
+Tested with Python 3.12.3.
 
-The next chapter is the flexible model people actually reach for on tables: a tree, and then several trees.
+## Check
+
+| Rule | Bias squared | Variance | Noise | Total | Fresh-label MSE |
+| --- | --- | --- | --- | --- | --- |
+| Rigid, always 1 | 1.0 | 0.0 | 1.0 | 2.0 | 2.0 |
+| Flexible, the four labels | 0.0 | 5.0 | 1.0 | 6.0 | 6.0 |
+
+The flexible cross term prints 0.0, so the total matches the fresh-label error. Swap the labels and the cross term prints -2.0 and the error prints 10.0.
+
+## Pitfalls
+
+Equation 5.54 stops at bias squared plus variance. It compares the fit with the truth, not with a noisy label. The noise term is the fresh labels, and only this order makes the sum equal the fresh-label error. Four fits are not a confidence interval. [Train loss versus test loss](/knowledge/train-versus-test-loss) is the claim about a batch the fit did not see.
+
+## Sources
+
+- Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/contents/ml.html), chapter 5, section 5.4.4. MIT Press, 2016. The mean squared error of an estimator is bias squared plus variance.
+
+## Next
+
+[Train loss versus test loss: the claim about the next batch](/knowledge/train-versus-test-loss)
