@@ -21,11 +21,9 @@ $$
 
 The rows are (0, 1), (1, 1), (2, 7), and (3, 7). The stumps cut at 0.5, 1.5, and 2.5. Breiman forms a regression forest by averaging its trees. These three stumps are that average with the forest replaced by this fixed list.
 
-<figure class="not-prose my-8 min-w-0 max-w-full overflow-hidden rounded-md border border-line bg-surface">
-<p class="border-b border-line px-4 py-2 text-sm text-ink">Three votes, the average, then a shared shift</p>
-<div class="min-w-0 overflow-x-auto px-3 py-4">
-<div>
-<svg viewBox="0 0 320 170" class="h-auto w-full text-ink" role="img" aria-label="At query 1.2 the votes are 5, 1, and 3. The average is 3.">
+<StepFigure title="Three votes, the average, then a shared shift">
+  <Step caption="Query 1.2. Votes 5.0, 1.0, and 3.0. The average prints 3.0.">
+    <svg viewBox="0 0 320 170" class="h-auto w-full text-ink" role="img" aria-label="At query 1.2 the votes are 5, 1, and 3. The average is 3.">
 <line x1="24" y1="132" x2="300" y2="132" stroke="var(--line-strong)"></line>
 <rect x="40" y="32" width="36" height="100" fill="var(--raised)" stroke="var(--line-strong)"></rect>
 <rect x="112" y="112" width="36" height="20" fill="var(--raised)" stroke="var(--line-strong)"></rect>
@@ -36,10 +34,9 @@ The rows are (0, 1), (1, 1), (2, 7), and (3, 7). The stumps cut at 0.5, 1.5, and
 <text x="202" y="66" text-anchor="middle" fill="currentColor" font-size="13">3</text>
 <text x="274" y="66" text-anchor="middle" fill="var(--accent)" font-size="13">3</text>
 </svg>
-<p class="mt-2 text-sm leading-snug text-ink">Query 1.2. Votes 5.0, 1.0, and 3.0. The average prints 3.0.</p>
-</div>
-<div class="mt-4 border-t border-line pt-4">
-<svg viewBox="0 0 320 170" class="h-auto w-full text-ink" role="img" aria-label="At query 1.8 the votes are 5, 7, and 3. The average is 5.">
+  </Step>
+  <Step caption="Query 1.8. The middle stump jumps to 7.0. The average prints 5.0, a rise of 2.0 rather than 6.0.">
+    <svg viewBox="0 0 320 170" class="h-auto w-full text-ink" role="img" aria-label="At query 1.8 the votes are 5, 7, and 3. The average is 5.">
 <line x1="24" y1="132" x2="300" y2="132" stroke="var(--line-strong)"></line>
 <rect x="40" y="32" width="36" height="100" fill="var(--raised)" stroke="var(--line-strong)"></rect>
 <rect x="112" y="8" width="36" height="124" fill="var(--accent)"></rect>
@@ -50,10 +47,9 @@ The rows are (0, 1), (1, 1), (2, 7), and (3, 7). The stumps cut at 0.5, 1.5, and
 <text x="202" y="66" text-anchor="middle" fill="currentColor" font-size="13">3</text>
 <text x="274" y="26" text-anchor="middle" fill="var(--signal)" font-size="13">5</text>
 </svg>
-<p class="mt-2 text-sm leading-snug text-ink">Query 1.8. The middle stump jumps to 7.0. The average prints 5.0, a rise of 2.0 rather than 6.0.</p>
-</div>
-<div class="mt-4 border-t border-line pt-4">
-<svg viewBox="0 0 320 170" class="h-auto w-full text-ink" role="img" aria-label="After every label rises by 3, the votes are 8, 4, and 6. The average is 6.">
+  </Step>
+  <Step caption="Add 3 to every label. At query 1.2 the average rises from 3.0 to 6.0.">
+    <svg viewBox="0 0 320 170" class="h-auto w-full text-ink" role="img" aria-label="After every label rises by 3, the votes are 8, 4, and 6. The average is 6.">
 <line x1="24" y1="132" x2="300" y2="132" stroke="var(--line-strong)"></line>
 <rect x="40" y="4" width="36" height="128" fill="var(--raised)" stroke="var(--line-strong)"></rect>
 <rect x="112" y="68" width="36" height="64" fill="var(--raised)" stroke="var(--line-strong)"></rect>
@@ -64,10 +60,8 @@ The rows are (0, 1), (1, 1), (2, 7), and (3, 7). The stumps cut at 0.5, 1.5, and
 <text x="202" y="30" text-anchor="middle" fill="currentColor" font-size="13">6</text>
 <text x="274" y="30" text-anchor="middle" fill="var(--accent)" font-size="13">6</text>
 </svg>
-<p class="mt-2 text-sm leading-snug text-ink">Add 3 to every label. At query 1.2 the average rises from 3.0 to 6.0.</p>
-</div>
-</div>
-</figure>
+  </Step>
+</StepFigure>
 
 ```mermaid
 flowchart TB
