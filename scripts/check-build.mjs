@@ -233,9 +233,25 @@ function walkSources(dir, out = []) {
   return out;
 }
 
+function mergeFirstParent() {
+  // pull_request checks out GitHub's test merge. Its first parent is the
+  // tree that was merged into. origin/$GITHUB_BASE_REF can be a different
+  // commit (a stack merge, or an older tip), and the three-dot diff then
+  // includes every URL-migration rename.
+  const second = git(['rev-parse', '--verify', '-q', 'HEAD^2']);
+  return second.status === 0 ? 'HEAD^1' : null;
+}
+
+function diffRanges(base) {
+  const parent = mergeFirstParent();
+  if (parent) return [parent, 'HEAD'];
+  if (base) return [`${base}...HEAD`, 'HEAD'];
+  return ['HEAD'];
+}
+
 function changedArticlePages(base) {
   const files = new Set();
-  const ranges = base ? [`${base}...HEAD`, 'HEAD'] : ['HEAD'];
+  const ranges = diffRanges(base);
   for (const range of ranges) {
     for (const line of diffNameStatus(range)) {
       const parsed = parseStatus(line);
@@ -257,12 +273,13 @@ function checkRenames(base) {
     note(`pass  renames: skipped (${reason} marks a URL migration)`);
     return;
   }
-  if (!base && !process.env.GITHUB_BASE_REF) {
+  const parent = mergeFirstParent();
+  if (parent) {
+    note('note  renames: HEAD is a merge, so the comparison is against its first parent');
+  } else if (!base && !process.env.GITHUB_BASE_REF) {
     note('note  renames: GITHUB_BASE_REF is unset, so only uncommitted changes are compared');
   }
-  const ranges = [];
-  if (base) ranges.push(`${base}...HEAD`);
-  ranges.push('HEAD');
+  const ranges = diffRanges(base);
   let problems = 0;
   const seen = new Set();
   for (const range of ranges) {
@@ -279,7 +296,8 @@ function checkRenames(base) {
         problems += 1;
         fail('renames', `delete ${parsed.from}`);
       } else if (parsed.kind === 'M' && parsed.to) {
-        const oldText = showFile(range === 'HEAD' ? `HEAD:${parsed.to}` : `${base}:${parsed.to}`);
+        const beforeRev = range === 'HEAD' ? 'HEAD' : range.endsWith('...HEAD') && base ? base : range;
+        const oldText = showFile(`${beforeRev}:${parsed.to}`);
         const current = path.join(root, parsed.to);
         const newText =
           range === 'HEAD' && existsSync(current) ? readFileSync(current, 'utf8') : showFile(`HEAD:${parsed.to}`);
