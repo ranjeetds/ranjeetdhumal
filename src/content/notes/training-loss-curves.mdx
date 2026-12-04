@@ -5,45 +5,153 @@ description: "The learning rate sets how far each step walks against the local r
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-19
+updatedAt: 2026-12-04
 tags: [optimization, training]
 prerequisites:
-  - A network as a function and a loss as a number.
+  - "What a gradient is: the local slope of a loss"
 objectives:
-  - Explain a gradient as a local slope.
-  - Say why two correct runs can settle in different places.
+  - Compare the loss after 20 steps at two learning rates.
+  - Read a third learning rate whose loss grows.
 furtherReading:
-  - title: The loss surface
-    href: /studio/gradient-descent
-  - title: Building micrograd
-    href: /videos#building-micrograd
+  - title: Deep Learning, chapter 8, section 8.3.1
+    href: https://www.deeplearningbook.org/contents/optimization.html
+  - title: Bottou, Large-Scale Machine Learning with Stochastic Gradient Descent
+    href: https://leon.bottou.org/publications/pdf/compstat-2010.pdf
 ---
 
-Once a network is a function and a loss is a number, training is a walk. At the current weights, compute the direction in which the loss increases most steeply. Step the other way, by a distance you chose. Repeat. Everything called an optimizer is a variation on that walk: a memory of previous steps, a different distance, a rescaling of the slope so that some directions are not allowed to dominate.
+Training here is one subtraction, repeated. The local slope is [What a gradient is: the local slope of a loss](/knowledge/what-is-a-gradient). This page runs that subtraction on <Equation tex="L(w) = (w - 3)^2" display={false} />, from <Equation tex="w = 0" display={false} />, for 20 steps.
 
-The variation does not grant the walk a view of the whole surface.
+<Equation tex="w \leftarrow w - \varepsilon \, 2(w - 3)" />
 
-## The gradient is local
+Goodfellow, Bengio, and Courville call <Equation tex="\varepsilon" display={false} /> the learning rate in section 8.3.1. Bottou writes the same step with a gain <Equation tex="\gamma" display={false} /> in equation (2) of the paper linked below. The loss is a bowl, so a step that stays stable is heading for the same minimum. When a local minimum is not the only one: [Convex functions: when a local minimum is the minimum](/knowledge/convex-functions).
 
-A derivative is a fact about a function at a point, not a ranking of causes. The gradient points to the steepest nearby increase. It can point into a wall. It can be large because a single example was strange. It can be nearly zero because the function is flat there, which is a different failure from a function that is simply wrong. People read saliency maps and “feature importance” off gradients as if the slope were a confession. It is a slope.
+<Figure caption="Each step replaces the weight with the weight minus the learning rate times the slope.">
 
-Backpropagation is how the slope is computed when the function is a graph. Each node needs its own local derivative and the derivative arriving from upstream. Their product is the gradient along that path. Automatic differentiation hides the arithmetic. It does not decide whether the loss was the right number to differentiate.
+```mermaid
+flowchart TB
+  w[weight] --> g[slope]
+  g --> n[weight minus lr times slope]
+```
 
-## The surface is not a bowl
+</Figure>
 
-On a convex problem, a careful walk reaches the bottom from anywhere. A neural network loss is not convex. There can be two valleys, and a ridge between them, and the walk from one side of the ridge will never see the other valley. Momentum helps the walk keep going through a shallow patch and makes it overshoot. It does not look over the ridge.
+The four frames plot the losses printed by the script below; a worked example, not a figure from Goodfellow or Bottou.
 
-The figure is that situation with the dimensions cut down to two, so the choice is visible. Start in one place and then in another. The update rule does not change.
+<StepFigure id="loss-two-rates" title="Loss against step">
+  <Step caption="Step 0. Both learning rates start at loss 9.">
+    <svg viewBox="0 0 360 180" class="h-auto w-full text-ink" role="img">
+      <line x1="44" y1="22" x2="44" y2="154" stroke="var(--line-strong)"></line>
+      <line x1="44" y1="154" x2="336" y2="154" stroke="var(--line-strong)"></line>
+      <text x="8" y="26" font-size="11" fill="var(--ink-faint)">9</text>
+      <text x="8" y="156" font-size="11" fill="var(--ink-faint)">0</text>
+      <text x="40" y="170" font-size="11" fill="var(--ink-faint)">0</text>
+      <text x="320" y="170" font-size="11" fill="var(--ink-faint)">20</text>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="44.0,22.0"></polyline>
+      <polyline fill="none" stroke="var(--signal)" stroke-width="2" points="44.0,22.0"></polyline>
+      <text x="210" y="40" font-size="12" fill="var(--accent)">lr 0.1</text>
+      <text x="210" y="58" font-size="12" fill="var(--signal)">lr 0.8</text>
+    </svg>
+  </Step>
+  <Step caption="Step 5. Loss is 0.966368 at lr 0.1, and 0.0544196 at lr 0.8.">
+    <svg viewBox="0 0 360 180" class="h-auto w-full text-ink" role="img">
+      <line x1="44" y1="22" x2="44" y2="154" stroke="var(--line-strong)"></line>
+      <line x1="44" y1="154" x2="336" y2="154" stroke="var(--line-strong)"></line>
+      <text x="8" y="26" font-size="11" fill="var(--ink-faint)">9</text>
+      <text x="8" y="156" font-size="11" fill="var(--ink-faint)">0</text>
+      <text x="40" y="170" font-size="11" fill="var(--ink-faint)">0</text>
+      <text x="320" y="170" font-size="11" fill="var(--ink-faint)">20</text>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="44.0,22.0 58.6,69.5 73.2,99.9 87.8,119.4 102.4,131.9 117.0,139.8"></polyline>
+      <polyline fill="none" stroke="var(--signal)" stroke-width="2" points="44.0,22.0 58.6,106.5 73.2,136.9 87.8,147.8 102.4,151.8 117.0,153.2"></polyline>
+      <text x="210" y="40" font-size="12" fill="var(--accent)">lr 0.1</text>
+      <text x="210" y="58" font-size="12" fill="var(--signal)">lr 0.8</text>
+    </svg>
+  </Step>
+  <Step caption="Step 10. Loss is 0.103763 at lr 0.1, and 0.000329054 at lr 0.8.">
+    <svg viewBox="0 0 360 180" class="h-auto w-full text-ink" role="img">
+      <line x1="44" y1="22" x2="44" y2="154" stroke="var(--line-strong)"></line>
+      <line x1="44" y1="154" x2="336" y2="154" stroke="var(--line-strong)"></line>
+      <text x="8" y="26" font-size="11" fill="var(--ink-faint)">9</text>
+      <text x="8" y="156" font-size="11" fill="var(--ink-faint)">0</text>
+      <text x="40" y="170" font-size="11" fill="var(--ink-faint)">0</text>
+      <text x="320" y="170" font-size="11" fill="var(--ink-faint)">20</text>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="44.0,22.0 58.6,69.5 73.2,99.9 87.8,119.4 102.4,131.9 117.0,139.8 131.6,144.9 146.2,148.2 160.8,150.3 175.4,151.6 190.0,152.5"></polyline>
+      <polyline fill="none" stroke="var(--signal)" stroke-width="2" points="44.0,22.0 58.6,106.5 73.2,136.9 87.8,147.8 102.4,151.8 117.0,153.2 131.6,153.7 146.2,153.9 160.8,154.0 175.4,154.0 190.0,154.0"></polyline>
+      <text x="210" y="40" font-size="12" fill="var(--accent)">lr 0.1</text>
+      <text x="210" y="58" font-size="12" fill="var(--signal)">lr 0.8</text>
+    </svg>
+  </Step>
+  <Step caption="Step 20. Loss is 0.00119631 at lr 0.1, and 1.20307e-08 at lr 0.8.">
+    <svg viewBox="0 0 360 180" class="h-auto w-full text-ink" role="img">
+      <line x1="44" y1="22" x2="44" y2="154" stroke="var(--line-strong)"></line>
+      <line x1="44" y1="154" x2="336" y2="154" stroke="var(--line-strong)"></line>
+      <text x="8" y="26" font-size="11" fill="var(--ink-faint)">9</text>
+      <text x="8" y="156" font-size="11" fill="var(--ink-faint)">0</text>
+      <text x="40" y="170" font-size="11" fill="var(--ink-faint)">0</text>
+      <text x="320" y="170" font-size="11" fill="var(--ink-faint)">20</text>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="44.0,22.0 58.6,69.5 73.2,99.9 87.8,119.4 102.4,131.9 117.0,139.8 131.6,144.9 146.2,148.2 160.8,150.3 175.4,151.6 190.0,152.5 204.6,153.0 219.2,153.4 233.8,153.6 248.4,153.7 263.0,153.8 277.6,153.9 292.2,153.9 306.8,154.0 321.4,154.0 336.0,154.0"></polyline>
+      <polyline fill="none" stroke="var(--signal)" stroke-width="2" points="44.0,22.0 58.6,106.5 73.2,136.9 87.8,147.8 102.4,151.8 117.0,153.2 131.6,153.7 146.2,153.9 160.8,154.0 175.4,154.0 190.0,154.0 204.6,154.0 219.2,154.0 233.8,154.0 248.4,154.0 263.0,154.0 277.6,154.0 292.2,154.0 306.8,154.0 321.4,154.0 336.0,154.0"></polyline>
+      <text x="210" y="40" font-size="12" fill="var(--accent)">lr 0.1</text>
+      <text x="210" y="58" font-size="12" fill="var(--signal)">lr 0.8</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-<Viz id="gradient-descent" />
+Loss 9 is the top of the axis. Loss 0 is the baseline. Accent is learning rate 0.1. Signal is 0.8.
 
-Step size is the other choice that looks like a detail. Too large, and the walk oscillates or leaves the valley it was in. Too small, and it stops in a flat region that was not the bottom, or it takes so long that you stop it. A learning-rate schedule is an admission that the right step is not the same at the start of the walk and at the end.
+## Twenty steps
 
-## Constraints you did not write in the loss
+Standard library only. The third rate, 1.05, is the one that leaves the bowl.
 
-The loss is not the whole problem. A penalty on the size of the weights, a normalization layer, a finite step, and the place the weights started are all constraints on which functions the walk can reach. Two runs with the same loss and the same data can finish as different functions because they walked different constrained paths. Comparing them by training loss alone throws away the constraint.
+```python
+def run(lr, steps=20, start=0.0, target=3.0):
+    weight = start
+    values = []
+    weights = []
+    for _ in range(steps + 1):
+        weights.append(weight)
+        values.append((weight - target) ** 2)
+        gradient = 2 * (weight - target)
+        weight = weight - lr * gradient
+    return weights, values
 
-Early stopping is one of those constraints. The function you would have reached later is not the function you have. Sometimes that is the point: the later function would have fit noise. Sometimes you have simply not arrived.
+for lr in (0.1, 0.8, 1.05):
+    weights, values = run(lr)
+    shown = [f"{value:.6g}" for value in values]
+    print("lr", lr, "loss0", shown[0], "loss20", shown[-1], "w20", f"{weights[-1]:.6g}")
+    print("curve", shown)
+```
 
-## Where this goes
+Printed:
 
-What the walk changes, inside the network, is the direction of the vectors flowing through it. Those directions are the representation the next chapters use. Read [Word embeddings and cosine similarity](/knowledge/word-embeddings) for that, and Karpathy’s [micrograd lecture](/videos#building-micrograd) if you want the chain rule pushed through one expression by hand before a library does it. The protocol for measuring this particular surface, without pretending the measurement has been run, is on the [research log](/research).
+```text
+lr 0.1 loss0 9 loss20 0.00119631 w20 2.96541
+curve ['9', '5.76', '3.6864', '2.3593', '1.50995', '0.966368', '0.618475', '0.395824', '0.253327', '0.16213', '0.103763', '0.0664083', '0.0425013', '0.0272008', '0.0174085', '0.0111415', '0.00713053', '0.00456354', '0.00292067', '0.00186923', '0.00119631']
+lr 0.8 loss0 9 loss20 1.20307e-08 w20 2.99989
+curve ['9', '3.24', '1.1664', '0.419904', '0.151165', '0.0544196', '0.019591', '0.00705277', '0.002539', '0.00091404', '0.000329054', '0.00011846', '4.26454e-05', '1.53524e-05', '5.52685e-06', '1.98967e-06', '7.16279e-07', '2.57861e-07', '9.28298e-08', '3.34187e-08', '1.20307e-08']
+lr 1.05 loss0 9 loss20 407.333 w20 -17.1825
+curve ['9', '10.89', '13.1769', '15.944', '19.2923', '23.3437', '28.2459', '34.1775', '41.3548', '50.0393', '60.5475', '73.2625', '88.6476', '107.264', '129.789', '157.045', '190.024', '229.929', '278.214', '336.639', '407.333']
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+At learning rate 0.1 the weight prints 2.96541 and the loss prints 0.00119631. At 0.8 the weight prints 2.99989 and the loss prints 1.20307e-08. At 1.05 the weight prints −17.1825 and the loss prints 407.333, up from 9.
+
+## Pitfalls
+
+| Mistake | What the script printed |
+| --- | --- |
+| Treat a smaller loss after 20 steps as the minimum | 0.00119631 is still above 0. The weight is 2.96541, not 3. |
+| Turn the learning rate up until the curve looks finished | 0.8 finishes closer than 0.1. 1.05 makes the loss grow. |
+| Read the curve as a comparison of models | Both descending runs use the same loss. A different bowl is a different function. |
+
+## Sources
+
+Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/contents/optimization.html), chapter 8, section 8.3.1. MIT Press, 2016.
+
+Léon Bottou. [Large-Scale Machine Learning with Stochastic Gradient Descent](https://leon.bottou.org/publications/pdf/compstat-2010.pdf), equation (2).
+
+## Next
+
+[Gradient descent with a weight penalty in the update](/knowledge/gradient-step-with-penalty)
