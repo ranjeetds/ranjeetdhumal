@@ -31,3 +31,23 @@ def step(theta, velocity, grad, lr=0.045, beta=0.88):
     velocity = beta * velocity - lr * grad(theta)
     return theta + velocity, velocity
 ```
+
+## A formula
+
+The same step, as a display formula. A plain `.md` note uses the same notation.
+
+$$
+\theta_{t+1} = \theta_t - \eta \nabla L(\theta_t)
+$$
+
+The step size <Equation tex="\eta" display={false} /> is chosen.
+
+## A map
+
+A note points at a figure. A path is those notes in order.
+
+```mermaid
+flowchart LR
+  Note[Note] --> Figure[Figure]
+  Figure --> Path[Path]
+```
