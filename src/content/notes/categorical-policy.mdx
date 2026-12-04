@@ -51,7 +51,7 @@ Three logits, `0`, `2`, and `0.5`, become three probabilities. I label the index
 
 <Equation tex="a \sim \mathrm{Categorical}(\ell)" />
 
-How those logits become probabilities that sum to 1 is [How softmax turns scores into probabilities](/knowledge/softmax). I am not re-deriving it. The [Categorical](https://docs.pytorch.org/docs/2.15/distributions.html) docs, for the 2.15 build I ran, say `logits` are unnormalized log probabilities and are normalized so the result sums to 1 along the last dimension. `probs` and `logits` cannot both be passed.
+How those logits become probabilities that sum to 1 is [How softmax turns scores into probabilities](/knowledge/softmax). I am not re-deriving it. The [Categorical](https://docs.pytorch.org/docs/2.15/distributions.html) docs for PyTorch 2.15 say `logits` are unnormalized log probabilities and are normalized so the result sums to 1 along the last dimension. `probs` and `logits` cannot both be passed.
 
 <Figure caption="One sample is an index. The probabilities are a function of the logits, not of the seed.">
 

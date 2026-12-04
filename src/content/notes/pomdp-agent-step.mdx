@@ -116,6 +116,10 @@ Tested with Python 3.12.3.
 | `off replace` | The one branch that is not `leave` |
 | `dim leave` | Any other string hits the same return |
 
-A memoryless <Equation tex="\pi" display={false} /> can be the wrong policy. The belief update in Kaelbling et al. uses the whole history. This signature cannot express that, and it should not pretend to. The transition that consumes the action is [How a Gymnasium environment step works](/knowledge/gymnasium-env-step).
+A memoryless <Equation tex="\pi" display={false} /> can be the wrong policy. In section 3.3, Kaelbling, Littman, and Cassandra update a belief <Equation tex="b" display={false} />, not the raw history. The belief is a sufficient statistic of that history: once <Equation tex="b" display={false} /> is correct, no further history is needed. Their state estimator is <Equation tex="\mathrm{SE}(b, a, o)" display={false} />.
+
+<Equation tex="b'(s') \propto O(s', a, o) \sum_{s} T(s, a, s') \, b(s)" />
+
+<Equation tex="T(s, a, s')" display={false} /> is their order: current state, action, next state. `ReplaceIfDark.step` takes no belief, so it cannot express that update. The transition that consumes the action is [How a Gymnasium environment step works](/knowledge/gymnasium-env-step).
 
 [Planning and acting in partially observable stochastic domains](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf) (Kaelbling, Littman, and Cassandra), Artificial Intelligence 101 (1998), pages 99–134. [DOI 10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X). [Reinforcement Learning: An Introduction](http://incompleteideas.net/book/RLbook2020.pdf) (Sutton and Barto), section 17.3.

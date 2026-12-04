@@ -84,7 +84,7 @@ Five states, `0` through `4`. The terminal state is `4`. There is no time limit,
 
 <Equation tex="r = \begin{cases} 1 & s' = 4 \\ 0 & \text{otherwise} \end{cases}" />
 
-<Equation tex="\mathrm{terminated} = [s' = 4], \quad \mathrm{truncated} = \mathrm{false}" />
+<Equation tex="\mathrm{terminated} = (s' = 4), \quad \mathrm{truncated} = \mathrm{false}" />
 
 The [Env.step](https://gymnasium.farama.org/api/env/) signature is `(observation, reward, terminated, truncated, info)`. `terminated` means the MDP reached a terminal state. `truncated` means something outside the MDP ended the episode, and the docs’ example is a time limit. This file does not import Gymnasium. It returns that tuple.
 
