@@ -5,105 +5,95 @@ description: "Sample a categorical policy from the current view alone, and say w
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
-  - "Specification gaming: when the score is the wrong goal"
+  - "Specification gaming: when the score is the wrong goal."
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Fill in the two rows of the rule: empty policy row, filled policy row."
+  - "Build a Categorical from logits and read the normalized probabilities."
+  - "Draw an action index under a fixed seed."
+  - "Compare one draw with the counts from 1000 draws."
 furtherReading:
+  - title: "How softmax turns scores into probabilities"
+    href: /knowledge/softmax
+  - title: "torch.distributions.Categorical"
+    href: https://docs.pytorch.org/docs/2.15/distributions.html
   - title: "How to build an agent from a decision table"
     href: /knowledge/decision-table-agent
-  - title: "Specification gaming: when the score is the wrong goal"
-    href: /knowledge/specification-gaming
 ---
 
-The policy is the rule inside the map.
+Three logits, `0`, `2`, and `0.5`, become three probabilities. I label the indexes `lookup`, `draft`, and `wait` so the draw has a name. The labels are mine. PyTorch returns the index.
 
-The desk is mid-task. You are about to choose. The row may be empty or filled. You have not looked at a draft. This lesson asks you to do one thing and leave the rest of the card alone. The policy is the rule inside the map. Given this view, it picks one action. A policy can be a few lines of code, or a model that samples. Either way you should be able to say what it picks when the policy row is empty, and what it picks when the row is filled.
+<StepFigure title="Three probabilities, then the draw">
+  <Step caption="0.099624, 0.736125, and 0.164252, rounded to 6 decimals.">
+    <svg viewBox="0 0 360 150" class="h-auto w-full text-ink" role="img" aria-label="Three bars for the categorical probabilities">
+      <line x1="36" y1="118" x2="330" y2="118" stroke="var(--line-strong)"></line>
+      <rect x="70" y="102" width="48" height="16" fill="var(--accent)"></rect>
+      <rect x="156" y="30" width="48" height="88" fill="var(--accent)"></rect>
+      <rect x="242" y="96" width="48" height="22" fill="var(--accent)"></rect>
+      <text x="94" y="136" text-anchor="middle" fill="currentColor" font-size="12">0.099624</text>
+      <text x="180" y="136" text-anchor="middle" fill="currentColor" font-size="12">0.736125</text>
+      <text x="266" y="136" text-anchor="middle" fill="currentColor" font-size="12">0.164252</text>
+    </svg>
+  </Step>
+  <Step caption="Seed 0 draws index 1.">
+    <svg viewBox="0 0 360 150" class="h-auto w-full text-ink" role="img" aria-label="The middle bar, index 1, is the sample">
+      <line x1="36" y1="118" x2="330" y2="118" stroke="var(--line-strong)"></line>
+      <rect x="70" y="102" width="48" height="16" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <rect x="156" y="30" width="48" height="88" fill="var(--accent)" stroke="var(--accent)"></rect>
+      <rect x="242" y="96" width="48" height="22" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="94" y="136" text-anchor="middle" fill="var(--ink-muted)" font-size="12">index 0</text>
+      <text x="180" y="136" text-anchor="middle" fill="currentColor" font-size="12">index 1</text>
+      <text x="266" y="136" text-anchor="middle" fill="var(--ink-muted)" font-size="12">index 2</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-This is lesson 5 of 100, in the part What an agent is. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="a \sim \mathrm{Categorical}(\ell)" />
 
-## The mechanism
+How those logits become probabilities that sum to 1 is [How softmax turns scores into probabilities](/knowledge/softmax). I am not re-deriving it. The [Categorical](https://docs.pytorch.org/docs/2.15/distributions.html) docs for PyTorch 2.15 say `logits` are unnormalized log probabilities and are normalized so the result sums to 1 along the last dimension. `probs` and `logits` cannot both be passed.
 
-The policy is the rule inside the map. Given this view, it picks one action. A policy can be a few lines of code, or a model that samples. Either way you should be able to say what it picks when the policy row is empty, and what it picks when the row is filled.
+<Figure caption="One sample is an index. The probabilities are a function of the logits, not of the seed.">
 
-Suppose you ignore the rule and still runs whichever of those two the rule selected, and no third tool. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: You are about to choose. The row may be empty or filled. You have not looked at a draft. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+```mermaid
+flowchart LR
+  logits[logits] --> cat[Categorical]
+  cat --> index[integer sample]
+```
 
-<Equation tex="a = \pi(o)" />
+</Figure>
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+```python
+import sys
+import torch
 
-## Words worth keeping
+print("python", sys.version.split()[0])
+print("torch", torch.__version__)
 
-Policy is a word you should be able to point at on the card. Rule On this step the proposal is lookup_policy if the row is empty, otherwise draft_reply. The act is: runs whichever of those two the rule selected, and no third tool.
+logits = torch.tensor([0.0, 2.0, 0.5])
+for seed in (0, 3, 4):
+    torch.manual_seed(seed)
+    dist = torch.distributions.Categorical(logits=logits)
+    print(seed, int(dist.sample()), [round(float(p), 6) for p in dist.probs])
 
-## The desk card
+torch.manual_seed(0)
+dist = torch.distributions.Categorical(logits=logits)
+counts = [0, 0, 0]
+for _ in range(1000):
+    counts[int(dist.sample())] += 1
+print("counts", counts)
+print("rates", [count / 1000 for count in counts])
+print("sum", float(dist.probs.sum()))
+```
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+Tested with Python 3.12.3 and PyTorch 2.15.0+cpu.
 
-What the model is shown this step: Whether the policy row is empty or filled.
+| Seed | Sample index | Probabilities, 6 d.p. |
+| --- | --- | --- |
+| 0 | 1 | 0.099624, 0.736125, 0.164252 |
+| 3 | 0 | same three numbers |
+| 4 | 2 | same three numbers |
 
-What is on the card and is not shown: The text of the draft, which does not exist yet.
+`float(dist.probs.sum())` printed `1.0000001192092896`. That is the float32 sum, not a claim that the rounded triple adds to 1 in decimal. One thousand draws from seed 0 printed counts `95`, `720`, `185`, and rates `0.095`, `0.72`, `0.185`. The first of those thousand is the seed-0 sample, index 1, which under my labels is `draft`.
 
-The proposal we want, or the proposal we are prepared to refuse: lookup_policy if the row is empty, otherwise draft_reply.
-
-What your code does with it: runs whichever of those two the rule selected, and no third tool.
-
-Before the step the card reads: You are about to choose. The row may be empty or filled. You have not looked at a draft.
-
-After a correct step the card reads: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
-
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
-
-## Walk the step
-
-1. Write today's card in one line: You are about to choose. The row may be empty or filled. You have not looked at a draft.
-2. List what the model will actually see: Whether the policy row is empty or filled.
-3. List what stays on the card and off the view: The text of the draft, which does not exist yet.
-4. Say the proposal in the shape your schema expects: lookup_policy if the row is empty, otherwise draft_reply.
-5. Say what your code will do, including the refusal: runs whichever of those two the rule selected, and no third tool.
-6. Write the card you expect afterward: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
-7. Name the cheap way to get a fluent wrong card: A policy you cannot write down will be replaced, in the moment, by whatever continuation was likely. Then you do not have a rule. You have a sample.
-8. Do the paper check before you turn the page: Fill in the two rows of the rule: empty policy row, filled policy row. Each row gets one tool name.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: Whether the policy row is empty or filled. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="loop-four" />
-
-The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is lookup_policy if the row is empty, otherwise draft_reply.. The program then runs whichever of those two the rule selected, and no third tool.. The card before the step: You are about to choose. The row may be empty or filled. You have not looked at a draft. The card after the step: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is lookup_policy if the row is empty, otherwise draft_reply.. The program then runs whichever of those two the rule selected, and no third tool.. The card before the step: You are about to choose. The row may be empty or filled. You have not looked at a draft. The card after the step: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
-<AgentFigure id="proposal-vs-act" />
-
-The left box can say what it likes. The right box is the act. If the right box does not run the tool, the world did not change, whatever the left box claimed. On this step the proposal is lookup_policy if the row is empty, otherwise draft_reply.. The program then runs whichever of those two the rule selected, and no third tool.. The card before the step: You are about to choose. The row may be empty or filled. You have not looked at a draft. The card after the step: Exactly one of lookup or draft has been added to the log, matching the emptiness of the row.
-
-## Where this breaks
-
-A policy you cannot write down will be replaced, in the moment, by whatever continuation was likely. Then you do not have a rule. You have a sample.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Fill in the two rows of the rule: empty policy row, filled policy row. Each row gets one tool name.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we let that rule be ordinary code, before a model is anywhere near it.
-
-## Next
-
-Next we let that rule be ordinary code, before a model is anywhere near it.
+A table can return the action with no draw: [How to build an agent from a decision table](/knowledge/decision-table-agent).
