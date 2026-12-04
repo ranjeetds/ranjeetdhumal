@@ -178,13 +178,17 @@ The script printed `p_hat` 0.75 on n = 20, with Wilson bounds 0.531299122381256 
 | Mistake | What it does |
 | --- | --- |
 | Quote 0.75 and leave n off | The same mean at n = 20 and n = 1000 is not the same claim. The script's two widths are the difference. |
-| Use the Wald form near 0 or 1 | NIST shows that Wald's lower limit can be negative. The Wilson lower limit on this run stayed positive. |
+| Use the usual interval near 0 or 1 | NIST shows that the confidence expression most frequently used can have a negative lower limit. The Wilson lower limit on this run stayed positive. |
 | Treat the repeated list as new rows | `held_out * 50` copies the same outcomes. A new sample is a different draw. |
 | Tune on these rows, then quote the interval | The interval assumes the rows did not choose the model. That break is [Data leakage: how to spot and prevent it](/knowledge/data-leakage). |
 
 ## Sources
 
-NIST/SEMATECH e-Handbook of Statistical Methods, [section 7.2.4.1, Confidence intervals](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm). The page gives the Wilson limits, attributes the method to Wilson (1927), and cites Brown, Cai, and DasGupta (2001) and Agresti and Coull (1998). It also prints the Wald interval and notes that its lower limit can be negative.
+NIST/SEMATECH e-Handbook of Statistical Methods, [section 7.2.4.1, Confidence intervals](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm). The page gives the Wilson limits and the confidence expression most frequently used, and notes that the lower limit of that expression can be negative.
+
+Edwin B. Wilson. [Probable Inference, the Law of Succession, and Statistical Inference](https://doi.org/10.1080/01621459.1927.10502953). Journal of the American Statistical Association, volume 22, issue 158 (1927), pages 209–212.
+
+Alan Agresti and Brent A. Coull. [Approximate is Better than "Exact" for Interval Estimation of Binomial Proportions](https://doi.org/10.1080/00031305.1998.10480550). The American Statistician, volume 52, issue 2 (1998), pages 119–126.
 
 Lawrence D. Brown, T. Tony Cai, and Anirban DasGupta. [Interval Estimation for a Binomial Proportion](https://doi.org/10.1214/ss/1009213286). Statistical Science, volume 16, issue 2 (2001), pages 101–133.
 
