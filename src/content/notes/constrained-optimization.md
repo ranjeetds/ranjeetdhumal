@@ -36,7 +36,7 @@ Set the derivative to zero and the minimizer is 3 / (1 + λ).
 </div>
 <div class="mt-4 border-t border-line pt-4">
 <svg viewBox="0 0 320 208" class="h-auto w-full text-ink"><polyline fill="none" stroke="var(--ink-faint)" stroke-width="2" points="32.0,108.0 57.6,117.4 83.2,125.5 108.8,132.4 134.4,138.0 160.0,142.4 185.6,145.5 211.2,147.4 236.8,148.0 262.4,147.4 288.0,145.5"></polyline><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="32.0,98.0 57.6,101.8 83.2,103.0 108.8,101.8 134.4,98.0 160.0,91.8 185.6,83.0 211.2,71.8 236.8,58.0 262.4,41.8 288.0,23.0"></polyline><line x1="32" y1="168" x2="288" y2="168" stroke="var(--line-strong)"></line><line x1="134.4" y1="168" x2="108.8" y2="168" stroke="var(--accent)" stroke-width="3"></line><polygon points="108.8,163 99.8,168 108.8,173" fill="var(--accent)"></polygon><text x="108.8" y="192" text-anchor="middle" fill="var(--accent)" font-size="12">1.75</text></svg>
-<p class="mt-2 text-sm leading-snug text-ink">The same step from 2 now moves to 1.75, because the penalty slope is +2.</p>
+<p class="mt-2 text-sm leading-snug text-ink">The same step from 2 now moves to 1.75, because the penalized gradient is +2.0 (the penalty slope at 2 is +4.0).</p>
 </div>
 </div>
 </figure>
@@ -81,6 +81,7 @@ print("penalty_slope_at_star", 2 * lam * w_star)
 print("objective_at_star", objective(w_star, lam))
 print("objective_at_3", objective(3.0, lam))
 print("unpenalized_grad", grad(start, 0))
+print("penalty_slope_at_2", 2 * lam * start)
 print("penalized_grad", grad(start, lam))
 print("unpenalized_step", start - eta * grad(start, 0))
 print("penalized_step", start - eta * grad(start, lam))
@@ -99,6 +100,7 @@ penalty_slope_at_star 3.0
 objective_at_star 4.5
 objective_at_3 9.0
 unpenalized_grad -2.0
+penalty_slope_at_2 4.0
 penalized_grad 2.0
 unpenalized_step 2.25
 penalized_step 1.75
@@ -117,7 +119,7 @@ Tested with Python 3.12.3.
 
 ## Pitfalls
 
-A finite penalty is not a wall. The minimizer is 1.5, not 0, and a larger weight can still pay the cost. At the start, w = 0, the penalty slope is 0, so the first step looks unconstrained. The bend shows up away from zero: at 2 the gradient flips from −2.0 to +2.0.
+A finite penalty is not a wall. The minimizer is 1.5, not 0, and a larger weight can still pay the cost. At w = 0 the penalty slope is 0, so the first step looks unconstrained. At 2 the penalty slope is 4.0 and the penalized gradient is 2.0, which is why the step moves to 1.75.
 
 Boyd and Vandenberghe write the same tradeoff as
 

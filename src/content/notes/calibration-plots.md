@@ -53,6 +53,7 @@ flowchart TB
 ```
 
 ```python
+import math
 import sys
 from fractions import Fraction
 
@@ -73,11 +74,9 @@ groups = [[] for _ in range(bins)]
 
 
 def bin_index(confidence):
-    scaled = confidence * bins
-    index = int(scaled)
-    if scaled == index:
-        index -= 1
-    return index
+    # Right-closed bins of width 1/bins. A confidence of 0 would otherwise be -1.
+    index = math.ceil(confidence * bins) - 1
+    return min(max(index, 0), bins - 1)
 
 
 for confidence, correct in rows:
@@ -98,6 +97,7 @@ for index, group in enumerate(groups):
     print("confidence", confidence)
     print("gap", gap)
 print("ece", ece)
+print("zero_confidence_bin", bin_index(0) + 1)
 ```
 
 Printed:
@@ -117,6 +117,7 @@ accuracy 4/5
 confidence 17/20
 gap 1/20
 ece 1/16
+zero_confidence_bin 1
 ```
 
 Tested with Python 3.12.3. The `fractions` module is in the standard library.
@@ -132,7 +133,7 @@ The ECE the script printed is 1/16. A perfect bin would have printed a gap of 0.
 
 ## Pitfalls
 
-An empty bin has no frequency. This split has no empty bin, so both gaps are from rows that exist. Bin 2's confidence is 17/20 and its accuracy is 4/5. The script printed both, and they are not equal. Guo's diagram plots accuracy against confidence. A point off the diagonal is that gap.
+An empty bin has no frequency. This split has no empty bin, so both gaps are from rows that exist. Bin 2's confidence is 17/20 and its accuracy is 4/5. The script printed both, and they are not equal. A confidence of exactly 0 is outside the first interval, which is open at 0. The script still places it in bin 1, so the index cannot be negative. This example has no such row. Guo's diagram plots accuracy against confidence. A point off the diagonal is that gap.
 
 ## Sources
 
