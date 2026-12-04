@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
+import LeakageSplit from '@/components/figures/LeakageSplit.astro';
 import GuideLayout from '@/layouts/GuideLayout.astro';
 import { getPublishedGuides } from '@/lib/content';
 
@@ -21,5 +22,5 @@ const { Content, headings } = await render(guide);
 ---
 
 <GuideLayout guide={guide} headings={headings} previous={previous} next={next}>
-  <Content />
+  <Content components={{ LeakageSplit }} />
 </GuideLayout>
