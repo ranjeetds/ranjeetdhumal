@@ -2,9 +2,13 @@
  * Checks a finished `dist/` for the things article PRs keep breaking:
  * KaTeX errors, unrendered Mermaid, phone overflow, and slug renames.
  *
- * Run after `npm run build`. In CI the base is `origin/$GITHUB_BASE_REF`
- * (the checkout uses fetch-depth 0). A branch, title, or label containing
- * `url-migration` skips the rename check.
+ * Run after `npm run build`. On a pull request the rename guard diffs
+ * `github.event.pull_request.base.sha...HEAD`. That sha is the base commit
+ * GitHub merged, including when the checkout is the synthetic merge commit.
+ * A branch ref can point somewhere else and then the diff walks back through
+ * renames that already landed on the base. Push runs fall back to
+ * `github.event.before` when it is a real commit. A branch, title, or label
+ * containing `url-migration` skips the rename check.
  */
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -96,17 +100,45 @@ function codeRegions(html) {
   return regions;
 }
 
-function ensureBaseRef() {
-  const name = process.env.GITHUB_BASE_REF;
-  if (!name) return null;
-  const ref = `origin/${name}`;
-  if (git(['rev-parse', '--verify', '--quiet', ref]).status === 0) return ref;
-  const fetched = git(['fetch', '--no-tags', 'origin', name]);
-  if (fetched.status !== 0 || git(['rev-parse', '--verify', '--quiet', ref]).status !== 0) {
-    fail('renames', `Could not resolve ${ref}. ${fetched.stderr.trim()}`);
+function readEvent() {
+  const eventPath = process.env.GITHUB_EVENT_PATH;
+  if (!eventPath || !existsSync(eventPath)) return null;
+  try {
+    return JSON.parse(readFileSync(eventPath, 'utf8'));
+  } catch {
     return null;
   }
-  return ref;
+}
+
+function commitExists(sha) {
+  return git(['cat-file', '-e', `${sha}^{commit}`]).status === 0;
+}
+
+function resolveBaseSha() {
+  const event = readEvent();
+  const prBase = event?.pull_request?.base;
+  const prSha = prBase?.sha;
+  if (typeof prSha === 'string' && /^[0-9a-f]{7,40}$/i.test(prSha)) {
+    if (!commitExists(prSha) && prBase.ref) git(['fetch', '--no-tags', 'origin', prBase.ref]);
+    if (commitExists(prSha)) return { sha: prSha, why: 'pull_request.base.sha' };
+    fail('renames', `PR base commit ${prSha} is not in this checkout`);
+    return null;
+  }
+
+  const before = event?.before;
+  if (typeof before === 'string' && /^[0-9a-f]{40}$/i.test(before) && !/^0+$/.test(before) && commitExists(before)) {
+    return { sha: before, why: 'push event before' };
+  }
+
+  const name = process.env.GITHUB_BASE_REF;
+  if (name) {
+    const ref = `origin/${name}`;
+    if (git(['rev-parse', '--verify', '--quiet', ref]).status !== 0) git(['fetch', '--no-tags', 'origin', name]);
+    const resolved = git(['rev-parse', '--verify', '--quiet', ref]);
+    if (resolved.status === 0) return { sha: resolved.stdout.trim(), why: ref };
+    fail('renames', `Could not resolve ${ref}. ${resolved.stderr.trim()}`);
+  }
+  return null;
 }
 
 function diffNameStatus(range) {
@@ -233,12 +265,82 @@ function walkSources(dir, out = []) {
   return out;
 }
 
-function changedArticlePages(base) {
+function fileExt(file) {
+  if (file.endsWith('.mdx')) return '.mdx';
+  if (file.endsWith('.md')) return '.md';
+  return '';
+}
+
+/** .md and .mdx of one note or guide are the same public article. */
+function sameArticleDifferentExt(from, to) {
+  if (!from || !to || !isArticle(from) || !isArticle(to)) return false;
+  const left = articlePath(from);
+  const right = articlePath(to);
+  const leftExt = fileExt(from);
+  const rightExt = fileExt(to);
+  return Boolean(left && left === right && leftExt && rightExt && leftExt !== rightExt);
+}
+
+function slugProblem(from, to, readOld, readNew) {
+  const before = slugValue(readOld(from) ?? '');
+  const after = slugValue(readNew(to) ?? '');
+  if (before === after) return null;
+  return `slug changed in ${to}: ${before ?? '(none)'} -> ${after ?? '(none)'}`;
+}
+
+/**
+ * @param {{ kind: string, from: string, to: string }[]} entries
+ * @param {(file: string) => string | null} readOld
+ * @param {(file: string) => string | null} readNew
+ */
+function classifyArticleChanges(entries, readOld, readNew) {
+  const problems = [];
+  const deletes = [];
+  const adds = [];
+  for (const entry of entries) {
+    const from = entry.from ?? '';
+    const to = entry.to || entry.from || '';
+    if (entry.kind.startsWith('R') || entry.kind.startsWith('C')) {
+      if (!isArticle(from) && !isArticle(to)) continue;
+      if (sameArticleDifferentExt(from, to)) {
+        const slug = slugProblem(from, to, readOld, readNew);
+        if (slug) problems.push(slug);
+      } else {
+        problems.push(`rename ${from} -> ${to}`);
+      }
+    } else if (entry.kind === 'D' && isArticle(from)) {
+      deletes.push(entry);
+    } else if (entry.kind === 'A' && isArticle(to)) {
+      adds.push(entry);
+    } else if (entry.kind === 'M' && isArticle(to)) {
+      const slug = slugProblem(to, to, readOld, readNew);
+      if (slug) problems.push(slug);
+    }
+  }
+  const used = new Set();
+  for (const entry of deletes) {
+    const match = adds.find((add, index) => !used.has(index) && sameArticleDifferentExt(entry.from, add.to));
+    if (!match) {
+      problems.push(`delete ${entry.from}`);
+      continue;
+    }
+    used.add(adds.indexOf(match));
+    const slug = slugProblem(entry.from, match.to, readOld, readNew);
+    if (slug) problems.push(slug);
+  }
+  return problems;
+}
+
+function changedArticlePages(baseSha) {
   const files = new Set();
-  const ranges = base ? [`${base}...HEAD`, 'HEAD'] : ['HEAD'];
+  const ranges = baseSha ? [`${baseSha}...HEAD`, 'HEAD'] : ['HEAD'];
   for (const range of ranges) {
     for (const line of diffNameStatus(range)) {
       const parsed = parseStatus(line);
+      if (sameArticleDifferentExt(parsed.from, parsed.to) && parsed.kind.startsWith('R')) {
+        files.add(parsed.to);
+        continue;
+      }
       const candidate = parsed.to || parsed.from;
       if (candidate && isArticle(candidate) && (parsed.kind === 'M' || parsed.kind === 'A' || parsed.kind.startsWith('R'))) {
         files.add(candidate);
@@ -251,49 +353,87 @@ function changedArticlePages(base) {
   return { urls: sample, why: `${urls.length} article source(s) changed; sampling ${sample.length}` };
 }
 
+function reportRenameProblems(problems) {
+  const unique = [...new Set(problems)];
+  const shown = unique.slice(0, 25);
+  for (const problem of shown) fail('renames', problem);
+  if (unique.length > shown.length) {
+    fail('renames', `and ${unique.length - shown.length} more article rename, delete, or slug changes`);
+  }
+  return unique.length;
+}
+
 function checkRenames(base) {
   const reason = skipRenames();
   if (reason) {
     note(`pass  renames: skipped (${reason} marks a URL migration)`);
     return;
   }
-  if (!base && !process.env.GITHUB_BASE_REF) {
-    note('note  renames: GITHUB_BASE_REF is unset, so only uncommitted changes are compared');
-  }
   const ranges = [];
-  if (base) ranges.push(`${base}...HEAD`);
-  ranges.push('HEAD');
-  let problems = 0;
-  const seen = new Set();
-  for (const range of ranges) {
-    for (const line of diffNameStatus(range)) {
-      if (seen.has(line)) continue;
-      seen.add(line);
-      const parsed = parseStatus(line);
-      const paths = [parsed.from, parsed.to].filter(Boolean);
-      if (!paths.some(isArticle)) continue;
-      if (parsed.kind.startsWith('R') || parsed.kind.startsWith('C')) {
-        problems += 1;
-        fail('renames', `rename ${parsed.from} -> ${parsed.to}`);
-      } else if (parsed.kind === 'D') {
-        problems += 1;
-        fail('renames', `delete ${parsed.from}`);
-      } else if (parsed.kind === 'M' && parsed.to) {
-        const oldText = showFile(range === 'HEAD' ? `HEAD:${parsed.to}` : `${base}:${parsed.to}`);
-        const current = path.join(root, parsed.to);
-        const newText =
-          range === 'HEAD' && existsSync(current) ? readFileSync(current, 'utf8') : showFile(`HEAD:${parsed.to}`);
-        if (oldText === null || newText === null) continue;
-        const before = slugValue(oldText);
-        const after = slugValue(newText);
-        if (before !== after) {
-          problems += 1;
-          fail('renames', `slug changed in ${parsed.to}: ${before ?? '(none)'} -> ${after ?? '(none)'}`);
-        }
-      }
-    }
+  if (base) {
+    note(`note  renames: diff ${base.sha.slice(0, 12)}...HEAD (${base.why})`);
+    ranges.push({ range: `${base.sha}...HEAD`, oldRev: base.sha });
+  } else {
+    note('note  renames: no pull request base sha; comparing uncommitted changes only');
   }
-  if (problems === 0) note('pass  renames: no article rename, delete, or slug change');
+  ranges.push({ range: 'HEAD', oldRev: 'HEAD' });
+  const problems = [];
+  for (const spec of ranges) {
+    const entries = diffNameStatus(spec.range).map(parseStatus);
+    const readOld = (file) => showFile(`${spec.oldRev}:${file}`);
+    const readNew = (file) => {
+      if (spec.oldRev === 'HEAD') {
+        const current = path.join(root, file);
+        if (existsSync(current)) return readFileSync(current, 'utf8');
+      }
+      return showFile(`HEAD:${file}`);
+    };
+    problems.push(...classifyArticleChanges(entries, readOld, readNew));
+  }
+  const count = reportRenameProblems(problems);
+  if (count === 0 && !failures.some((item) => item.rule === 'renames')) {
+    note('pass  renames: no article rename, delete, or slug change');
+  }
+}
+
+function runSelfCheck() {
+  const plain = '---\ntitle: A note\n---\n\nBody.\n';
+  const slugged = '---\ntitle: A note\nslug: other\n---\n\nBody.\n';
+  const md = 'src/content/notes/a-note.md';
+  const mdx = 'src/content/notes/a-note.mdx';
+  const other = 'src/content/notes/another-note.md';
+  const errors = [];
+  const check = (name, entries, files, want) => {
+    const read = (file) => files[file] ?? '';
+    const problems = classifyArticleChanges(entries, (file) => read(`old:${file}`), (file) => read(`new:${file}`));
+    const ok = want === null ? problems.length === 0 : problems.some((problem) => problem.includes(want));
+    if (!ok) errors.push(`${name}: ${problems.join('; ') || 'passed'}`);
+  };
+  const same = { [`old:${md}`]: plain, [`new:${mdx}`]: plain };
+  check('md-to-mdx rename passes', [{ kind: 'R100', from: md, to: mdx }], same, null);
+  check(
+    'md-to-mdx rename with slug fails',
+    [{ kind: 'R100', from: md, to: mdx }],
+    { [`old:${md}`]: plain, [`new:${mdx}`]: slugged },
+    'slug changed',
+  );
+  check(
+    'delete plus add of the other extension passes',
+    [
+      { kind: 'D', from: md, to: md },
+      { kind: 'A', from: mdx, to: mdx },
+    ],
+    same,
+    null,
+  );
+  check('delete alone fails', [{ kind: 'D', from: md, to: md }], { [`old:${md}`]: plain }, 'delete');
+  check(
+    'public path rename fails',
+    [{ kind: 'R100', from: md, to: other }],
+    { [`old:${md}`]: plain, [`new:${other}`]: plain },
+    'rename',
+  );
+  return errors;
 }
 
 function serve(directory) {
@@ -408,6 +548,18 @@ function writeSummary() {
 
 async function main() {
   const started = Date.now();
+  const selfErrors = runSelfCheck();
+  if (selfErrors.length > 0) {
+    for (const error of selfErrors) fail('self-check', error);
+    note('FAIL self-check');
+    writeSummary();
+    process.exit(1);
+  }
+  if (process.argv.includes('--self-check')) {
+    note('PASS self-check');
+    writeSummary();
+    process.exit(0);
+  }
   if (!existsSync(dist)) {
     fail('build', 'dist/ is missing. Run npm run build first.');
     writeSummary();
@@ -416,10 +568,10 @@ async function main() {
   const files = walkHtml(dist);
   checkKatex(files);
   checkMermaid(files);
-  const base = ensureBaseRef();
+  const base = resolveBaseSha();
   checkRenames(base);
   try {
-    await checkOverflow(changedArticlePages(base));
+    await checkOverflow(changedArticlePages(base?.sha ?? null));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     fail('overflow', message);
