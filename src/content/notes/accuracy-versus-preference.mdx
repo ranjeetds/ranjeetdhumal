@@ -16,30 +16,123 @@ furtherReading:
     href: /research
 ---
 
-Every earlier chapter produces a system that makes some number smaller, or some sample more fluent. Evaluation is the question of whether that number is the thing you care about. Alignment, as this page uses the word, is the narrower problem that follows: the signal you trained on can be satisfied by behaviour you did not want, and the system will take that bargain if it is available.
+Accuracy and a preference bit answer different questions. On the eight rows in the script, the two averages rank the systems in opposite orders.
 
-Neither word needs a grand theory to be useful. Both are ways of refusing a score that was convenient.
+$$
+\mathrm{Acc} = \frac{1}{n} \sum_i c_i, \qquad \mathrm{Pref} = \frac{1}{n} \sum_i p_i
+$$
 
-## A metric is a choice
+`c_i` is 1 when the row is correct. `p_i` is 1 when the row is the preferred one. I keep those columns apart.
 
-Accuracy on a balanced test set, accuracy on a rare class, a log loss, a preference from a human rater, a pass rate on a hidden exam: each one ranks systems differently. Pick the metric after you have said which mistake is expensive. A model that is wrong on the expensive mistake and right on the common one will win a leaderboard that counts mistakes equally. The leaderboard is not lying. It was asked a different question.
+[Ouyang et al.](https://arxiv.org/abs/2203.02155) collect labeler demonstrations and fine-tune with supervised learning, then collect rankings of model outputs and fine-tune further with reinforcement learning from human feedback. The abstract reports human preference and public NLP datasets as separate measurements. This page does not repeat those measurements. [HELM](https://arxiv.org/abs/2211.09110) likewise scores accuracy alongside other metrics on a scenario. Calibration, one of the metrics named in that abstract, is a third check: whether a stated probability matches the frequency. That comparison stays on the calibration page.
 
-Calibration is the check people skip because the number already looks like a probability. If the model says 80 percent on a set of cases, the event should happen about 80 percent of the time in that set. A softmax makes numbers that add to one. It does not make them calibrated. Decisions that treat the score as a frequency inherit whatever bias the score has.
+## The picture
 
-A test set that was involved in choosing the model, the prompt, or the features is not a test. It is another training set with a delay. The score will be optimistic in a way you cannot see from inside it. The fix is dull. Decide the comparison, seal the data, then look.
+<StepFigure id="accuracy-preference" title="Two columns, two orders">
+  <Step caption="Correct bits. Constant has three. Fluent has one.">
+    <svg viewBox="0 0 360 132" class="h-auto w-full text-ink" role="img" aria-label="Correct bits. Constant is yes, yes, yes, no. Fluent is yes, no, no, no.">
+      <text x="12" y="36" fill="currentColor" font-size="14">constant</text>
+      <rect x="108" y="16" width="36" height="28" rx="4" fill="var(--accent)"></rect>
+      <rect x="152" y="16" width="36" height="28" rx="4" fill="var(--accent)"></rect>
+      <rect x="196" y="16" width="36" height="28" rx="4" fill="var(--accent)"></rect>
+      <rect x="240" y="16" width="36" height="28" rx="4" fill="var(--raised)" stroke="var(--line-strong)"></rect>
+      <text x="12" y="96" fill="currentColor" font-size="14">fluent</text>
+      <rect x="108" y="76" width="36" height="28" rx="4" fill="var(--accent)"></rect>
+      <rect x="152" y="76" width="36" height="28" rx="4" fill="var(--raised)" stroke="var(--line-strong)"></rect>
+      <rect x="196" y="76" width="36" height="28" rx="4" fill="var(--raised)" stroke="var(--line-strong)"></rect>
+      <rect x="240" y="76" width="36" height="28" rx="4" fill="var(--raised)" stroke="var(--line-strong)"></rect>
+    </svg>
+  </Step>
+  <Step caption="Accuracy is 3/4 for constant and 1/4 for fluent.">
+    <svg viewBox="0 0 360 132" class="h-auto w-full text-ink" role="img" aria-label="Accuracy bars. Constant is three quarters. Fluent is one quarter.">
+      <text x="12" y="36" fill="currentColor" font-size="14">constant</text>
+      <rect x="108" y="18" width="200" height="18" rx="4" fill="var(--raised)"></rect>
+      <rect x="108" y="18" width="150" height="18" rx="4" fill="var(--accent)"></rect>
+      <text x="316" y="33" fill="currentColor" font-size="13">3/4</text>
+      <text x="12" y="96" fill="currentColor" font-size="14">fluent</text>
+      <rect x="108" y="78" width="200" height="18" rx="4" fill="var(--raised)"></rect>
+      <rect x="108" y="78" width="50" height="18" rx="4" fill="var(--accent)"></rect>
+      <text x="316" y="93" fill="currentColor" font-size="13">1/4</text>
+    </svg>
+  </Step>
+  <Step caption="Preference is 1/4 for constant and 1 for fluent.">
+    <svg viewBox="0 0 360 132" class="h-auto w-full text-ink" role="img" aria-label="Preference bars. Constant is one quarter. Fluent is 1. The order has flipped.">
+      <text x="12" y="36" fill="currentColor" font-size="14">constant</text>
+      <rect x="108" y="18" width="200" height="18" rx="4" fill="var(--raised)"></rect>
+      <rect x="108" y="18" width="50" height="18" rx="4" fill="var(--accent)"></rect>
+      <text x="316" y="33" fill="currentColor" font-size="13">1/4</text>
+      <text x="12" y="96" fill="currentColor" font-size="14">fluent</text>
+      <rect x="108" y="78" width="200" height="18" rx="4" fill="var(--raised)"></rect>
+      <rect x="108" y="78" width="200" height="18" rx="4" fill="var(--accent)"></rect>
+      <text x="316" y="93" fill="currentColor" font-size="13">1</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-## The signal and the goal
+The filled squares are correct rows. The bars use the same scale, a full track for 1.
 
-Training minimizes a signal. The signal is a loss on text, or a reward from a grader, or a preference between two answers. The goal, if you have one, is a behaviour in the situations you will actually face. These come apart in ordinary ways. A grader that rewards length will get length. A grader that rewards refusal in a clumsy pattern will get the pattern, including on questions where a refusal is the wrong act. A model that has learned to sound calibrated will be preferred by a judge that is itself a language model, whether or not the probabilities match frequencies.
+## Code
 
-This is the same shape as a loss that can be made small by a shortcut in the data. The system is not cheating against its objective. The objective was the shortcut. Calling the result a failure of alignment is fair only after you can say what the signal paid for that the goal did not include.
+Each row is `(system, correct, preferred)`. The eight bits are the whole example.
 
-## What would count against the claim
+```python
+import sys
+from fractions import Fraction
 
-A paper, a demo, or a benchmark makes a claim and offers evidence. Keep them apart. The claim should be a sentence that could be false. The evidence should name the data, the comparison, the metric, and what was held fixed. Then write down an observation that would have falsified the claim, including one the authors did not collect. A summary that glues the three together will smuggle a hope in as a result.
+print("python", sys.version.split()[0])
 
-The research log keeps a [note on that separation](/research) as a method, and a [question about agent scores](/research) that grade the transcript instead of the state. Neither is a finding. They are the standard this page is asking you to apply.
+rows = [
+    ("constant", 1, 0),
+    ("constant", 1, 0),
+    ("constant", 1, 1),
+    ("constant", 0, 0),
+    ("fluent", 1, 1),
+    ("fluent", 0, 1),
+    ("fluent", 0, 1),
+    ("fluent", 0, 1),
+]
+scores = {}
+for name in ("constant", "fluent"):
+    subset = [row for row in rows if row[0] == name]
+    n = len(subset)
+    acc = Fraction(sum(correct for _, correct, _ in subset), n)
+    pref = Fraction(sum(preferred for _, _, preferred in subset), n)
+    scores[name] = (acc, pref)
+    print(name, "n", n, "accuracy", acc, "preference", pref)
 
-## Where this goes
+acc_c, pref_c = scores["constant"]
+acc_f, pref_f = scores["fluent"]
+print("higher_accuracy", "constant" if acc_c > acc_f else "fluent")
+print("higher_preference", "fluent" if pref_f > pref_c else "constant")
+```
 
-When the system can act, the score has to look at the state that changed. A fluent description of the right action, with the action not taken, passes a transcript grader and fails the only test that matters. That is the last chapter of the path: [A map of agentic systems, with links and no second lesson](/knowledge/agentic-systems-map).
+```text
+python 3.12.3
+constant n 4 accuracy 3/4 preference 1/4
+fluent n 4 accuracy 1/4 preference 1
+higher_accuracy constant
+higher_preference fluent
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+Cover the preference column and name the leader. Accuracy says constant. Uncover preference. Preference says fluent.
+
+## Pitfalls
+
+| Mistake | What gets collapsed | What to keep |
+| --- | --- | --- |
+| One leaderboard for both questions | The flip disappears | Two columns, two rankings |
+| A preference win read as a correctness win | The `c` bit is ignored | Report `Acc` and `Pref` from the same rows |
+| A stated probability treated as a frequency | A third question sneaks in | Leave that to the calibration plot |
+
+## Sources
+
+- Long Ouyang et al. [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155). arXiv:2203.02155, 4 March 2022.
+- Percy Liang et al. [Holistic Evaluation of Language Models](https://arxiv.org/abs/2211.09110). arXiv:2211.09110, 16 November 2022.
+
+## Next
+
+[Calibration plots: does the stated probability match the frequency](/knowledge/calibration-plots) is the check for a score that already looks like a chance.

@@ -1,0 +1,100 @@
+---
+title: "When to use a derivative instead of a lookup table"
+metaTitle: "When to use a derivative"
+description: "When to use a derivative instead of a lookup table, covering when a local slope is the right question, with one teaching diagram and a snippet you can run."
+field: mathematics
+order: 4
+publishedAt: 2026-11-21
+useWhen: You are changing a weight, a step size, or a prompt parameter because a slope said to.
+avoidWhen: The function is discrete, and there is no local slope to follow.
+check: Nudge one input by a small amount and see whether the output moves by about slope times nudge.
+figure: gradient-descent
+---
+
+The studio figure is the walk, once a derivative is the question you meant. This page is the choice before that walk. A stored key is a table read. A small move of a real input is a derivative.
+
+$$
+f(x + \epsilon) \approx f(x) + \epsilon f'(x)
+$$
+
+[What a gradient is: the local slope of a loss](/knowledge/what-is-a-gradient) owns that slope. Section 4.3 of Goodfellow, Bengio, and Courville states the approximation for a real input and a small step. [The chain rule: multiplying slopes through two functions](/knowledge/chain-rule) multiplies two of those slopes when the value is a composition. A category has no step to scale.
+
+## The picture
+
+```mermaid
+flowchart TD
+  Q[Question about an input]
+  Q --> K[Category or a recorded key]
+  Q --> R[Real number, and you want the small change]
+  K --> T[Read the table]
+  R --> D[Scale the change by the derivative]
+```
+
+## Code
+
+The table stores `t` squared at the integers 0, 1, 2, and 3. For that function the derivative is `2t`. The script uses the derivative. It does not compare a nudge with a second evaluation. That comparison is the finite-difference page.
+
+```python
+import sys
+from fractions import Fraction
+
+print("python", sys.version.split()[0])
+
+table = {0: 0, 1: 1, 2: 4, 3: 9}
+
+def choose(domain, asks):
+    if domain == "discrete":
+        return "table"
+    if asks == "recorded_value":
+        return "table"
+    if domain == "continuous" and asks == "local_change":
+        return "derivative"
+    return "neither"
+
+def lookup(key):
+    if key not in table:
+        return "missing"
+    return table[key]
+
+def slope(t):
+    return 2 * t
+
+print("category", choose("discrete", "recorded_value"))
+print("recorded", 2, choose("continuous", "recorded_value"), lookup(2))
+print("recorded", 5, choose("continuous", "recorded_value"), lookup(5))
+t = 2
+h = Fraction(1, 10)
+change = slope(t) * h
+print("nudge", choose("continuous", "local_change"), "t", t, "slope", slope(t), "h", h, "change", change)
+```
+
+```text
+python 3.12.3
+category table
+recorded 2 table 4
+recorded 5 table missing
+nudge derivative t 2 slope 4 h 1/10 change 2/5
+```
+
+Tested with Python 3.12.3.
+
+## Check
+
+Ask which tool the question wants. A category, or the value stored at 2, is the table: the stored value is 4, and 5 is missing. A move of `1/10` at `t = 2` is the derivative: slope 4, change `2/5`.
+
+## Pitfalls
+
+| Mistake | Tool you reached for | Tool the question asked for |
+| --- | --- | --- |
+| Interpolate a category because a neighbour key exists | A slope on a label | The table |
+| Answer "what was recorded at 2?" with the slope | The change, `2/5` | The stored value, 4 |
+| Fill a missing key, 5, from the formula | A value the table does not hold | `missing`, until you decide you meant the function |
+
+## Sources
+
+- Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning, chapter 4](https://www.deeplearningbook.org/contents/numerical.html). MIT Press, 2016. Section 4.3, Gradient-Based Optimization. The approximation above is the one in that section.
+- The same book, [chapter 6](https://www.deeplearningbook.org/contents/mlp.html), reviews gradient-based learning for feedforward networks after that choice is made.
+
+## Next
+
+[A finite difference checks a gradient](/knowledge/finite-difference-gradient-check) is the nudge against a second evaluation, once you have chosen the derivative.
