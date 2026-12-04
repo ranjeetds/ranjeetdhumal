@@ -1,7 +1,7 @@
 ---
 title: "Cost grows with the dimension you are about to increase"
 metaTitle: "Cost grows with the dimension you increase"
-description: "Cost grows with the dimension you are about to increase, covering cost of batch times vocabulary, sequence case linked, with one diagram and runnable code."
+description: "Cost scales with whichever dimension you will raise, batch, sequence, width, or parameter count, and memory is a second bill beside the arithmetic."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27

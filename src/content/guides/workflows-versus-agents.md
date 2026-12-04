@@ -1,7 +1,7 @@
 ---
 title: "Workflows versus agents: who chooses the next step"
 metaTitle: "Workflows versus agents"
-description: "Workflows versus agents: who chooses the next step, covering who chooses the next step, with the fixed graph linked, with a diagram and a short code check."
+description: "Use a workflow when the program picks every next model call and tool, and use an agent when the model picks the next call, including the choice to stop."
 field: agents
 order: 22
 publishedAt: 2026-11-21

@@ -1,7 +1,7 @@
 ---
 title: "The model proposes a tool call and your code decides"
 metaTitle: "The model proposes, your code decides"
-description: "The model proposes a tool call and your code decides, covering the split, with the dispatch table linked, with a step-through figure and a short code check."
+description: "When the model proposes a tool call, the surrounding program decides what may change, which tools exist, what a person is shown, and what gets logged."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27
@@ -19,7 +19,7 @@ Sliding these together is how a demo becomes an incident. The model "decided" to
 
 The product owns the set of tools, the arguments it will accept, the confirmation an irreversible call requires, and the observation that comes back. It also owns the refusal. A model can be asked to refuse in words. The product refuses by not running the call. Those survive different failures. A prompt can be talked out of a refusal. An absent tool cannot be called.
 
-[Workflows versus agents: who chooses the next step](/guides/workflows-versus-agents) and [When a tool is the right interface](/guides/tool-is-the-interface) are the same split written as practice. The [agent loop](/studio/agent-loop) is the picture, including the call that fails.
+[Workflows versus agents: who chooses the next step](/guides/workflows-versus-agents) and [When to use a tool instead of a longer prompt](/guides/tool-is-the-interface) are the same split written as practice. The [agent loop](/studio/agent-loop) is the picture, including the call that fails.
 
 ## What this does not say
 

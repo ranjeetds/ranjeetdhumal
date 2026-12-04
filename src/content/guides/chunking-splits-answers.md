@@ -1,7 +1,7 @@
 ---
 title: "How chunking can split the answer you needed"
 metaTitle: "How chunking splits an answer"
-description: "How chunking can split the answer you needed, covering a paragraph cut through the middle of the answer, with a step-through figure and a short code check."
+description: "Chunking can split a definition, detach a table from its header, or strand a warning in the next paragraph, so the model answers from an incomplete passage."
 field: rag
 order: 20
 publishedAt: 2026-11-21

@@ -1,7 +1,7 @@
 ---
 title: "Stopping is part of an agent's policy"
 metaTitle: "Stopping is part of the policy"
-description: "Stopping is part of an agent's policy, covering the idea, with finish and the stop predicate linked, with a figure, the formula, and a snippet you can run."
+description: "Treat stop as an action the agent policy can choose once a row is updated or a failed tool should not be retried, instead of waiting for a timeout."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27

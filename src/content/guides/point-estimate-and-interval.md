@@ -1,7 +1,7 @@
 ---
 title: "A point estimate needs an interval beside it"
 metaTitle: "A point estimate needs an interval"
-description: "A point estimate needs an interval beside it, covering a point estimate written next to an interval, with a figure, the formula, and a snippet you can run."
+description: "Place an interval beside a point estimate, because the procedure may miss the unseen target on average or land so far apart that one number misleads."
 field: statistics
 order: 5
 publishedAt: 2026-11-21

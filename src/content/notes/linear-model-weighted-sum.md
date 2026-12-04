@@ -1,7 +1,7 @@
 ---
 title: "A linear model is a weighted sum plus a bias"
 metaTitle: "A linear model is a weighted sum"
-description: "A linear model is a weighted sum plus a bias, covering the prediction as a weighted sum plus bias, with a figure, the formula, and a snippet you can run."
+description: "In a linear model the weight on a feature is the change in the sum when that feature moves by one and the others stay put, after the bias is added."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27
@@ -19,7 +19,7 @@ That is the whole family. It is small, which is why it is the right first model 
 
 Because the sum is linear, a level set of it is flat. In a plane, the boundary between two classes is a line. [Decision boundaries](/studio/decision-boundaries) draws that line against a cloud of points. If the classes wrap around each other, no setting of the weights will separate them. The failure is the family, not the optimiser. Adding a bend between weighted sums is how a network leaves this family, which is the point of [How neural networks learn: forward pass, then one step](/knowledge/how-neural-networks-learn).
 
-[When a linear model is enough](/guides/when-to-use-a-linear-model) is the checklist for when the sum is enough.
+[When to use a linear model](/guides/when-to-use-a-linear-model) is the checklist for when the sum is enough.
 
 ## What this does not say
 

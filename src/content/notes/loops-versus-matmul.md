@@ -1,7 +1,7 @@
 ---
 title: "A Python loop and a matmul can be the same arithmetic"
 metaTitle: "A loop and a matmul can match"
-description: "A Python loop and a matmul can be the same arithmetic, covering a loop and the same matmul, with a diagram, a formula, and a small example you can run."
+description: "A per-row loop and a matmul over the batch can produce the same training sums, up to addition order, while the batch spends its time on the arithmetic."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27

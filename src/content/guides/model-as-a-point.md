@@ -1,7 +1,7 @@
 ---
 title: "A trained model is a point in weight space"
 metaTitle: "A model is a point in weight space"
-description: "A trained model is a point in weight space, covering a weight vector as a point, with task vectors linked, with a diagram, the formula, and runnable code."
+description: "Two training walks in weight space can end at different points with similar loss and still compute different functions when the next example arrives."
 field: weight-space
 order: 24
 publishedAt: 2026-11-21

@@ -1,7 +1,7 @@
 ---
 title: "Data leakage: how to spot and prevent it"
 metaTitle: "Data leakage: how to spot and prevent it"
-description: "Data leakage: how to spot and prevent it, covering a feature that saw the future versus a train-only feature, with a diagram, the formula, and runnable code."
+description: "Spot data leakage when test rows or their labels shape a choice you then score on those same rows, including a scaler fit before the split was locked."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27
@@ -17,7 +17,7 @@ The obvious break is training on the test set. The quieter ones do the same job.
 
 ## What to lock before you look
 
-[A leakage checklist to run before you fit](/guides/leakage-checklist) is the practical version: decide the split before any statistic that will be reused, and keep anything that identifies a unit on one side only. [What a p-value does not say](/guides/what-a-p-value-does-not-say) is the matching limit on the number. A low error on a leaked split is a fact about that procedure. It is not a fact about the next batch.
+[Data leakage checklist: how to spot and prevent it](/guides/leakage-checklist) is the practical version: decide the split before any statistic that will be reused, and keep anything that identifies a unit on one side only. [What a p-value does not say](/guides/what-a-p-value-does-not-say) is the matching limit on the number. A low error on a leaked split is a fact about that procedure. It is not a fact about the next batch.
 
 ## What this does not say
 

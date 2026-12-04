@@ -1,7 +1,7 @@
 ---
-title: "When attention is the wrong tool"
-metaTitle: "When attention is the wrong tool"
-description: "When attention is the wrong tool, covering when a weighted average of values is the wrong move, with a diagram, a formula, and a small example you can run."
+title: "When not to use attention"
+metaTitle: "When not to use attention"
+description: "Skip attention when the needed fact was never placed in the sequence, since a weighted average can only move values some token already brought in."
 field: generative
 order: 17
 publishedAt: 2026-11-21

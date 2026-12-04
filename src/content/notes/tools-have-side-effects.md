@@ -1,7 +1,7 @@
 ---
 title: "A tool is a function that can change the world"
 metaTitle: "A tool is a function with side effects"
-description: "A tool is a function that can change the world, covering the definition, with dispatch and MCP linked, with one teaching diagram and a snippet you can run."
+description: "Side effects let a tool return ok after writing the wrong row, or report an error after the write has already landed, so the value and the change come apart."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27
@@ -13,7 +13,7 @@ objectives:
 
 A tool is a function the loop may call: a name, arguments checked against a schema, a return value, and sometimes an effect on a system outside the conversation. The return value is what the next observation can quote. The effect is what changed. They come apart. A function can return "ok" and have written the wrong row, or return an error after the write has already landed.
 
-[When a tool is the right interface](/guides/tool-is-the-interface) treats the schema as the contract. Add the effect to the contract. Say, for each tool, whether calling it twice is the same as calling it once. A read can be repeated. A payment, a send, or a delete often cannot. The loop should not retry an effect it cannot identify. An idempotency key, or a read-back of the row, is how you tell a retry from a second action.
+[When to use a tool instead of a longer prompt](/guides/tool-is-the-interface) treats the schema as the contract. Add the effect to the contract. Say, for each tool, whether calling it twice is the same as calling it once. A read can be repeated. A payment, a send, or a delete often cannot. The loop should not retry an effect it cannot identify. An idempotency key, or a read-back of the row, is how you tell a retry from a second action.
 
 ## What the model is allowed to supply
 

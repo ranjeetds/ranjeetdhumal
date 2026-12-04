@@ -1,7 +1,7 @@
 ---
 title: "NumPy broadcasting is a shape rule"
 metaTitle: "NumPy broadcasting"
-description: "NumPy broadcasting is a shape rule, covering a column times a row under the broadcast rule, with a diagram, a formula, and a small example you can run."
+description: "NumPy broadcasting starts at the last axis, repeats a length of 1, treats a missing axis as length 1, and can add a vector to a matrix without a loop."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27

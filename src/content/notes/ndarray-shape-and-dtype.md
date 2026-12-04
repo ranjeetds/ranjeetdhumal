@@ -1,7 +1,7 @@
 ---
 title: "An ndarray is memory plus shape, dtype, and strides"
 metaTitle: "An ndarray is memory plus a description"
-description: "An ndarray is memory plus shape, dtype, and strides, covering shape, dtype, and strides on one array, with one teaching diagram and a snippet you can run."
+description: "An ndarray pairs one contiguous block of a single type with its shape, dtype, and per-axis step, and many surprises are disagreements about that description."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27

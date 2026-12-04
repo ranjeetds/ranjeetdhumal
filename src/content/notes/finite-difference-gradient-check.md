@@ -1,7 +1,7 @@
 ---
 title: "A finite difference checks a gradient"
 metaTitle: "A finite-difference gradient check"
-description: "A finite difference checks a gradient, covering the central difference against an analytic derivative, with one teaching diagram and a snippet you can run."
+description: "A finite-difference check nudges one input up and down, divides the change by twice the nudge, and compares the result with the analytic partial."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27

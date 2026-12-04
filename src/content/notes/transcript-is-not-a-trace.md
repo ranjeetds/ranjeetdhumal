@@ -1,7 +1,7 @@
 ---
 title: "A transcript can describe a tool call that never ran"
 metaTitle: "A transcript is not a tool trace"
-description: "A transcript can describe a tool call that never ran, covering the warning, with the trace assertion linked, with a diagram, the formula, and runnable code."
+description: "Treat a transcript as narration rather than a tool trace, because it can claim an invoice was sent when no send ran, or omit a call logged somewhere else."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27

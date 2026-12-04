@@ -1,7 +1,7 @@
 ---
 title: "The residual stream is what a transformer block edits"
 metaTitle: "The residual stream"
-description: "The residual stream is what a transformer block edits, covering the stream picture, with the residual equation linked, with one diagram and runnable code."
+description: "The residual stream leaves a block as the prior vector plus an attention mix and a per-position change, two edits rather than a full replacement."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27
@@ -11,7 +11,7 @@ objectives:
   - Separate the stream from the attention weights.
 ---
 
-Call the vector at each position the stream. A block reads the stream, computes an attention mix, and adds that mix back. It then computes a change at each position alone and adds that change back. The stream after the block is the stream before, plus two edits. [The transformer block](/studio/transformer-block) draws the additions on two designed tokens. [How attention works in a transformer](/knowledge/how-attention-works) is the longer account of the mix itself.
+Call the vector at each position the stream. A block reads the stream, computes an attention mix, and adds that mix back. It then computes a change at each position alone and adds that change back. The stream after the block is the stream before, plus two edits. [The transformer block](/studio/transformer-block) draws the additions on two designed tokens. [How self-attention works: the maths and code of one transformer block](/knowledge/how-attention-works) is the longer account of the mix itself.
 
 The addition is the same residual idea as elsewhere: the block can contribute nothing, and the stream still passes. Stacking blocks is stacking edits. A later block reads the edited stream, not the original token vector, unless every edit in between happened to be zero.
 

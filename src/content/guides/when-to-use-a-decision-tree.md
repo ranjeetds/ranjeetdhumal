@@ -1,7 +1,7 @@
 ---
-title: "When a decision tree is the wrong shape of boundary"
-metaTitle: "When to use a decision tree"
-description: "When a decision tree is the wrong shape of boundary, covering when a flat cut is the wrong family, with a figure, the formula, and a snippet you can run."
+title: "Decision trees: when a box-shaped cut is wrong"
+metaTitle: "When a decision tree cut is wrong"
+description: "Pick a decision tree for boundaries made of yes-or-no cuts on single features, and skip it when a smooth weighted sum would only be copied as a staircase."
 field: machine-learning
 order: 11
 publishedAt: 2026-11-21

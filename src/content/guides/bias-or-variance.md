@@ -1,7 +1,7 @@
 ---
 title: "Bias or variance: which failure you are looking at"
 metaTitle: "Bias or variance"
-description: "Bias or variance: which failure you are looking at, covering which failure the generalization formula is naming, with a diagram and a short code check."
+description: "Separate bias from variance by asking whether the error would survive unlimited data from the same distribution, or would change if you drew a different sample."
 field: statistics
 order: 6
 publishedAt: 2026-11-21

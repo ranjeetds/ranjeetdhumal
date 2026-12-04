@@ -1,7 +1,7 @@
 ---
 title: "Print and assert tensor shapes at the function boundary"
 metaTitle: "Assert tensor shapes at the boundary"
-description: "Print and assert tensor shapes at the function boundary, covering an assert on shape at a function door, with a step-through figure and a short code check."
+description: "Assert tensor shapes where an array enters a function and where a reduction leaves, so a swapped time axis or a dropped batch is caught before the loss."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27

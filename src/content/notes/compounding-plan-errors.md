@@ -1,7 +1,7 @@
 ---
 title: "Multi-step plans compound errors"
 metaTitle: "Multi-step plans compound errors"
-description: "Multi-step plans compound errors, covering the warning, with the probability curve linked, with a diagram, a formula, and a small example you can run."
+description: "In a multi-step plan the second call inherits the first call's miss, so two steps that are each usually right still do not make the pair usually right."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27

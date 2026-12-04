@@ -1,7 +1,7 @@
 ---
 title: "Supervised learning starts with input and target pairs"
 metaTitle: "Supervised learning input-target pairs"
-description: "Supervised learning starts with input and target pairs, covering a four-row table of inputs and targets, with a step-through figure and a short code check."
+description: "Input and target pairs let training choose a function close to the wanted labels, without deciding what a wrong or meaningless label was supposed to mean."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27
@@ -17,7 +17,7 @@ Nothing in that procedure supplies the meaning of the label. If the label is the
 
 ## What the pairs leave out
 
-The pairs are a sample. [How to compute a sample mean and what it says](/knowledge/sample-mean) is the small version of the same warning: a summary of the rows you drew is not a summary of the rows you did not draw. A fit that matches every training pair can still be a bad guess for the next one, and a fit that matches them badly can be the honest answer when the labels are noisy.
+The pairs are a sample. [How to compute a sample mean](/knowledge/sample-mean) is the small version of the same warning: a summary of the rows you drew is not a summary of the rows you did not draw. A fit that matches every training pair can still be a bad guess for the next one, and a fit that matches them badly can be the honest answer when the labels are noisy.
 
 The [When not to replace a written rule with a learned one](/guides/when-not-to-replace-a-rule) is this setup written as a checklist: the input, the target, the loss, and the set the claim is about. Skip one of those and the word "trained" has nothing to attach to.
 

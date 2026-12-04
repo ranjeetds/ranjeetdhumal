@@ -1,7 +1,7 @@
 ---
 title: "Int8 quantization: store a weight on a coarser grid"
 metaTitle: "Int8 quantization of weights"
-description: "Int8 quantization: store a weight on a coarser grid, covering affine quantize of one vector to int8 and back, with a diagram, the formula, and runnable code."
+description: "Int8 quantization replaces each fine-grid weight with a coarser value, and every product and sum downstream sees that coarse number, so the outputs can move."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27

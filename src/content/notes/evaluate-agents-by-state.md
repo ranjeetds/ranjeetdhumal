@@ -1,7 +1,7 @@
 ---
 title: "Evaluating an agent means checking the state"
 metaTitle: "Evaluate agents by checking state"
-description: "Evaluating an agent means checking the state, covering a pointer to the principle and the helper, with a diagram, a formula, and a small example you can run."
+description: "Judge an agent by the state after a known start, such as an event on the calendar or a refused tool absent from the log, not by a score on the final message."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27

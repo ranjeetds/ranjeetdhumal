@@ -1,7 +1,7 @@
 ---
 title: "Positional encoding: the model does not see order for free"
 metaTitle: "Positional encoding"
-description: "Positional encoding: the model does not see order for free, covering position written onto a short sequence, with a diagram, the formula, and runnable code."
+description: "Positional encoding plants order in the token vectors or in their comparison, because attention on a bare set cannot tell which vector stood on the left."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27
@@ -19,7 +19,7 @@ The usual way is to add a positional encoding: a vector that depends on the inde
 
 The encoding marks where a piece sits. It does not mark what the piece means, and it does not let the model see past the window. A position that fell off the front is not encoded as "long ago." It is gone. Relative schemes change which pair of indexes the comparison can see. They still cannot see an index that was not in the sequence.
 
-[How attention works in a transformer](/knowledge/how-attention-works) is the average that this signal feeds. [When attention is the wrong tool](/guides/when-to-use-attention) is the guide.
+[How self-attention works: the maths and code of one transformer block](/knowledge/how-attention-works) is the average that this signal feeds. [When not to use attention](/guides/when-to-use-attention) is the guide.
 
 ## What this does not say
 

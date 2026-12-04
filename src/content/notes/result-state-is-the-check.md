@@ -1,7 +1,7 @@
 ---
 title: "The result state is what an agent test should check"
 metaTitle: "The result state is the check"
-description: "The result state is what an agent test should check, covering a pointer to the state-test page, with a diagram, a formula, and a small example you can run."
+description: "Agent tests should judge the result state afterward, the row, the file, or the unsent draft, because arguments and a tool reply do not prove the act happened."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27

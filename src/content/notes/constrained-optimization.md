@@ -1,7 +1,7 @@
 ---
 title: "Constrained optimization: the penalty is part of the problem"
 metaTitle: "Constrained optimization and penalties"
-description: "Constrained optimization: the penalty is part of the problem, covering a penalty term added to the loss on one variable, with one diagram and runnable code."
+description: "State constrained optimization as a different problem from the free one, where a penalty can raise the loss and still be the answer to the limit you set."
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-27

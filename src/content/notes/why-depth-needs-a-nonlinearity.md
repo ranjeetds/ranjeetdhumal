@@ -1,7 +1,7 @@
 ---
 title: "Why depth needs a nonlinearity between linear maps"
 metaTitle: "Why depth needs a nonlinearity"
-description: "Why depth needs a nonlinearity between linear maps, covering two linear maps collapsing, and the bend that stops it, with a diagram and a short code check."
+description: "Depth can build new structure only with a nonlinearity between linear maps, because stacked weighted sums without that bend collapse into a single linear map."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27
@@ -19,7 +19,7 @@ Depth is a count. A value that passes through one weighted sum and one bend has 
 
 A longer product is a longer list of ways for the slope to vanish or to blow up. A residual path, a careful initial scale, and a normalization are ways to keep the extra operations trainable. They do not by themselves justify the extra operations. The justification is a pattern that a shallow family cannot express at a size you can afford: a hierarchy of local patterns, a function that needs several bends.
 
-[When one linear layer is the whole model](/guides/when-one-layer-is-enough) is one operation in that count. Stack them only when you can say what the next one is allowed to see that the previous one could not build.
+[Why one linear layer can be the whole model](/guides/when-one-layer-is-enough) is one operation in that count. Stack them only when you can say what the next one is allowed to see that the previous one could not build.
 
 ## What this does not say
 

@@ -1,7 +1,7 @@
 ---
 title: "A checklist for keeping neural network training stable"
 metaTitle: "A checklist for stable training"
-description: "A checklist for keeping neural network training stable, covering init, norm, residual, and clip as four checks, with a diagram, the formula, and runnable code."
+description: "Stable training keeps the product of local slopes near a scale a step can use, so early layers do not vanish and one step does not destroy the weights."
 field: deep-learning
 order: 15
 publishedAt: 2026-11-21
@@ -19,7 +19,7 @@ Initialization sets the starting scale of the weights so the first forward pass 
 
 When the loss is NaN, reduce the step size once to see if the surface is merely steep. If a tiny step also fails, inspect the forward pass: an overflow, a division by a standard deviation of zero, a logarithm of a probability that underflowed to zero. When the loss is finite and flat, inspect the gradient norm at the first layer and the last. A last layer with a gradient and a first layer without one is a vanishing product, and the relevant change is the path, not a fancier optimizer.
 
-The [normalization](/studio/normalization) figure is the rescaling in isolation, so you can see what it does to a cloud of points before you bury it in a block. Pair it with the residual idea from [When one linear layer is the whole model](/guides/when-one-layer-is-enough).
+The [normalization](/studio/normalization) figure is the rescaling in isolation, so you can see what it does to a cloud of points before you bury it in a block. Pair it with the residual idea from [Why one linear layer can be the whole model](/guides/when-one-layer-is-enough).
 
 ## What this stops
 

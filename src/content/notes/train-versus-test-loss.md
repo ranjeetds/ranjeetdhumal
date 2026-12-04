@@ -1,7 +1,7 @@
 ---
 title: "Train loss versus test loss: the claim about the next batch"
 metaTitle: "Train loss versus test loss"
-description: "Train loss versus test loss: the claim about the next batch, covering a table that separates the fit from the next batch, with one diagram and runnable code."
+description: "A small train loss describes the fitted batch alone and applies to the next batch only when the family cannot memorise or unseen rows were checked."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27

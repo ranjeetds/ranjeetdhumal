@@ -1,7 +1,7 @@
 ---
 title: "Matrix rank: how many directions survive a linear map"
 metaTitle: "What matrix rank counts"
-description: "Matrix rank: how many directions survive a linear map, covering the rank of a singular 2 by 2 matrix, with one teaching diagram and a snippet you can run."
+description: "Matrix rank counts how many independent directions stay distinct after a linear map, from a full plane at two, to a line at one, to the origin at zero."
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-27

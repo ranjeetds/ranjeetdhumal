@@ -1,7 +1,7 @@
 ---
 title: "Ablation tests: remove one piece and read the table"
 metaTitle: "Ablation tests"
-description: "Ablation tests: remove one piece and read the table, covering a two-column comparison with one component removed, with a diagram and a short code check."
+description: "An ablation credits a score gap to one removed piece, but the credit fails if the learning rate, parameter count, or training run changed as well."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27

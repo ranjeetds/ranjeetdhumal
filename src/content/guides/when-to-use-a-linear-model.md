@@ -1,7 +1,7 @@
 ---
-title: "When a linear model is enough"
-metaTitle: "When a linear model is enough"
-description: "When a linear model is enough, covering when a linear model is the right family, with a diagram, the formula, and a runnable snippet you can try yourself."
+title: "When to use a linear model"
+metaTitle: "When to use a linear model"
+description: "Start with a linear model when you want a flat cut and readable weights, and move on only after it loses to the majority class or the mean on held-out rows."
 field: machine-learning
 order: 10
 publishedAt: 2026-11-21

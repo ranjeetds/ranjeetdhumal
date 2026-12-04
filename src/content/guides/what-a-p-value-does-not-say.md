@@ -1,7 +1,7 @@
 ---
 title: "What a p-value does not say"
 metaTitle: "What a p-value does not say"
-description: "What a p-value does not say, covering the limits of a p-value, which pass^k links to, with a diagram, the formula, and a short example you can run yourself."
+description: "A small p-value says a summary this extreme would be rare if nothing were happening, without stating how likely that story is or how large the effect is."
 field: statistics
 order: 7
 publishedAt: 2026-11-21

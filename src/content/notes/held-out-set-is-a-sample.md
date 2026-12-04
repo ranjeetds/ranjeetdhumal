@@ -1,7 +1,7 @@
 ---
 title: "A held-out set is still a sample, not the population"
 metaTitle: "A held-out set is still a sample"
-description: "A held-out set is still a sample, not the population, covering a held-out mean that still has a sample size, with a diagram, the formula, and runnable code."
+description: "Treat a held-out score as a mean over one finite sample, because another draw of the same size can move it, and a smaller gap does not order the two models."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27
@@ -13,7 +13,7 @@ objectives:
 
 Holding out a set protects you from one failure: fitting the rows you then brag about. It does not turn those rows into the population. The score is a mean over a finite sample. A different draw of the same size can move the mean, especially when the set is small or the metric is dominated by a few rows. Two models whose scores differ by less than that movement are not ordered, however firmly a table sorts them.
 
-[How to compute a sample mean and what it says](/knowledge/sample-mean) is the underlying fact. [Data leakage: how to spot and prevent it](/knowledge/data-leakage) is the failure mode the holdout was meant to stop. Both can be in good shape and the number can still be a noisy mean. Look at the size. Look at the rows the metric depends on. If a handful of items account for the gap between two systems, the gap is a fact about those items.
+[How to compute a sample mean](/knowledge/sample-mean) is the underlying fact. [Data leakage: how to spot and prevent it](/knowledge/data-leakage) is the failure mode the holdout was meant to stop. Both can be in good shape and the number can still be a noisy mean. Look at the size. Look at the rows the metric depends on. If a handful of items account for the gap between two systems, the gap is a fact about those items.
 
 ## What "the same distribution" is hiding
 

@@ -1,7 +1,7 @@
 ---
 title: "Convex functions: when a local minimum is the minimum"
 metaTitle: "When a local minimum is the minimum"
-description: "Convex functions: when a local minimum is the minimum, covering a chord test on a convex and a non-convex function, with a diagram and a short code check."
+description: "Convex functions make every local minimum the global one, which a linear model's squared error often has and a ridge between two valleys lacks."
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-27

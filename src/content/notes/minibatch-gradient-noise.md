@@ -1,7 +1,7 @@
 ---
 title: "Minibatch gradient noise: one row versus the full batch"
 metaTitle: "Minibatch gradient noise"
-description: "Minibatch gradient noise: one row versus the full batch, covering the gradient of one row versus all four rows, with a diagram, the formula, and runnable code."
+description: "Minibatch gradient noise appears when the step follows a handful of rows rather than the full mean, so the next handful can point somewhere else."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27
@@ -17,7 +17,7 @@ A smaller batch is a noisier slope and a cheaper step. A batch of one follows th
 
 ## What the noise is not
 
-The noise is not a substitute for a held-out set, and it is not regularization by itself. It changes which steps you take. It does not change the loss. If every batch contains the same leaked feature, every noisy slope still points along the leak. [How to compute a sample mean and what it says](/knowledge/sample-mean) is the identical distinction, one level down: the mean of the rows in hand is not the mean of the process.
+The noise is not a substitute for a held-out set, and it is not regularization by itself. It changes which steps you take. It does not change the loss. If every batch contains the same leaked feature, every noisy slope still points along the leak. [How to compute a sample mean](/knowledge/sample-mean) is the identical distinction, one level down: the mean of the rows in hand is not the mean of the process.
 
 [Training loss curves and what the learning rate does](/knowledge/training-loss-curves) watches a walk that, on its designed surface, has no batch noise. Real training adds this second wobble on top of the shape of the surface.
 

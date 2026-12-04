@@ -1,7 +1,7 @@
 ---
 title: "Greedy decoding always takes the tallest next token"
 metaTitle: "Greedy decoding"
-description: "Greedy decoding always takes the tallest next token, covering argmax on one next-token distribution, with a figure, the formula, and a snippet you can run."
+description: "Greedy decoding appends the highest-scoring next token and never steps back, so an early favorite can lock the rest of one brittle sequence."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27

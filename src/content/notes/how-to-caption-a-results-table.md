@@ -1,7 +1,7 @@
 ---
 title: "How to caption a results table so the number is interpretable"
 metaTitle: "How to caption a results table"
-description: "How to caption a results table so the number is interpretable, covering a caption that states sample size, split, and metric, with a diagram and code."
+description: "A results table can state scores for each system under a metric on a named set, and it can support a cause only when size, data, and budget do not also differ."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27

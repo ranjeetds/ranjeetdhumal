@@ -1,7 +1,7 @@
 ---
 title: "The data split is part of the result"
 metaTitle: "The data split is part of the result"
-description: "The data split is part of the result, covering one model scored on two different splits, with a diagram, the formula, and a short example you can run yourself."
+description: "The data split shapes a reported score together with budget, model size, and metric, so changing any of them means that number is no longer evidence."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27

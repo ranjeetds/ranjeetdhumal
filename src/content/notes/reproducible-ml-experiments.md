@@ -1,7 +1,7 @@
 ---
 title: "Reproducible ML experiments: seed, split, and command"
 metaTitle: "Reproducible ML experiments"
-description: "Reproducible ML experiments: seed, split, and command, covering the seed, split, and command needed to rerun one number, with one diagram and runnable code."
+description: "Reproducible ML experiments supply the data, split, seed, budget, metric, and model description an outsider needs to obtain the comparison you reported."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27

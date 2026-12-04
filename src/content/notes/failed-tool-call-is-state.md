@@ -1,7 +1,7 @@
 ---
 title: "A failed tool call is still the next state"
 metaTitle: "A failed tool call is still state"
-description: "A failed tool call is still the next state, covering the definition, with the 404 payload linked, with a diagram, a formula, and a small example you can run."
+description: "A failed tool call leaves the account, file, or request unchanged, and that outcome becomes the next observation so later steps cannot assume success."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27

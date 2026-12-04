@@ -1,7 +1,7 @@
 ---
 title: "When not to replace a written rule with a learned one"
 metaTitle: "When not to replace a written rule"
-description: "When not to replace a written rule with a learned one, covering when estimating a rule from examples adds a way to be wrong, with one diagram and runnable code."
+description: "Keep a written rule you can already state, since a learned search adds a way to be wrong unless you name the family, the score, and the unseen rows."
 field: machine-learning
 order: 9
 publishedAt: 2026-11-21

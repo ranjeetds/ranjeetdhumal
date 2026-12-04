@@ -1,7 +1,7 @@
 ---
 title: "A goal is not the reward signal you are scoring"
 metaTitle: "A goal is not the reward signal"
-description: "A goal is not the reward signal you are scoring, covering the definition, with the proxy-reward fixture linked, with a diagram, the formula, and runnable code."
+description: "Tell a reward signal apart from the outcome you wanted, because a loss, a wrapper number, or a thumbs-up is a proxy unless improving it improves nothing else."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27

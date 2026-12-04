@@ -1,7 +1,7 @@
 ---
 title: "A neural network as a computation graph"
 metaTitle: "A neural network as a computation graph"
-description: "A neural network as a computation graph, covering a three-node graph of the forward pass, with a diagram, the formula, and a short example you can run yourself."
+description: "Read a computation graph from leaves of inputs and weights, through products, sums, and bends, up to the loss, and treat a layer as a named repeated block."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27

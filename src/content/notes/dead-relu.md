@@ -1,7 +1,7 @@
 ---
 title: "Dead ReLU: a negative input and a zero local slope"
 metaTitle: "Dead ReLU and a zero slope"
-description: "Dead ReLU: a negative input and a zero local slope, covering a negative input whose local slope is zero, with a step-through figure and a short code check."
+description: "A dead ReLU is a unit parked on a negative input, which zeroes its local slope and freezes any weight update even while away from a true minimum."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27

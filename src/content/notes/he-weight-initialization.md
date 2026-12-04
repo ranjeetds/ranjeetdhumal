@@ -1,7 +1,7 @@
 ---
 title: "He initialization and the first slope of a layer"
 metaTitle: "He initialization and the first slope"
-description: "He initialization and the first slope of a layer, covering He versus a too-small draw on one layer, with a figure, the formula, and a snippet you can run."
+description: "He initialization scales small random weights so a sum of many inputs neither explodes nor vanishes, which sets the first activations and the first slope."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27

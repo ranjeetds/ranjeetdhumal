@@ -1,7 +1,7 @@
 ---
 title: "How softmax turns scores into probabilities"
 metaTitle: "How softmax works"
-description: "How softmax turns scores into probabilities, covering softmax on three scores, with a diagram, the formula, and a runnable snippet you can try yourself."
+description: "Softmax exponentiates a list of scores and divides by the total, yielding positive weights that add to one even when the scores are nonsense."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27
@@ -13,7 +13,7 @@ objectives:
 
 A softmax takes a list of scores, exponentiates them, and divides by the total. The results are positive and add to one. That is the guarantee. It is why a row of attention weights can be read as a weighted average, and why a vector of next-token scores can be read as a distribution to sample from. The function does not look at the world. Any list of scores, including a nonsense list, comes out adding to one.
 
-[How attention works in a transformer](/knowledge/how-attention-works) uses the row that adds to one as the weights on values. [Next-token distribution](/studio/next-token) uses it over a toy vocabulary. The same function, two different sets of alternatives. Sharing the function does not make a weight over positions into a probability that a token is true.
+[How self-attention works: the maths and code of one transformer block](/knowledge/how-attention-works) uses the row that adds to one as the weights on values. [Next-token distribution](/studio/next-token) uses it over a toy vocabulary. The same function, two different sets of alternatives. Sharing the function does not make a weight over positions into a probability that a token is true.
 
 ## The check that is still missing
 

@@ -1,7 +1,7 @@
 ---
 title: "What a benchmark measures, and what it ignores"
 metaTitle: "What a benchmark measures"
-description: "What a benchmark measures, and what it ignores, covering inputs, scorer, and the behavior a metric ignores, with a diagram, the formula, and runnable code."
+description: "A benchmark fixes inputs, a checker, and a metric so two systems can be compared, yet a high score can miss behaviour the metric never charges for."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27
@@ -13,7 +13,7 @@ objectives:
 
 A benchmark is a task someone assembled: inputs, reference outputs or a checker, and a metric. It is useful because it is fixed. Two systems can be compared. It is dangerous because the fixed task stands in for a job that is larger, messier, and not fixed. A system can be excellent at the benchmark and fail the job, if the job depends on a behaviour the metric does not charge for.
 
-[When accuracy rises while rare-class recall falls](/knowledge/accuracy-can-hide-recall) is the same compression inside one table of labels. A benchmark adds a public audience and a training incentive. Once people train on the benchmark, or on data that looks like it, the score stops being a surprise sample and becomes a target. [A goal is not the reward signal you are scoring](/knowledge/goal-is-not-the-reward) is that shift. The benchmark did not become invalid on the day it was published. It becomes a weaker stand-in as soon as the system is optimized for it.
+[Accuracy can rise while rare-class recall falls](/knowledge/accuracy-can-hide-recall) is the same compression inside one table of labels. A benchmark adds a public audience and a training incentive. Once people train on the benchmark, or on data that looks like it, the score stops being a surprise sample and becomes a target. [A goal is not the reward signal you are scoring](/knowledge/goal-is-not-the-reward) is that shift. The benchmark did not become invalid on the day it was published. It becomes a weaker stand-in as soon as the system is optimized for it.
 
 ## What to ask before quoting it
 

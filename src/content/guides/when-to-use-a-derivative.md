@@ -1,7 +1,7 @@
 ---
 title: "When to use a derivative instead of a lookup table"
 metaTitle: "When to use a derivative"
-description: "When to use a derivative instead of a lookup table, covering when a local slope is the right question, with one teaching diagram and a snippet you can run."
+description: "Use a derivative when a small step against the local slope should move the loss downhill, and shorten the step if it is large beside the bend of the surface."
 field: mathematics
 order: 4
 publishedAt: 2026-11-21

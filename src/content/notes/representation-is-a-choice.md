@@ -1,7 +1,7 @@
 ---
 title: "A representation is a choice of what to write down"
 metaTitle: "A representation is a choice"
-description: "A representation is a choice of what to write down, covering two encodings of one object, with embeddings linked, with a diagram and a short code check."
+description: "Picking a representation, coordinates or a bitmap or a paragraph, decides whether the next chess operation is cheap and whether needed distinctions survive."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27

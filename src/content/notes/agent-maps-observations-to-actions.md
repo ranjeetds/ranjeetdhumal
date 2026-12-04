@@ -1,7 +1,7 @@
 ---
 title: "An agent maps observations to actions"
 metaTitle: "An agent maps observations to actions"
-description: "An agent maps observations to actions, covering the definition, with the typed step linked, with a diagram, a formula, and a small example you can run."
+description: "An agent needs only each observation tied to an action, so a thermostat or a chess player qualifies, and text qualifies only where text can change the world."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27

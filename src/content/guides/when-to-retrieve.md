@@ -1,7 +1,7 @@
 ---
 title: "When to retrieve a passage instead of answering from weights"
 metaTitle: "When to retrieve instead of answering"
-description: "When to retrieve a passage instead of answering from weights, covering retrieve versus answering from the weights alone, with one diagram and runnable code."
+description: "Retrieve a passage when a changed policy, contract, or never-trained page is the authority, and put a fixed paragraph in the prompt if that already suffices."
 field: rag
 order: 19
 publishedAt: 2026-11-21

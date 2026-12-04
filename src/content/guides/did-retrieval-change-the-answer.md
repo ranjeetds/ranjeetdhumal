@@ -1,7 +1,7 @@
 ---
 title: "How to tell whether retrieval changed the answer"
 metaTitle: "Did retrieval change the answer"
-description: "How to tell whether retrieval changed the answer, covering asking again after the passage is removed, with one teaching diagram and a snippet you can run."
+description: "See whether retrieval changed the answer by separating a model that ignored the passages from a hit dropped because only three candidates were kept."
 field: rag
 order: 21
 publishedAt: 2026-11-21

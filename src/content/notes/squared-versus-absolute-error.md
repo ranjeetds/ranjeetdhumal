@@ -1,7 +1,7 @@
 ---
 title: "Squared error versus absolute error on the same miss"
 metaTitle: "Squared versus absolute error"
-description: "Squared error versus absolute error on the same miss, covering the same gap under square and absolute value, with a diagram, the formula, and runnable code."
+description: "Squared error charges the square of a miss, making one far prediction costlier than many small ones, while absolute error charges only the raw distance."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27

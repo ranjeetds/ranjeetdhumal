@@ -1,7 +1,7 @@
 ---
 title: "The chain rule: multiplying slopes through two functions"
 metaTitle: "The chain rule for two functions"
-description: "The chain rule: multiplying slopes through two functions, covering the product of two scalar derivatives, with a step-through figure and a short code check."
+description: "The chain rule multiplies the slope of y with respect to u by the slope of u with respect to x, and each extra function adds one more factor."
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-27

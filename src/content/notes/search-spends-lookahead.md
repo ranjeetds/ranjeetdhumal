@@ -1,7 +1,7 @@
 ---
 title: "Search spends look-ahead you have not taken yet"
 metaTitle: "Search spends look-ahead"
-description: "Search spends look-ahead you have not taken yet, covering branching in words, with budgeted A-star linked, with a diagram, the formula, and runnable code."
+description: "Search spends look-ahead over states and moves toward a goal, and breadth-first, depth-first, and A-star differ only in the order that budget is spent."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27

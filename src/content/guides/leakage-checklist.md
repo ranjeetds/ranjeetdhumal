@@ -1,7 +1,7 @@
 ---
-title: "A leakage checklist to run before you fit"
-metaTitle: "A leakage checklist before you fit"
-description: "A leakage checklist to run before you fit, covering a checklist before fit, linked to the worked leak, with one teaching diagram and a snippet you can run."
+title: "Data leakage checklist: how to spot and prevent it"
+metaTitle: "Data leakage checklist"
+description: "A leakage checklist, run before you fit, checks that test rows never touched the features, the family, the decision to stop, or the threshold you will report."
 field: machine-learning
 order: 12
 publishedAt: 2026-11-21

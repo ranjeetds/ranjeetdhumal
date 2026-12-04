@@ -1,7 +1,7 @@
 ---
 title: "A sample is not the population: when a mean overclaims"
 metaTitle: "A sample is not the population"
-description: "A sample is not the population: when a mean overclaims, covering when a sample mean is the wrong claim about everyone, with one diagram and runnable code."
+description: "A sample mean averages only the rows you hold, so a long right tail can put that average where few cases sit, including the unseen cases you will be judged on."
 field: mathematics
 order: 1
 publishedAt: 2026-11-21
@@ -19,7 +19,7 @@ Shape is what the mean throws away. A pile on the left with a long tail on the r
 
 Write down three objects before you quote a number. The population you claim to speak about. The rule that produced the rows you have. The summary you computed. If you cannot name the rule, you do not know which part of the population is missing, and the summary is a description of a file.
 
-The [sample and its mean](/studio/sample-mean) is this picture on a designed population, so you can redraw the sample and watch the mean move while the population stays put. The [How to compute a sample mean and what it says](/knowledge/sample-mean) keeps the same distinction in prose.
+The [sample and its mean](/studio/sample-mean) is this picture on a designed population, so you can redraw the sample and watch the mean move while the population stays put. The [How to compute a sample mean](/knowledge/sample-mean) keeps the same distinction in prose.
 
 ## What this stops
 

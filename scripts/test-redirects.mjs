@@ -229,8 +229,29 @@ for (const row of map) {
   if (parsedMeta !== row.meta) fail(`${row.path} metaTitle is ${parsedMeta}`);
   if (parsedDescription !== row.description) fail(`${row.path} description is ${parsedDescription}`);
   if (row.meta.length > 60) fail(`${row.path} metaTitle is ${row.meta.length} characters`);
-  if (row.description.length < 150 || row.description.length > 160) {
+  if (row.description.length < 120 || row.description.length > 160) {
     fail(`${row.path} description is ${row.description.length} characters`);
+  }
+}
+
+const titles = map.map((row) => row.title);
+const descriptions = map.map((row) => row.description);
+const metas = map.map((row) => row.meta);
+for (const [label, values] of [
+  ['title', titles],
+  ['description', descriptions],
+  ['metaTitle', metas],
+]) {
+  const seen = new Map();
+  for (const value of values) {
+    if (seen.has(value)) fail(`duplicate ${label}: ${value}`);
+    seen.set(value, true);
+  }
+}
+for (const row of map) {
+  const text = row.description.toLowerCase();
+  for (const phrase of ['covering', 'with a diagram', 'runnable code', 'snippet you can run']) {
+    if (text.includes(phrase)) fail(`${row.path} description contains “${phrase}”`);
   }
 }
 

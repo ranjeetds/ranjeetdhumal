@@ -1,7 +1,7 @@
 ---
 title: "Permissions are a constraint the environment enforces"
 metaTitle: "Permissions constrain the environment"
-description: "Permissions are a constraint the environment enforces, covering a pointer to the permissions page, with a figure, the formula, and a snippet you can run."
+description: "Permissions fix which calls exist, which arguments stay in range, and who may trigger them, since a prompt sentence cannot fence an exposed shell."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27
@@ -13,7 +13,7 @@ objectives:
 
 The environment defines the actions. If the program does not expose a delete tool, the agent cannot delete, however the proposal is worded. If the program exposes a shell, the agent has every action the shell has, and a sentence in the prompt is not a fence around it. Permissions are this boundary stated as a constraint the environment enforces: which calls exist, which arguments are in range, which users may trigger them.
 
-[When a written rule still beats learning](/knowledge/when-rules-beat-learning) is the general preference for a written constraint over a learned one. A permission is that preference applied to tools. The check runs in the program, on the call, before the effect. A refusal written by the model is a continuation. It does not bind the next continuation.
+[Why a written rule can beat a learned model](/knowledge/when-rules-beat-learning) is the general preference for a written constraint over a learned one. A permission is that preference applied to tools. The check runs in the program, on the call, before the effect. A refusal written by the model is a continuation. It does not bind the next continuation.
 
 ## What to narrow
 

@@ -1,7 +1,7 @@
 ---
 title: "Residual connections: y equals x plus f(x)"
 metaTitle: "Residual connections"
-description: "Residual connections: y equals x plus f(x), covering the residual equation, with a diagram, the formula, and runnable code in practice before the pitfalls."
+description: "Residual connections add the block change to the input, so a block that emits nothing preserves the representation and still offers a path for the slope."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27

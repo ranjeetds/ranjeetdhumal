@@ -1,7 +1,7 @@
 ---
 title: "Precision and recall from a confusion matrix"
 metaTitle: "Precision and recall"
-description: "Precision and recall from a confusion matrix, covering precision and recall on one confusion matrix, with a figure, the formula, and a snippet you can run."
+description: "Precision and recall convert four confusion counts into the mistake you will quote, often a different number from the loss the search is shrinking."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-28
@@ -66,6 +66,6 @@ The first path is a column. Suppose one column is “refund issued,” and the t
 
 The second path is a choice. You try five feature sets, look at the test score each time, and keep the best. The test rows have entered the choice. The number you quote is the best of five looks at those rows, which is smaller than the error you should expect on a fresh batch. The same thing happens when you stop training at the epoch where the test loss was lowest, and then report that lowest number.
 
-The short notes [When accuracy rises while rare-class recall falls](/knowledge/accuracy-can-hide-recall) and [Data leakage: how to spot and prevent it](/knowledge/data-leakage) cover those two failures on their own. Together with this chapter they are the standard the earlier models have to meet: a metric that matches the mistake you care about, on rows the procedure did not use, with no column that contains the answer.
+The short notes [Accuracy can rise while rare-class recall falls](/knowledge/accuracy-can-hide-recall) and [Data leakage: how to spot and prevent it](/knowledge/data-leakage) cover those two failures on their own. Together with this chapter they are the standard the earlier models have to meet: a metric that matches the mistake you care about, on rows the procedure did not use, with no column that contains the answer.
 
 The network path starts from this same loss and this same split. It adds a graph you can no longer read as one line.

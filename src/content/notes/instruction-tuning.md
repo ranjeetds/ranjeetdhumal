@@ -1,7 +1,7 @@
 ---
 title: "How instruction data changes which continuations are likely"
 metaTitle: "How instruction data changes continuations"
-description: "How instruction data changes which continuations are likely, covering the same base model aimed at two different target styles, with a diagram and code."
+description: "Instruction data pairs each prefix with a wanted continuation, so after training a short request can elicit an answer, a refusal, or a formatted result."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27

@@ -1,7 +1,7 @@
 ---
 title: "Byte pair encoding: the merge choices in a tokenizer"
 metaTitle: "Byte pair encoding merges"
-description: "Byte pair encoding: the merge choices in a tokenizer, covering the BPE merge decision, with a diagram, the formula, and a short example you can run yourself."
+description: "Byte pair encoding turns frequent strings into short integer sequences, so a leading space or a split word is a different lookup with no shared meaning."
 field: generative
 order: 16
 publishedAt: 2026-11-21

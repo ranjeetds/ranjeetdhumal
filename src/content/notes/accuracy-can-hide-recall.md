@@ -1,7 +1,7 @@
 ---
-title: "When accuracy rises while rare-class recall falls"
-metaTitle: "When accuracy hides a falling recall"
-description: "When accuracy rises while rare-class recall falls, covering ten rows where accuracy and recall move apart, with a diagram, the formula, and runnable code."
+title: "Accuracy can rise while rare-class recall falls"
+metaTitle: "Accuracy can hide rare-class recall"
+description: "Watch rare-class recall whenever accuracy climbs, because a majority-heavy table lets a model raise the overall hit rate by neglecting the scarce rows."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27

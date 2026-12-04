@@ -1,7 +1,7 @@
 ---
-title: "When to compare vectors with a dot product"
-metaTitle: "When to use a dot product"
-description: "When to compare vectors with a dot product, covering when a dot product is the comparison you want, with a figure, the formula, and a snippet you can run."
+title: "How a dot product compares two vectors"
+metaTitle: "How a dot product compares vectors"
+description: "Compare vectors with a dot product once each has length one, so the number is the cosine of the angle rather than a bonus for simply being long."
 field: mathematics
 order: 2
 publishedAt: 2026-11-21

@@ -1,7 +1,7 @@
 ---
 title: "Observe, decide, act: the order of one agent cycle"
 metaTitle: "Observe, then decide, then act"
-description: "Observe, decide, act: the order of one agent cycle, covering three calls in order, linked to the loop equation, with a diagram, the formula, and runnable code."
+description: "One agent cycle reads an observation, chooses an action, performs it, and reads again, and that action is justified only by the observation just read."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27

@@ -1,7 +1,7 @@
 ---
 title: "K-means clustering when there is no target column"
 metaTitle: "K-means clustering without a target"
-description: "K-means clustering when there is no target column, covering k-means on unlabeled points, with a diagram, the formula, and a short example you can run yourself."
+description: "K-means puts nearby rows in groups when you have no target column yet, and the groups depend on the features and the method, not on a purpose you named."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27

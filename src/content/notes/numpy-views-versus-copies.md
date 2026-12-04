@@ -1,7 +1,7 @@
 ---
 title: "A NumPy view is not a copy"
 metaTitle: "A NumPy view is not a copy"
-description: "A NumPy view is not a copy, covering a slice view whose write changes the base, with a diagram, the formula, and a runnable snippet you can try yourself."
+description: "A NumPy view from a slice, transpose, or reshape shares one memory block, so an edit changes the original too, while a copy allocates a separate block."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27

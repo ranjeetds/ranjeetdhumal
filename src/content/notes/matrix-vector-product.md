@@ -1,7 +1,7 @@
 ---
 title: "How a matrix-vector product maps inputs to outputs"
 metaTitle: "How a matrix-vector product works"
-description: "How a matrix-vector product maps inputs to outputs, covering multiplying a small matrix by a vector, with a figure, the formula, and a snippet you can run."
+description: "A matrix-vector product builds each output from the columns, and the image of a sum is the sum of the images, so those columns are the whole map."
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-27
@@ -13,7 +13,7 @@ objectives:
 
 A matrix takes a vector in and returns a vector out, and it does so linearly: the image of a sum is the sum of the images, and the image of a scaled vector is the scaled image. The columns are the images of the basis vectors. A vector with coordinates (x, y) goes to x times the first column plus y times the second. You do not need a separate story for each input. The columns are the whole map.
 
-[When a weight matrix is the map you meant](/guides/weight-matrix-as-a-map) writes this down. [Linear map](/studio/linear-map) draws it in the plane: the ink arrows are the columns, the grey circle is the unit circle, and the amber curve is where the circle went. Stretch, rotate, shear, and a map that drops one axis are different columns, not different kinds of object.
+[A weight matrix is a linear map](/guides/weight-matrix-as-a-map) writes this down. [Linear map](/studio/linear-map) draws it in the plane: the ink arrows are the columns, the grey circle is the unit circle, and the amber curve is where the circle went. Stretch, rotate, shear, and a map that drops one axis are different columns, not different kinds of object.
 
 ## What linearity forbids
 

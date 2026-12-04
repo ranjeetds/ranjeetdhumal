@@ -1,7 +1,7 @@
 ---
-title: "When a tool is the right interface"
-metaTitle: "When a tool is the right interface"
-description: "When a tool is the right interface, covering when a tool is the right seam, with a diagram, the formula, and runnable code in practice before the pitfalls."
+title: "When to use a tool instead of a longer prompt"
+metaTitle: "When to use a tool"
+description: "Reach for a tool interface only when a schema can reject a bad request before it runs, since a caution written in the prompt will not do that job."
 field: agents
 order: 23
 publishedAt: 2026-11-21

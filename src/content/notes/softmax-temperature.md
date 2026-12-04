@@ -1,7 +1,7 @@
 ---
 title: "How temperature changes softmax sampling"
 metaTitle: "How temperature changes sampling"
-description: "How temperature changes softmax sampling, covering dividing logits by temperature before softmax, with a diagram, a formula, and a small example you can run."
+description: "Temperature scales scores before softmax sampling: below one the top token takes nearly all the mass, and above one unlikely tokens stay in the draw."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27

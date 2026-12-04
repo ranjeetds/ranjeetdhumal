@@ -1,7 +1,7 @@
 ---
 title: "A memory store the agent loop can read"
 metaTitle: "A memory store the loop can read"
-description: "A memory store the agent loop can read, covering a pointer to the memory-state page, with a diagram, the formula, and a short example you can run yourself."
+description: "Use a memory store for facts the program writes after a tool return, a confirmation, or a read, and treat scrollback as a log until a line is still true."
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-11-27

@@ -1,7 +1,7 @@
 ---
 title: "What a gradient is: the local slope of a loss"
 metaTitle: "What a gradient is"
-description: "What a gradient is: the local slope of a loss, covering the local slope of a scalar loss, with a diagram, the formula, and a short example you can run yourself."
+description: "A gradient lists local partial slopes of a loss, points to the fastest increase, and its length estimates the drop from a tiny step the other way."
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-27

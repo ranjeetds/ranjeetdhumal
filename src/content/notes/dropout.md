@@ -1,7 +1,7 @@
 ---
 title: "Dropout: a random mask and the inverted scale"
 metaTitle: "Dropout masks and inverted scale"
-description: "Dropout: a random mask and the inverted scale, covering a Bernoulli mask and the inverted scale, with a diagram, a formula, and a small example you can run."
+description: "Train with dropout by zeroing a random subset of units and scaling the survivors so the expected sum holds, which discourages features that need one partner."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27

@@ -1,7 +1,7 @@
 ---
-title: "When a weight matrix is the map you meant"
-metaTitle: "When a weight matrix is the map"
-description: "When a weight matrix is the map you meant, covering when to treat a weight matrix as a map, with a diagram, a formula, and a small example you can run."
+title: "A weight matrix is a linear map"
+metaTitle: "A weight matrix is a linear map"
+description: "A weight matrix maps vectors to vectors, stretching some directions and sending others to zero, and anything sent to zero cannot be recovered by a later layer."
 field: mathematics
 order: 3
 publishedAt: 2026-11-21

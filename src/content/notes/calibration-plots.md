@@ -1,7 +1,7 @@
 ---
 title: "Calibration plots: does the stated probability match the frequency"
 metaTitle: "Calibration plots for predicted probabilities"
-description: "Calibration plots: does the stated probability match the frequency, covering binning predictions and comparing them to outcomes, with a diagram and code."
+description: "Check calibration on forecasts that stated a similar chance, trusting it only when the event happens in about eight of every ten such cases."
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-27

@@ -1,7 +1,7 @@
 ---
 title: "Tokens are ids from a vocabulary, not words"
 metaTitle: "Tokens are ids, not words"
-description: "Tokens are ids from a vocabulary, not words, covering encoding one word into vocabulary ids, with a diagram, a formula, and a small example you can run."
+description: "Tokens reach the model as vocabulary ids chosen before the prompt, so a common word may be one id while a rare name or a string of digits is split into several."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27

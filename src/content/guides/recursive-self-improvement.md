@@ -1,7 +1,7 @@
 ---
 title: "Recursive self-improvement: four papers, four different claims"
 metaTitle: "Recursive self-improvement, four papers"
-description: "Recursive self-improvement: four papers, four different claims, covering the four-paper comparison, with SWE-bench named as Verified, with a diagram and code."
+description: "Recursive self-improvement names four claims: a Gödel machine rewrites itself only after a utility proof, while later systems freeze the weights."
 field: improvement
 order: 26
 publishedAt: 2026-11-25

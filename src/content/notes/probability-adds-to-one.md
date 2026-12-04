@@ -1,7 +1,7 @@
 ---
 title: "Probability weights that must add to one"
 metaTitle: "Probability weights that add to one"
-description: "Probability weights that must add to one, covering rejecting weights that do not sum to one, with a diagram, a formula, and a small example you can run."
+description: "Probability weights over a complete set of outcomes are never negative and add to one, and a mean multiplies each value by its weight before summing."
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-27
@@ -13,7 +13,7 @@ objectives:
 
 A probability is weight on outcomes. The weights are never negative. Over a set of outcomes you have agreed is complete — one of them will happen, and not two — the weights add to one. The mean of a quantity, under that assignment, is the sum of each value times its weight. That is the whole calculus this notebook needs. Everything else is a question about whether a particular number deserves the name.
 
-A frequency in a sample is one way to set the weights: the share of rows in which the event occurred. [How to compute a sample mean and what it says](/knowledge/sample-mean) warns that the share is about the rows. A model's score, passed through a softmax, adds to one by arithmetic. [How softmax turns scores into probabilities](/knowledge/softmax) separates that arithmetic from the frequency check.
+A frequency in a sample is one way to set the weights: the share of rows in which the event occurred. [How to compute a sample mean](/knowledge/sample-mean) warns that the share is about the rows. A model's score, passed through a softmax, adds to one by arithmetic. [How softmax turns scores into probabilities](/knowledge/softmax) separates that arithmetic from the frequency check.
 
 ## What the weights let you do
 

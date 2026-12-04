@@ -1,7 +1,7 @@
 ---
 title: "Attention cost grows with the square of the length"
 metaTitle: "Attention cost grows with length squared"
-description: "Attention cost grows with the square of the length, covering the n-squared count of attention scores, with one teaching diagram and a snippet you can run."
+description: "Attention compares every query with every key, so doubling the sequence length quadruples the pairings, while the linear layers around the block stay linear."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27
@@ -13,7 +13,7 @@ objectives:
 
 In the usual attention head, each position produces a query and a key. Scoring every query against every key is a comparison per pair. A sequence of length n has about n times n pairs, and each comparison is a dot product of the head's width. The values are then mixed with those weights, another pass of the same shape. Double the sequence and the pair-comparisons quadruple. The linear layers around the block do not. They grow with n, not with n times n. Past a moderate length, the quadratic term is the one you feel.
 
-[How attention works in a transformer](/knowledge/how-attention-works) describes the weighted average. This note is only the bill for computing it. The average is well-defined at any length that fits. Fitting is the constraint. The scores alone are an n by n table per head, per layer, and the backward pass wants them or must recompute them.
+[How self-attention works: the maths and code of one transformer block](/knowledge/how-attention-works) describes the weighted average. This note is only the bill for computing it. The average is well-defined at any length that fits. Fitting is the constraint. The scores alone are an n by n table per head, per layer, and the backward pass wants them or must recompute them.
 
 ## What people change
 

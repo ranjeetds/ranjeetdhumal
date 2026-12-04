@@ -1,7 +1,7 @@
 ---
 title: "A random seed makes a draw repeatable"
 metaTitle: "A random seed makes a draw repeatable"
-description: "A random seed makes a draw repeatable, covering two draws from one seed that match, with one diagram, the formula, and a runnable snippet beside the check."
+description: "A random seed locks the generator stream so the same library and the same draws repeat, while one extra draw for logging shifts every later number."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27

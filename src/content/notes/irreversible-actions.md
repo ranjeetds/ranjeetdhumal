@@ -1,7 +1,7 @@
 ---
 title: "Some actions cannot be undone"
 metaTitle: "Some actions cannot be undone"
-description: "Some actions cannot be undone, covering the classification, with saga and terminal effects linked, with a figure, the formula, and a snippet you can run."
+description: "Irreversible sends, payments, deletions, and overwrites leave the prior state unreachable, unlike taking a move back or deleting a draft you just wrote."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27

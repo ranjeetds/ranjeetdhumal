@@ -1,7 +1,7 @@
 ---
-title: "When one linear layer is the whole model"
-metaTitle: "When one linear layer is enough"
-description: "When one linear layer is the whole model, covering when one linear map is the whole model, with a diagram, a formula, and a small example you can run."
+title: "Why one linear layer can be the whole model"
+metaTitle: "Why one linear layer can suffice"
+description: "Name each axis of one linear layer before calling it the whole model, because a silent transpose can fit another function while the loss still falls."
 field: deep-learning
 order: 13
 publishedAt: 2026-11-21

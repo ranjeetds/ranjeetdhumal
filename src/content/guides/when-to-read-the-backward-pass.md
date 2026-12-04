@@ -1,7 +1,7 @@
 ---
-title: "When to read the backward pass"
-metaTitle: "When to read the backward pass"
-description: "When to read the backward pass, covering when to read the backward pass, with the numeric graph linked, with one teaching diagram and a snippet you can run."
+title: "How to read a neural network backward pass"
+metaTitle: "How to read the backward pass"
+description: "Read the backward pass by asking, at each node, how the loss would move if that output grew a little and how the change reaches every input of the node."
 field: deep-learning
 order: 14
 publishedAt: 2026-11-21

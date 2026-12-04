@@ -1,7 +1,7 @@
 ---
 title: "The environment is what an action changes"
 metaTitle: "The environment is what an action changes"
-description: "The environment is what an action changes, covering the definition, with Env.step linked, with a diagram, the formula, and a short example you can run yourself."
+description: "Different environments answer to different actions, whether a game board, a filesystem, or a chat that only appends text, and skill in one does not transfer."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27

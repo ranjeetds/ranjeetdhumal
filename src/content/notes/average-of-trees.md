@@ -1,7 +1,7 @@
 ---
 title: "Why averaging several trees calms a jumpy rule"
 metaTitle: "Averaging several decision trees"
-description: "Why averaging several trees calms a jumpy rule, covering the average of three shallow trees, with a diagram, a formula, and a small example you can run."
+description: "Averaging trees from different rows and features calms one jumpy partition, while boosting spends that same idea on the mistakes earlier trees left behind."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27

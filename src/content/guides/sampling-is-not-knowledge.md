@@ -1,7 +1,7 @@
 ---
 title: "A sample from a language model is not the model's knowledge"
 metaTitle: "Sampling is not knowledge"
-description: "A sample from a language model is not the model's knowledge, covering one draw is not the distribution it came from, with a diagram and a short code check."
+description: "Sampling from a language model picks one next token from the distribution, so a hotter or nucleus draw changes the token without revealing stored knowledge."
 field: generative
 order: 18
 publishedAt: 2026-11-21

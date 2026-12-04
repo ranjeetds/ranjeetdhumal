@@ -1,7 +1,7 @@
 ---
 title: "The axis you reduce is the claim you are making"
 metaTitle: "The axis you reduce is the claim"
-description: "The axis you reduce is the claim you are making, covering sum on axis 0 and axis 1 of one matrix, with a diagram, a formula, and a small example you can run."
+description: "Reducing on one axis makes a claim: a batch mean says average over examples, while a mean over features is rarely the loss you meant to shrink."
 topic: python-cs
 maturity: budding
 publishedAt: 2026-11-27
@@ -17,7 +17,7 @@ Libraries disagree about the default. Some reduce every axis and return a scalar
 
 ## What the summary throws away
 
-[How to compute a sample mean and what it says](/knowledge/sample-mean) is the statistical version: the mean drops the shape of the values. The programming version adds a way to drop the wrong values entirely, by collapsing the wrong axis, and still produce a number you might plot. A loss curve that looks calm can be a mean over the feature axis of one example.
+[How to compute a sample mean](/knowledge/sample-mean) is the statistical version: the mean drops the shape of the values. The programming version adds a way to drop the wrong values entirely, by collapsing the wrong axis, and still produce a number you might plot. A loss curve that looks calm can be a mean over the feature axis of one example.
 
 ## What this does not say
 

@@ -1,7 +1,7 @@
 ---
 title: "When to check calibration before you set a threshold"
 metaTitle: "When to check calibration first"
-description: "When to check calibration before you set a threshold, covering the decision to bin probabilities before you threshold, with one diagram and runnable code."
+description: "Check calibration before a threshold, since a model can rank every positive case first and still sound nearly certain about events that happen half the time."
 field: statistics
 order: 8
 publishedAt: 2026-11-21

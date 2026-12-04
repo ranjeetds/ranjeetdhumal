@@ -1,7 +1,7 @@
 ---
 title: "How a prompt changes the next-token distribution"
 metaTitle: "How a prompt changes the next token"
-description: "How a prompt changes the next-token distribution, covering two prompts and two different next tokens, with one teaching diagram and a snippet you can run."
+description: "A prompt moves the next-token distribution only by changing the prefix, and a continuation rises only when the weights already give that prefix some mass."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27

@@ -1,7 +1,7 @@
 ---
 title: "How to separate a paper's claim from its evidence"
 metaTitle: "Separate a claim from its evidence"
-description: "How to separate a paper's claim from its evidence, covering three sentences labeled claim, evidence, and limit, with a diagram, the formula, and runnable code."
+description: "Split a claim that could be false from the evidence offered for it, meaning the data, the metric, the systems compared, and what the comparison held fixed."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27

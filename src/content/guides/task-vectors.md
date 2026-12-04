@@ -1,7 +1,7 @@
 ---
 title: "Task vectors: add a task direction to a base model"
 metaTitle: "Task vectors and model merging"
-description: "Task vectors: add a task direction to a base model, covering theta new equals theta base plus a task vector, with a diagram, the formula, and runnable code."
+description: "Add a scaled task vector, the weight gap between a base model and its fine-tune, to move the base toward that task, then check any sum of two such gaps."
 field: weight-space
 order: 25
 publishedAt: 2026-11-21

@@ -1,7 +1,7 @@
 ---
-title: "When a written rule still beats learning"
-metaTitle: "When a written rule beats learning"
-description: "When a written rule still beats learning, covering when a rule is enough, with the decision table linked, with a step-through figure and a short code check."
+title: "Why a written rule can beat a learned model"
+metaTitle: "Why a written rule can beat learning"
+description: "Prefer a written rule when the correct action is a procedure you can state, such as rejecting a malformed date or a path that leaves its allowed directory."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27

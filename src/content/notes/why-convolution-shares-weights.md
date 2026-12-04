@@ -1,7 +1,7 @@
 ---
 title: "Why a convolution reuses one filter"
 metaTitle: "Why a convolution shares weights"
-description: "Why a convolution reuses one filter, covering the shared-filter picture, not the sum itself, with a diagram, a formula, and a small example you can run."
+description: "Convolution reuses one filter at every position, so the weighted sum that detects a pattern on the left is the same sum that detects it on the right."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27
@@ -19,7 +19,7 @@ A fully connected layer on the same input would give every position its own weig
 
 The window sees only the positions inside it. A relationship between two distant pixels is invisible to one layer of a small filter. Stacking layers, or downsampling between them, grows the region a later unit depends on. That growth is ordinary composition. It is not a new kind of memory. [Convolution](/studio/convolution) draws one filter on a small grid so the reuse is visible before the stack hides it.
 
-[When one linear layer is the whole model](/guides/when-one-layer-is-enough) puts the same weighted sum next to the dense version, where every input has its own weight.
+[Why one linear layer can be the whole model](/guides/when-one-layer-is-enough) puts the same weighted sum next to the dense version, where every input has its own weight.
 
 ## What this does not say
 

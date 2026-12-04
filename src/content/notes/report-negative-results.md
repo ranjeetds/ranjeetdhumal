@@ -1,7 +1,7 @@
 ---
 title: "Why negative results belong in the result table"
 metaTitle: "Why negative results belong in the table"
-description: "Why negative results belong in the result table, covering a result table that keeps a negative row, with a figure, the formula, and a snippet you can run."
+description: "Negative results bound what you may claim, including a feature that did not help, a worse second seed, and a baseline that matched on equal budget."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27

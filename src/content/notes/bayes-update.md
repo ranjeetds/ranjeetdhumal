@@ -1,7 +1,7 @@
 ---
 title: "Bayes' rule: how a new fact updates a probability"
 metaTitle: "How Bayes' rule updates a probability"
-description: "Bayes' rule: how a new fact updates a probability, covering one Bayes update on a two-row table, with a diagram, a formula, and a small example you can run."
+description: "Apply Bayes' rule by discarding every row where the new fact is false and rescaling the rest, remembering that a rare fact leaves a small sample."
 topic: mathematics
 maturity: budding
 publishedAt: 2026-11-27

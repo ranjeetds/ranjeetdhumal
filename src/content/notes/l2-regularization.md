@@ -1,7 +1,7 @@
 ---
 title: "L2 regularization: the second term in the training objective"
 metaTitle: "L2 regularization as a second term"
-description: "L2 regularization: the second term in the training objective, covering why a weight penalty is a second term in the objective, with a diagram and code."
+description: "L2 regularization makes large weights expensive so a model cannot cheaply fit accidents in the rows, alongside limits such as stopping descent early."
 topic: machine-learning
 maturity: budding
 publishedAt: 2026-11-27

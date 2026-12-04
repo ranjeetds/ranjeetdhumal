@@ -1,7 +1,7 @@
 ---
 title: "Probability as weight over outcomes that are still open"
 metaTitle: "Probability as weight over open outcomes"
-description: "Probability as weight over outcomes that are still open, covering a distribution over three outcomes that sums to one, with one diagram and runnable code."
+description: "Probability assigns weight to outcomes still open, with those weights adding to one, so a clear case and a mere guess need not produce the same action."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27

@@ -1,7 +1,7 @@
 ---
 title: "Always report a baseline next to the model score"
 metaTitle: "Always report a baseline"
-description: "Always report a baseline next to the model score, covering the rule to print the dummy score next to the model, with a diagram, the formula, and runnable code."
+description: "Report a baseline beside every model score by naming the other system, reusing the same data, and stating whether budget and policy were actually matched."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27

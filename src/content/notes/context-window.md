@@ -1,7 +1,7 @@
 ---
 title: "The context window is the only input an LLM sees"
 metaTitle: "The context window is the only input"
-description: "The context window is the only input an LLM sees, covering the claim that nothing outside the window is visible, with a diagram and a short code check."
+description: "Fill the context window on purpose, because a frozen model sees only that token sequence, and a passage affects the next call only once it is inside."
 topic: generative-ai
 maturity: budding
 publishedAt: 2026-11-27

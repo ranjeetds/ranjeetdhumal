@@ -1,7 +1,7 @@
 ---
 title: "Layer normalization: mean zero and variance one"
 metaTitle: "Layer normalization"
-description: "Layer normalization: mean zero and variance one, covering layer-norm of one vector, with one diagram, the formula, and a runnable snippet beside the check."
+description: "Layer normalization subtracts a mean and divides by a spread so the next step sees a chosen range, not the raw scale from the previous weighted sum."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27
@@ -17,7 +17,7 @@ There are two places people do this, and they answer different problems. Normali
 
 ## What the rewrite uses
 
-The mean and the spread are statistics of some set: the training column, the current batch, or a running estimate. A statistic computed on the whole table, including rows you will call the test set, is a leak. A statistic computed on a batch of one is noise. [A leakage checklist to run before you fit](/guides/leakage-checklist) covers the first mistake. The second is why batch normalization depends on the batch being large enough to have a spread worth dividing by.
+The mean and the spread are statistics of some set: the training column, the current batch, or a running estimate. A statistic computed on the whole table, including rows you will call the test set, is a leak. A statistic computed on a batch of one is noise. [Data leakage checklist: how to spot and prevent it](/guides/leakage-checklist) covers the first mistake. The second is why batch normalization depends on the batch being large enough to have a spread worth dividing by.
 
 ## What this does not say
 

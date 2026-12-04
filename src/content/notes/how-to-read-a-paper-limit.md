@@ -1,7 +1,7 @@
 ---
 title: "How to read a paper for the limit of its claim"
 metaTitle: "How to read a paper's limit"
-description: "How to read a paper for the limit of its claim, covering a card that separates the claim from the authors' own limit, with a diagram and a short code check."
+description: "Read a paper only as far as the strongest sentence its table can support, and write down the gap when the abstract is more hopeful than that comparison."
 topic: emerging-tech
 maturity: budding
 publishedAt: 2026-11-27

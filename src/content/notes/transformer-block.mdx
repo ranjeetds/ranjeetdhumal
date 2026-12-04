@@ -1,7 +1,7 @@
 ---
 title: "One transformer block: attention, residual, and norm"
 metaTitle: "One transformer block"
-description: "One transformer block: attention, residual, and norm, covering the single block the other attention pages link to, with a diagram and a short code check."
+description: "In a transformer block each position scores every key, averages the values, then adds that average back and normalises it, using only the sequence given."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-28
@@ -67,4 +67,4 @@ Step through the five stops: input, mix, add, feed-forward, add. Switch from tok
 
 The value vectors come from the sequence you passed in, after a linear map. If a fact is not in that sequence and not in the weights, the weighted average cannot contain it. Attention is not a search over a document store. A retrieval system, on the language-model path, searches first and then places the found text into the sequence. Only then can a head average it.
 
-[How softmax turns scores into probabilities](/knowledge/softmax) is the weight formula on its own. [How attention works in a transformer](/knowledge/how-attention-works) is the longer essay this chapter is the working version of. The last chapter of this path is why a stack of these blocks can be trained at all: products of slopes, and the residual path that keeps a slope from vanishing.
+[How softmax turns scores into probabilities](/knowledge/softmax) is the weight formula on its own. [How self-attention works: the maths and code of one transformer block](/knowledge/how-attention-works) is the longer essay this chapter is the working version of. The last chapter of this path is why a stack of these blocks can be trained at all: products of slopes, and the residual path that keeps a slope from vanishing.

@@ -1,7 +1,7 @@
 ---
 title: "The observation is not the state"
 metaTitle: "The observation is not the state"
-description: "The observation is not the state, covering the definition, with the observation function linked, with a diagram, a formula, and a small example you can run."
+description: "The agent only sees a partial observation when a sensor is noisy, a tool returns a summary, or a document was chunked, while state updates behind that view."
 topic: artificial-intelligence
 maturity: budding
 publishedAt: 2026-11-27

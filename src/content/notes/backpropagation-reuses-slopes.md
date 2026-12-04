@@ -1,7 +1,7 @@
 ---
 title: "Backpropagation reuses a slope instead of recomputing it"
 metaTitle: "Backpropagation reuses a shared slope"
-description: "Backpropagation reuses a slope instead of recomputing it, covering naming the reused factor without redoing the numbers, with one diagram and runnable code."
+description: "Reuse each local slope during backpropagation, walking backward from the loss so every weight gets the effect of a nudge while the other weights stay put."
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-27
@@ -13,7 +13,7 @@ objectives:
 
 Backpropagation is a way to compute a gradient. The loss is a function of the weights through the graph. The chain rule says the slope through a sequence of operations is the product of the slopes of each operation. Walking backward from the loss, you multiply those local slopes and arrive at a partial derivative for every weight. That number is how the loss changes if you nudge that weight and hold the others still.
 
-The procedure does not decide the step. A gradient is a direction. Gradient descent, momentum, and Adam are rules for how far to move once you have the direction. [Backpropagation](/studio/backpropagation) shows one step of the chain rule through a single ReLU. [When to read the backward pass](/guides/when-to-read-the-backward-pass) writes the product out. Confusing the product with the optimiser makes it sound as if "backprop" chose the learning rate. It did not.
+The procedure does not decide the step. A gradient is a direction. Gradient descent, momentum, and Adam are rules for how far to move once you have the direction. [Backpropagation](/studio/backpropagation) shows one step of the chain rule through a single ReLU. [How to read a neural network backward pass](/guides/when-to-read-the-backward-pass) writes the product out. Confusing the product with the optimiser makes it sound as if "backprop" chose the learning rate. It did not.
 
 ## Where the product breaks
 
