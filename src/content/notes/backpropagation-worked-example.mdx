@@ -5,72 +5,168 @@ description: "Backpropagation on a small graph you can compute by hand, covering
 topic: deep-learning
 maturity: budding
 publishedAt: 2026-11-28
+updatedAt: 2026-12-04
 tags: [backpropagation]
 prerequisites:
-  - Compute one unit as a weighted sum, a bias, and a ReLU.
+  - "A neuron: weighted sum, bias, and activation"
 objectives:
-  - Push a squared loss back to one weight with the chain rule.
-  - Check a gradient against a finite difference.
-  - See a gradient become zero when a ReLU is closed.
+  - Push a squared loss back through four nodes to one weight.
+  - Compare that partial derivative with a one-sided finite difference.
+  - See a closed ReLU zero the first-layer gradients.
 furtherReading:
   - title: "Backpropagation reuses a slope instead of recomputing it"
     href: /knowledge/backpropagation-reuses-slopes
   - title: "A finite difference checks a gradient"
     href: /knowledge/finite-difference-gradient-check
+  - title: "Dead ReLU: a negative input and a zero local slope"
+    href: /knowledge/dead-relu
+  - title: "1D convolution: slide one kernel and write the sum"
+    href: /knowledge/1d-convolution
+  - title: "Deep Learning, chapter 6"
+    href: https://www.deeplearningbook.org/contents/mlp.html
 ---
 
-Automatic differentiation will compute these numbers for you. It will not tell you whether they are the numbers you meant. The check is small enough to do by hand once: one input, one ReLU, one linear output, one squared error. If you can push the loss back to each weight on that graph, a larger graph is the same rule on more edges.
+Four nodes, one input. [Goodfellow, Bengio, and Courville, section 6.5.2](https://www.deeplearningbook.org/contents/mlp.html), state that back-propagation computes the chain rule, in an order that stores intermediate derivatives. The order below is the forward values, then the loss, then the output weights, then the hidden unit, then the first weight. Why a shared factor is stored once, without these numbers, is [Backpropagation reuses a slope instead of recomputing it](/knowledge/backpropagation-reuses-slopes).
 
-## The graph
+<Equation tex="z = w_1 x + b_1, \qquad a = \mathrm{ReLU}(z), \qquad \hat{y} = w_2 a + b_2, \qquad L = (\hat{y} - y)^{2}" />
 
-<Equation tex="z = w_1 x + b_1, \qquad a = \max(0, z), \qquad \hat{y} = w_2 a + b_2, \qquad L = (\hat{y} - y)^{2}" />
+There is no factor of one half on <Equation tex="L" display={false} />. The derivative of <Equation tex="u^{2}" display={false} /> is <Equation tex="2u" display={false} />. The gate is 1 when <Equation tex="z > 0" display={false} /> and 0 otherwise. Goodfellow notes that <Equation tex="\max\{0, z\}" display={false} /> is not differentiable at 0. Both runs below miss that point: <Equation tex="z = 1" display={false} /> and <Equation tex="z = -1.5" display={false} />.
 
-There is no factor of one half on the loss. The derivative of <Equation tex="(u)^{2}" display={false} /> with respect to <Equation tex="u" display={false} /> is <Equation tex="2u" display={false} />. Keep the 2 or you will “fix” a gradient that was already right.
+<StepFigure title="Open gate">
+  <Step caption="Forward: z = 1, a = 1, yhat = 2, loss = 4.">
+    <svg viewBox="0 0 340 168" class="w-full text-ink" role="img" aria-label="Four nodes with forward values only.">
+      <rect x="16" y="16" width="148" height="32" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="37" fill="currentColor" font-size="14">L = 4</text>
+      <rect x="16" y="56" width="148" height="32" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="77" fill="currentColor" font-size="14">ŷ = 2</text>
+      <rect x="16" y="96" width="148" height="32" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="117" fill="currentColor" font-size="14">a = 1</text>
+      <rect x="16" y="136" width="148" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="155" fill="currentColor" font-size="14">z = 1</text>
+    </svg>
+  </Step>
+  <Step caption="Loss sends 4 onto yhat. Then dL/dw2 = 4 and dL/db2 = 4.">
+    <svg viewBox="0 0 340 168" class="w-full text-ink" role="img" aria-label="Gradients filled on the loss and the prediction.">
+      <rect x="16" y="16" width="148" height="32" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="37" fill="currentColor" font-size="14">L = 4</text>
+      <rect x="16" y="56" width="148" height="32" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="77" fill="currentColor" font-size="14">ŷ = 2</text>
+      <rect x="176" y="56" width="148" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="188" y="77" fill="currentColor" font-size="13">∂L/∂ŷ = 4</text>
+      <text x="188" y="112" fill="currentColor" font-size="13">∂L/∂w₂ = 4</text>
+      <text x="188" y="132" fill="currentColor" font-size="13">∂L/∂b₂ = 4</text>
+      <rect x="16" y="96" width="148" height="32" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="117" fill="currentColor" font-size="14">a = 1</text>
+      <rect x="16" y="136" width="148" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="155" fill="currentColor" font-size="14">z = 1</text>
+    </svg>
+  </Step>
+  <Step caption="The open gate has slope 1, so dL/da = 4 times w2, which is 8.">
+    <svg viewBox="0 0 340 168" class="w-full text-ink" role="img" aria-label="The gradient 8 arrives at a.">
+      <rect x="16" y="16" width="148" height="32" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="37" fill="currentColor" font-size="14">L = 4</text>
+      <rect x="16" y="56" width="148" height="32" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="77" fill="currentColor" font-size="14">ŷ = 2</text>
+      <rect x="176" y="56" width="148" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="188" y="77" fill="currentColor" font-size="13">∂L/∂ŷ = 4</text>
+      <rect x="16" y="96" width="148" height="32" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="117" fill="currentColor" font-size="14">a = 1</text>
+      <rect x="176" y="96" width="148" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="188" y="117" fill="currentColor" font-size="13">∂L/∂a = 8</text>
+      <rect x="16" y="136" width="148" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="28" y="155" fill="currentColor" font-size="14">z = 1</text>
+    </svg>
+  </Step>
+  <Step caption="Then dL/dz = 8, dL/dw1 = 8, and dL/db1 = 8.">
+    <svg viewBox="0 0 340 168" class="w-full text-ink" role="img" aria-label="The gradient 8 reaches z, w1, and b1.">
+      <rect x="16" y="16" width="148" height="32" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="37" fill="currentColor" font-size="14">L = 4</text>
+      <rect x="16" y="56" width="148" height="32" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="77" fill="currentColor" font-size="14">ŷ = 2</text>
+      <rect x="176" y="16" width="148" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="188" y="37" fill="currentColor" font-size="13">∂L/∂ŷ = 4</text>
+      <rect x="16" y="96" width="148" height="32" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="117" fill="currentColor" font-size="14">a = 1</text>
+      <rect x="176" y="56" width="148" height="32" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="188" y="77" fill="currentColor" font-size="13">∂L/∂a = 8</text>
+      <rect x="16" y="136" width="148" height="28" rx="6" fill="var(--raised)" stroke="var(--accent)"></rect>
+      <text x="28" y="155" fill="currentColor" font-size="14">z = 1</text>
+      <rect x="176" y="116" width="148" height="44" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="188" y="134" fill="currentColor" font-size="13">∂L/∂z = 8</text>
+      <text x="188" y="152" fill="currentColor" font-size="13">∂L/∂w₁ = ∂L/∂b₁ = 8</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-Set <Equation tex="x = 1" display={false} />, <Equation tex="w_1 = 0.5" display={false} />, <Equation tex="b_1 = 0.5" display={false} />, <Equation tex="w_2 = 2" display={false} />, <Equation tex="b_2 = 0" display={false} />, <Equation tex="y = 0" display={false} />.
+Open-gate inputs: <Equation tex="x = 1" display={false} />, <Equation tex="w_1 = 0.5" display={false} />, <Equation tex="b_1 = 0.5" display={false} />, <Equation tex="w_2 = 2" display={false} />, <Equation tex="b_2 = 0" display={false} />, <Equation tex="y = 0" display={false} />. Closed-gate inputs keep every value except <Equation tex="b_1 = -2" display={false} /> and <Equation tex="y = 1" display={false} />, so the loss is not already zero.
 
-Forward:
+<Equation tex="\frac{L(w_1 + \epsilon) - L(w_1)}{\epsilon}, \qquad \epsilon = 0.001" />
 
-<Equation tex="z = 1, \qquad a = 1, \qquad \hat{y} = 2, \qquad L = 4" />
+That one-sided ratio is a check, not the central difference. The central check is [A finite difference checks a gradient](/knowledge/finite-difference-gradient-check).
 
-The ReLU is open, so its local slope is 1.
+```python
+import sys
 
-## Back along the edges
+print("python", sys.version.split()[0])
 
-Start at the loss and multiply local slopes.
+def relu(z):
+    return z if z > 0.0 else 0.0
 
-<Equation tex="\frac{\partial L}{\partial \hat{y}} = 2(\hat{y} - y) = 4" />
+def forward(w1, b1, w2, b2, x, y):
+    z = w1 * x + b1
+    a = relu(z)
+    yhat = w2 * a + b2
+    loss = (yhat - y) ** 2
+    return z, a, yhat, loss
 
-The output weight sees <Equation tex="a" display={false} />:
+def backward(w1, b1, w2, b2, x, y):
+    z, a, yhat, loss = forward(w1, b1, w2, b2, x, y)
+    d_yhat = 2.0 * (yhat - y)
+    gate = 1.0 if z > 0.0 else 0.0
+    d_a = d_yhat * w2
+    d_z = d_a * gate
+    return {
+        "z": z,
+        "a": a,
+        "yhat": yhat,
+        "loss": loss,
+        "d_yhat": d_yhat,
+        "d_w2": d_yhat * a,
+        "d_b2": d_yhat,
+        "d_a": d_a,
+        "gate": gate,
+        "d_z": d_z,
+        "d_w1": d_z * x,
+        "d_b1": d_z,
+    }
 
-<Equation tex="\frac{\partial L}{\partial w_2} = 4 \times a = 4, \qquad \frac{\partial L}{\partial b_2} = 4" />
+open_gate = backward(0.5, 0.5, 2.0, 0.0, 1.0, 0.0)
+print("open", open_gate)
+eps = 0.001
+bumped = forward(0.5 + eps, 0.5, 2.0, 0.0, 1.0, 0.0)[3]
+slope = (bumped - open_gate["loss"]) / eps
+print("bumped_loss", bumped)
+print("one_sided", slope)
+print("gap", slope - open_gate["d_w1"])
+closed = backward(0.5, -2.0, 2.0, 0.0, 1.0, 1.0)
+print("closed", closed)
+```
 
-Through the open ReLU, the slope is 1, then through <Equation tex="z = w_1 x + b_1" display={false} />:
+Printed:
 
-<Equation tex="\frac{\partial L}{\partial w_1} = 4 \times w_2 \times 1 \times x = 8, \qquad \frac{\partial L}{\partial b_1} = 8" />
+```text
+python 3.12.3
+open {'z': 1.0, 'a': 1.0, 'yhat': 2.0, 'loss': 4.0, 'd_yhat': 4.0, 'd_w2': 4.0, 'd_b2': 4.0, 'd_a': 8.0, 'gate': 1.0, 'd_z': 8.0, 'd_w1': 8.0, 'd_b1': 8.0}
+bumped_loss 4.008003999999999
+one_sided 8.00399999999879
+gap 0.0039999999987898605
+closed {'z': -1.5, 'a': 0.0, 'yhat': 0.0, 'loss': 1.0, 'd_yhat': -2.0, 'd_w2': -0.0, 'd_b2': -2.0, 'd_a': -4.0, 'gate': 0.0, 'd_z': -0.0, 'd_w1': -0.0, 'd_b1': -0.0}
+```
 
-Each factor is the derivative of one box. Backpropagation is the decision to reuse a factor that several weights share, instead of starting the product over for every weight. On this graph the saving is small. On a layer with thousands of weights, the incoming gradient at <Equation tex="a" display={false} /> is computed once and then paired with each input.
+Tested with Python 3.12.3.
 
-## A nudge that should agree
+The gap, about 0.004, is the finite step. The closed run prints `-0.0` wherever a negative factor met the zero gate. That is a zero gradient, not a sign on the loss. <Equation tex="\partial L / \partial b_2" display={false} /> is still <Equation tex="-2" display={false} />, because the output bias does not pass through the gate. A negative input whose local slope stays zero is [Dead ReLU: a negative input and a zero local slope](/knowledge/dead-relu). The next architecture on the path, which reuses a weight on purpose, is [1D convolution: slide one kernel and write the sum](/knowledge/1d-convolution).
 
-Move <Equation tex="w_1" display={false} /> by a small <Equation tex="\epsilon" display={false} /> and recompute the loss. The change in loss, divided by <Equation tex="\epsilon" display={false} />, should land near 8.
+## How I'd learn it
 
-<Equation tex="\epsilon = 0.001, \quad z' = 1.001, \quad \hat{y}' = 2.002, \quad L' = 4.008004" />
-
-<Equation tex="\frac{L' - L}{\epsilon} = \frac{0.008004}{0.001} = 8.004" />
-
-Close enough to 8 that the product above is doing the right thing. The leftover 0.004 is the finite step, not a bug. Shrink <Equation tex="\epsilon" display={false} /> and the leftover shrinks, until the subtraction of two nearly equal losses runs out of precision. The short note [A finite difference checks a gradient](/knowledge/finite-difference-gradient-check) is this nudge, kept as a habit for a new layer.
-
-## A closed gate
-
-Set <Equation tex="b_1 = -2" display={false} /> so <Equation tex="z = -1.5" display={false} /> and <Equation tex="a = 0" display={false} />. The ReLU’s slope on a negative input is 0. Every factor that flows through that slope becomes 0, including <Equation tex="\partial L / \partial w_1" display={false} /> and <Equation tex="\partial L / \partial b_1" display={false} />. The output bias can still have a gradient, because it does not pass through the gate. The first layer is frozen until something else opens the unit. A zero gradient here is not a failed optimiser. It is the derivative of a flat piece of the function.
-
-<Viz id="backpropagation" />
-
-The table is this chain rule on one unit. Read the forward numbers, then the gradients. One step on the figure subtracts 0.2 times each parameter gradient. Close the ReLU and watch the first-layer gradients become zero. The figure uses the same squared error, with no hidden factor. If your own 2 disappeared, you will disagree with the table by that factor, and the finite difference will side with the table.
-
-## What the gradient is
-
-The gradient is the direction that increases the loss at this particular point, for this particular batch of inputs. A step in training subtracts a fraction of it. The fraction is the learning rate, and it is not part of the derivative. A correct gradient can still walk into a bad region if the step is huge, and a zero gradient can mean a closed gate, a flat loss, or a bug that dropped an edge. The finite difference is how you tell the bug from the gate.
-
-[Backpropagation reuses a slope instead of recomputing it](/knowledge/backpropagation-reuses-slopes) is the short form. The next chapter is the first architecture that reuses a weight on purpose: a convolution, which encodes a belief about the data instead of connecting every input to every output.
+Fill the open-gate column on paper from the four formulas, and only then run the script. The dict should match, including `d_w1` equal to 8. Then change `eps` and watch `gap`. The page does not tell you the new gap. If the open dict already disagrees, a smaller `eps` will not repair a missing factor of 2.
