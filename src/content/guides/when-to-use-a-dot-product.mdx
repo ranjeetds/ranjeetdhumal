@@ -22,46 +22,46 @@ $$
 Length is inside that product. Divide by both norms when only the angle should rank the pair. Leave the lengths in when a longer vector in a similar direction should outrank a short one.
 
 <StepFigure id="dot-or-cosine" title="Length changes the ranking">
-  <Step caption="The query is (2, 0). (1, 0) lies on it. (3, 3) leaves at 45 degrees.">
-    <svg viewBox="0 0 320 168" class="h-auto w-full text-ink" role="img" aria-label="Two vectors from one origin, with the angle marked.">
-      <line x1="28" y1="128" x2="300" y2="128" stroke="var(--line)"></line>
-      <line x1="48" y1="20" x2="48" y2="148" stroke="var(--line)"></line>
-      <line x1="48" y1="128" x2="128" y2="128" stroke="currentColor" stroke-width="2.5"></line>
-      <polygon points="122,123 132,128 122,133" fill="currentColor"></polygon>
-      <line x1="48" y1="128" x2="88" y2="128" stroke="var(--signal)" stroke-width="2.5"></line>
-      <path d="M78 128 A30 30 0 0 0 69 107" fill="none" stroke="var(--accent)"></path>
-      <line x1="48" y1="128" x2="133" y2="43" stroke="var(--accent)" stroke-width="2.5"></line>
-      <polygon points="126,49 133,43 137,52" fill="var(--accent)"></polygon>
-      <text x="140" y="124" fill="currentColor" font-size="12">query</text>
-      <text x="96" y="146" fill="var(--signal)" font-size="12">(1, 0)</text>
-      <text x="140" y="40" fill="var(--accent)" font-size="12">(3, 3)</text>
+  <Step caption="The query is (2, 0). (1, 0) lies on it. (3, 3) leaves at 45 degrees, at the same scale.">
+    <svg viewBox="0 0 320 200" class="h-auto w-full text-ink" role="img" aria-label="Two vectors from one origin, drawn at 40 pixels per unit, with the angle marked.">
+      <line x1="24" y1="152" x2="300" y2="152" stroke="var(--line)"></line>
+      <line x1="48" y1="16" x2="48" y2="176" stroke="var(--line)"></line>
+      <line x1="48" y1="152" x2="120" y2="152" stroke="currentColor" stroke-width="2.5"></line>
+      <polygon points="122,147 128,152 122,157" fill="currentColor"></polygon>
+      <line x1="48" y1="152" x2="88" y2="152" stroke="var(--signal)" stroke-width="2.5"></line>
+      <path d="M76 152 A28 28 0 0 0 68 132" fill="none" stroke="var(--accent)"></path>
+      <line x1="48" y1="152" x2="160" y2="40" stroke="var(--accent)" stroke-width="2.5"></line>
+      <polygon points="168,32 163,44 156,37" fill="var(--accent)"></polygon>
+      <text x="136" y="170" fill="currentColor" font-size="12">query</text>
+      <text x="52" y="170" fill="var(--signal)" font-size="12">(1, 0)</text>
+      <text x="176" y="36" fill="var(--accent)" font-size="12">(3, 3)</text>
     </svg>
   </Step>
   <Step caption="The raw dots are 2.0 and 6.0. The longer angled vector wins.">
-    <svg viewBox="0 0 320 168" class="h-auto w-full text-ink" role="img" aria-label="The same vectors labeled with dot products 2 and 6.">
-      <line x1="28" y1="128" x2="300" y2="128" stroke="var(--line)"></line>
-      <line x1="48" y1="20" x2="48" y2="148" stroke="var(--line)"></line>
-      <line x1="48" y1="128" x2="128" y2="128" stroke="currentColor" stroke-width="2.5"></line>
-      <polygon points="122,123 132,128 122,133" fill="currentColor"></polygon>
-      <line x1="48" y1="128" x2="88" y2="128" stroke="var(--signal)" stroke-width="2.5"></line>
-      <line x1="48" y1="128" x2="133" y2="43" stroke="var(--accent)" stroke-width="2.5"></line>
-      <polygon points="126,49 133,43 137,52" fill="var(--accent)"></polygon>
-      <text x="96" y="146" fill="var(--signal)" font-size="12">dot 2.0</text>
-      <text x="140" y="40" fill="var(--accent)" font-size="12">dot 6.0</text>
-      <text x="200" y="90" fill="var(--accent)" font-size="13">angled wins</text>
+    <svg viewBox="0 0 320 200" class="h-auto w-full text-ink" role="img" aria-label="The same vectors, to scale, labeled with dot products 2 and 6.">
+      <line x1="24" y1="152" x2="300" y2="152" stroke="var(--line)"></line>
+      <line x1="48" y1="16" x2="48" y2="176" stroke="var(--line)"></line>
+      <line x1="48" y1="152" x2="120" y2="152" stroke="currentColor" stroke-width="2.5"></line>
+      <polygon points="122,147 128,152 122,157" fill="currentColor"></polygon>
+      <line x1="48" y1="152" x2="88" y2="152" stroke="var(--signal)" stroke-width="2.5"></line>
+      <line x1="48" y1="152" x2="160" y2="40" stroke="var(--accent)" stroke-width="2.5"></line>
+      <polygon points="168,32 163,44 156,37" fill="var(--accent)"></polygon>
+      <text x="52" y="170" fill="var(--signal)" font-size="12">dot 2.0</text>
+      <text x="176" y="36" fill="var(--accent)" font-size="12">dot 6.0</text>
+      <text x="200" y="100" fill="var(--accent)" font-size="13">angled wins</text>
     </svg>
   </Step>
   <Step caption="The cosines are 1.0 and 0.707. The short aligned vector wins.">
-    <svg viewBox="0 0 320 168" class="h-auto w-full text-ink" role="img" aria-label="The same vectors labeled with cosines 1 and 0.707.">
-      <line x1="28" y1="128" x2="300" y2="128" stroke="var(--line)"></line>
-      <line x1="48" y1="20" x2="48" y2="148" stroke="var(--line)"></line>
-      <line x1="48" y1="128" x2="128" y2="128" stroke="currentColor" stroke-width="2.5"></line>
-      <polygon points="122,123 132,128 122,133" fill="currentColor"></polygon>
-      <line x1="48" y1="128" x2="88" y2="128" stroke="var(--signal)" stroke-width="2.5"></line>
-      <line x1="48" y1="128" x2="133" y2="43" stroke="var(--accent)" stroke-width="2.5"></line>
-      <polygon points="126,49 133,43 137,52" fill="var(--accent)"></polygon>
-      <text x="96" y="146" fill="var(--signal)" font-size="12">cosine 1.0</text>
-      <text x="140" y="36" fill="var(--accent)" font-size="12">cosine 0.707</text>
+    <svg viewBox="0 0 320 200" class="h-auto w-full text-ink" role="img" aria-label="The same vectors, to scale, labeled with cosines 1 and 0.707.">
+      <line x1="24" y1="152" x2="300" y2="152" stroke="var(--line)"></line>
+      <line x1="48" y1="16" x2="48" y2="176" stroke="var(--line)"></line>
+      <line x1="48" y1="152" x2="120" y2="152" stroke="currentColor" stroke-width="2.5"></line>
+      <polygon points="122,147 128,152 122,157" fill="currentColor"></polygon>
+      <line x1="48" y1="152" x2="88" y2="152" stroke="var(--signal)" stroke-width="2.5"></line>
+      <line x1="48" y1="152" x2="160" y2="40" stroke="var(--accent)" stroke-width="2.5"></line>
+      <polygon points="168,32 163,44 156,37" fill="var(--accent)"></polygon>
+      <text x="48" y="170" fill="var(--signal)" font-size="12">cosine 1.0</text>
+      <text x="176" y="28" fill="var(--accent)" font-size="12">cosine 0.707</text>
       <text x="188" y="110" fill="var(--signal)" font-size="13">aligned wins</text>
     </svg>
   </Step>
@@ -145,7 +145,7 @@ The raw dot is large because (3, 3) is long, not because it points the same way.
 
 ## Sources
 
-- Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/contents/linear_algebra.html), chapter 2. MIT Press, 2016. Equation (2.30) is the L2 norm. Equation (2.34) is the dot product as the product of the two Euclidean norms and the cosine of the angle.
+- Ian Goodfellow, Yoshua Bengio, and Aaron Courville. [Deep Learning](https://www.deeplearningbook.org/contents/linear_algebra.html), chapter 2. MIT Press, 2016. Equation (2.30) is the L^p norm for p at least 1. The Euclidean norm is that formula with p = 2, in the same section, not a separately numbered equation. Equation (2.34) is the dot product as the product of the two Euclidean norms and the cosine of the angle.
 
 ## Next
 
