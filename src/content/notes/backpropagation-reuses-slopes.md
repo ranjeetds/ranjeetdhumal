@@ -21,7 +21,7 @@ furtherReading:
     href: https://doi.org/10.1038/323533a0
 ---
 
-[Goodfellow, Bengio, and Courville, section 6.5](https://www.deeplearningbook.org/contents/mlp.html), describe back-propagation as filling a table of intermediate gradients, one slot per node, so a shared subexpression is not recomputed. They identify that table-filling with dynamic programming. The slot on this page is one number, g.
+[Goodfellow, Bengio, and Courville, section 6.5.3](https://www.deeplearningbook.org/contents/mlp.html), describe storing a repeated subexpression instead of recomputing it. Section 6.5.6 fills a table of intermediate gradients, one slot per node, and calls that table-filling dynamic programming. The slot on this page is one number, g.
 
 For a linear unit z = w · x + b and a squared loss,
 

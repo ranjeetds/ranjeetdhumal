@@ -26,7 +26,7 @@ furtherReading:
     href: https://www.deeplearningbook.org/contents/mlp.html
 ---
 
-Four nodes, one input. [Goodfellow, Bengio, and Courville, section 6.5.2](https://www.deeplearningbook.org/contents/mlp.html), say that back-propagation computes the chain rule, with a specific order of operations that is highly efficient. The order below is the forward values, then the loss, then the output weights, then the hidden unit, then the first weight. Why a shared factor is stored once, without these numbers, is [Backpropagation reuses a slope instead of recomputing it](/knowledge/backpropagation-reuses-slopes).
+Four nodes, one input. [Goodfellow, Bengio, and Courville, section 6.5.2](https://www.deeplearningbook.org/contents/mlp.html), say that back-propagation computes the chain rule, with a specific order of operations that is highly efficient. The order below is the forward values, then the loss, then the output weights, then the hidden unit, then the first weight. Storing a repeated subexpression instead of recomputing it is section 6.5.3. The table with one gradient slot per node is section 6.5.6. Why a shared factor is stored once, without these numbers, is [Backpropagation reuses a slope instead of recomputing it](/knowledge/backpropagation-reuses-slopes).
 
 <Equation tex="z = w_1 x + b_1, \qquad a = \mathrm{ReLU}(z), \qquad \hat{y} = w_2 a + b_2, \qquad L = (\hat{y} - y)^{2}" />
 
