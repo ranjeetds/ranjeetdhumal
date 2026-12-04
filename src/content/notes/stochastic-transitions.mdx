@@ -24,7 +24,7 @@ One state and one action can name several next states. The kernel says how much 
 
 Sutton and Barto define the state-transition probabilities by summing the reward out of the four-argument dynamics (equation 3.4):
 
-<Equation tex="p(s' \mid s, a) \doteq \Pr\{S_t = s' \mid S_{t-1} = s,\, A_{t-1} = a\}" />
+<Equation tex="p(s' \mid s, a) \doteq \Pr\{S_t = s' \mid S_{t-1} = s,\, A_{t-1} = a\} = \sum_{r} p(s', r \mid s, a)" />
 
 For each <Equation tex="s" display={false} /> and <Equation tex="a" display={false} />, those probabilities add to 1. The row below is that function for one pair. I chose the weights.
 
