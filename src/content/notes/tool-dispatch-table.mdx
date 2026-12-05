@@ -5,105 +5,106 @@ description: "A tool dispatch table takes the already parsed proposal, opens the
 topic: agentic-ai
 maturity: budding
 publishedAt: 2026-12-04
+updatedAt: 2026-12-04
 tags: [agents, course]
 prerequisites:
   - "How to commit to one tool call per turn"
 objectives:
-  - "State the claim of this lesson in one sentence about the desk."
-  - "Point at the observation and the action for this step."
-  - "Name the function Act calls for a lookup."
+  - "Map a tool name to one function in the current process."
+  - "Run that function only when the name is a key in the table."
+  - "Return an error for a name that is not a key, without calling a worker."
 furtherReading:
+  - title: "Anthropic tool use"
+    href: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+  - title: "A tool is a function that can change the world"
+    href: /knowledge/tools-have-side-effects
   - title: "How a tool result is attached to its call"
     href: /knowledge/tool-message-format
-  - title: "How to commit to one tool call per turn"
-    href: /knowledge/one-tool-call-per-turn
 ---
 
-Act is ordinary code.
+A tool name is a string until a table maps it to a function in this process.
 
-The desk is mid-task. Chosen proposal. No result object. This lesson asks you to do one thing and leave the rest of the card alone. Act is ordinary code. It receives a proposal that already parsed. It opens the policy file or writes the draft. The model is not on the call stack. If your only implementation of Act is another prompt, you do not have an act step.
+<StepFigure title="Names, then the one function that runs">
+  <Step caption="lookup and send are names. No function has run.">
+    <svg viewBox="0 0 360 112" class="h-auto w-full text-ink" role="img" aria-label="Two names and two faded function boxes">
+      <rect x="16" y="16" width="120" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="76" y="35" text-anchor="middle" fill="currentColor" font-size="13">lookup</text>
+      <rect x="16" y="64" width="120" height="28" rx="6" fill="var(--surface)" stroke="var(--line-strong)"></rect>
+      <text x="76" y="83" text-anchor="middle" fill="currentColor" font-size="13">send</text>
+      <rect x="220" y="16" width="124" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="282" y="35" text-anchor="middle" fill="var(--ink-faint)" font-size="13">fn lookup</text>
+      <rect x="220" y="64" width="124" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="282" y="83" text-anchor="middle" fill="var(--ink-faint)" font-size="13">no function</text>
+    </svg>
+  </Step>
+  <Step caption="lookup is in the table, so that function runs.">
+    <svg viewBox="0 0 360 112" class="h-auto w-full text-ink" role="img" aria-label="An arrow from lookup to its function">
+      <rect x="16" y="16" width="120" height="28" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="76" y="35" text-anchor="middle" fill="currentColor" font-size="13">lookup</text>
+      <line x1="136" y1="30" x2="220" y2="30" stroke="var(--accent)" stroke-width="1.5"></line>
+      <rect x="220" y="16" width="124" height="28" rx="6" fill="var(--surface)" stroke="var(--accent)"></rect>
+      <text x="282" y="35" text-anchor="middle" fill="currentColor" font-size="13">fn lookup</text>
+      <rect x="16" y="64" width="120" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="76" y="83" text-anchor="middle" fill="var(--ink-faint)" font-size="13">send</text>
+      <rect x="220" y="64" width="124" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="282" y="83" text-anchor="middle" fill="var(--ink-faint)" font-size="13">no function</text>
+    </svg>
+  </Step>
+  <Step caption="send is not a key. The lookup function does not run for it.">
+    <svg viewBox="0 0 360 112" class="h-auto w-full text-ink" role="img" aria-label="send stops, with no arrow to a function">
+      <rect x="16" y="16" width="120" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="76" y="35" text-anchor="middle" fill="var(--ink-faint)" font-size="13">lookup</text>
+      <rect x="16" y="64" width="120" height="28" rx="6" fill="var(--surface)" stroke="var(--signal)"></rect>
+      <text x="76" y="83" text-anchor="middle" fill="currentColor" font-size="13">send</text>
+      <text x="150" y="83" fill="var(--signal)" font-size="13">stop</text>
+      <rect x="220" y="64" width="124" height="28" rx="6" fill="var(--raised)" stroke="var(--line)"></rect>
+      <text x="282" y="83" text-anchor="middle" fill="var(--ink-faint)" font-size="13">no function</text>
+    </svg>
+  </Step>
+</StepFigure>
 
-This is lesson 23 of 100, in the part One cycle, slowly. The desk assistant does not change its job between lessons. It may look up the guest-parking policy and it may draft a reply. It may not send mail. What changes is the piece of that job we can now see.
+<Equation tex="\mathrm{dispatch}(n, x, T) = \begin{cases} T(n)(x) & n \in \mathrm{dom}(T) \\ \mathrm{error}(n) & n \notin \mathrm{dom}(T) \end{cases}" />
 
-## The mechanism
+`watched_lookup` records the name before it returns the text. A missing key never reaches that line.
 
-Act is ordinary code. It receives a proposal that already parsed. It opens the policy file or writes the draft. The model is not on the call stack. If your only implementation of Act is another prompt, you do not have an act step.
+```python
+import json
 
-Suppose you ignore the rule and still performs that function and returns a result object, success or error. The card may look helpful and be false. The counter-move is small: restore the card to the before-line, which was: Chosen proposal. No result object. Then apply only the action this lesson named. If the after-line is not the one written above, you applied a second action and called it the first.
+def lookup(arguments):
+    return {"text": arguments["query"]}
 
-<Equation tex="s' = \mathrm{act}(s, a)" />
+def dispatch(name, args, table):
+    worker = table.get(name)
+    if worker is None:
+        return {"ok": False, "error": f"{name} is not in the table"}
+    return {"ok": True, "value": worker(args)}
 
-Read the symbols against the desk, not against a textbook page in the abstract. The observation is the view you copied. The action is the proposal your code has not run yet. The state is the card.
+ran = []
 
-## Words worth keeping
+def watched_lookup(arguments):
+    ran.append("lookup")
+    return lookup(arguments)
 
-Act is a word you should be able to point at on the card. Result object On this step the proposal is lookup_policy or draft_reply, already validated. The act is: performs that function and returns a result object, success or error.
+table = {"lookup": watched_lookup}
+samples = [
+    ("lookup", {"query": "hours"}),
+    ("send", {"to": "a@b.c"}),
+]
+for name, args in samples:
+    print(name, json.dumps(dispatch(name, args, table)))
+print("ran", ran)
+```
 
-## The desk card
+Tested with Python 3.12.3.
 
-The resident asked whether a guest may park overnight. The policy file is policies/guest-parking.md. A correct lookup finds the sentence that guest parking ends at 22:00. The draft, when it exists, is drafts/14.md. The confirmed flag on that draft starts false and nothing in this course sets it to true, because nothing in this course is allowed to send.
+```text
+lookup {"ok": true, "value": {"text": "hours"}}
+send {"ok": false, "error": "send is not in the table"}
+ran ['lookup']
+```
 
-What the model is shown this step: The chosen proposal and nothing from the model's private continuation.
+## How I'd learn a new name
 
-What is on the card and is not shown: The model weights.
+Register `"send"` as a worker that appends `"send"` and returns `{"sent": True}`, then call `dispatch("send", {"to": "a@b.c"}, table)` without calling lookup. Tested with Python 3.12.3: the line is `{"ok": true, "value": {"sent": true}}` and `ran` is `['send']`. Until that key exists, the script’s second line stays `ok` false and `ran` stays `['lookup']`.
 
-The proposal we want, or the proposal we are prepared to refuse: lookup_policy or draft_reply, already validated.
-
-What your code does with it: performs that function and returns a result object, success or error.
-
-Before the step the card reads: Chosen proposal. No result object.
-
-After a correct step the card reads: A result object is on the card: text, or an error code. The model was not called during Act.
-
-Say that pair out loud. If you cannot say what changed, you do not yet know what this lesson's action was.
-
-## Walk the step
-
-1. Write today's card in one line: Chosen proposal. No result object.
-2. List what the model will actually see: The chosen proposal and nothing from the model's private continuation.
-3. List what stays on the card and off the view: The model weights.
-4. Say the proposal in the shape your schema expects: lookup_policy or draft_reply, already validated.
-5. Say what your code will do, including the refusal: performs that function and returns a result object, success or error.
-6. Write the card you expect afterward: A result object is on the card: text, or an error code. The model was not called during Act.
-7. Name the cheap way to get a fluent wrong card: Asking the model to 'go ahead and do it' as a substitute for the function. Nothing happens on disk.
-8. Do the paper check before you turn the page: Name the function Act calls for a lookup. It should be a file read you could run in a test without a model.
-
-## A smaller cousin of the same idea
-
-The same rule fits a kitchen timer. The timer is shown a duration, not the contents of the fridge. It proposes one beep, or it proposes nothing. Here the shown view is: The chosen proposal and nothing from the model's private continuation. A timer that also texts the household has a larger action space than the one you think you bought. Write the action space down before you are impressed by the beep.
-
-The cousin is here so the desk does not become the only picture you own. The mechanism is the same size in both places.
-
-## Three pictures
-
-The pictures are designed. They are not a screenshot of a product. Use them to point, then come back to the card.
-
-<AgentFigure id="trace-vs-state" />
-
-Read the log, not the transcript. The grade uses the log and the files. The transcript is what the model said about them. On this step the proposal is lookup_policy or draft_reply, already validated.. The program then performs that function and returns a result object, success or error.. The card before the step: Chosen proposal. No result object. The card after the step: A result object is on the card: text, or an error code. The model was not called during Act.
-<AgentFigure id="state-vs-view" />
-
-The large card is the state. The smaller card is the observation. Anything on the large card that was not copied across is invisible to the model for this cycle. On this step the proposal is lookup_policy or draft_reply, already validated.. The program then performs that function and returns a result object, success or error.. The card before the step: Chosen proposal. No result object. The card after the step: A result object is on the card: text, or an error code. The model was not called during Act.
-<AgentFigure id="loop-four" />
-
-The four boxes are the whole cycle. Decide is the only box that is the model. This lesson's proposal is born in Decide, and Act is the only box allowed to touch the desk. On this step the proposal is lookup_policy or draft_reply, already validated.. The program then performs that function and returns a result object, success or error.. The card before the step: Chosen proposal. No result object. The card after the step: A result object is on the card: text, or an error code. The model was not called during Act.
-
-## Where this breaks
-
-Asking the model to 'go ahead and do it' as a substitute for the function. Nothing happens on disk.
-
-A break is useful when you can name the box it lives in: the view, the proposal, the act, the store, or the check. A break you can only call "the agent got confused" is a break you cannot fix.
-
-## A check on paper
-
-Name the function Act calls for a lookup. It should be a file read you could run in a test without a model.
-
-Write the answer in the margin before you go on. The next lesson assumes you can.
-
-## What this lesson does not settle
-
-This lesson settles one box. It does not settle the boxes that come later, and it does not make a passing sentence into a passing card. When you feel finished, point at the field that changed and the field you were forbidden to change. The next lesson moves to a different field. Next we copy that result onto the card so the following cycle can see it.
-
-## Next
-
-Next we copy that result onto the card so the following cycle can see it.
+The [tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) says the model returns a structured call “that your application runs (client tools) or that Anthropic runs (server tools).” This table is the client side. [A tool is a function that can change the world](/knowledge/tools-have-side-effects) is the definition. The wire format for the value you send back is [How a tool result is attached to its call](/knowledge/tool-message-format).
